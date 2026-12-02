@@ -104,3 +104,7 @@ try {
         Remove-Item -LiteralPath $resolvedTempRoot -Recurse -Force
     }
 }
+
+# Expected failing scanner probes leave LASTEXITCODE=1 in the parent shell.
+# A successful harness must report its own result to the CI PowerShell wrapper.
+exit 0
