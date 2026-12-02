@@ -2,6 +2,19 @@
 
 ## Running
 
+Match CI's test-process settings from `backend/` in PowerShell:
+
+```powershell
+$env:HF_HUB_OFFLINE='1'
+$env:TRANSFORMERS_OFFLINE='1'
+$env:WEB_SEARCH_ENABLED='false'
+$env:WIKI_SEARCH_ENABLED='false'
+$env:RSS_SEARCH_ENABLED='false'
+```
+
+Dedicated search tests provide their own settings and fake HTTP responses. The CI workflow
+prepares MiniLM in a separate online step on a cache miss.
+
 From `backend/`:
 ```bash
 pytest
@@ -15,17 +28,34 @@ pytest backend/tests
 Both work — `conftest.py` adds `backend/` to `sys.path` itself, so `from app import ...`
 resolves regardless of which directory you run from.
 
+Ordinary tests use a deterministic 384-dimensional lexical embedding and actively block
+non-loopback sockets/DNS. To run only that fast, model-free set:
+
+```bash
+pytest -m "not real_embeddings"
+```
+
+Tests marked `real_embeddings` are the dedicated semantic integration boundary. They use
+the real `all-MiniLM-L6-v2` model in cache-only mode and still block external network access:
+
+```bash
+pytest -m real_embeddings
+```
+
+CI must pre-populate the normal Hugging Face cache with that model before running the marked
+set. A missing cache is an honest integration-environment failure; tests never download it.
+
 ## Isolation
 
 `conftest.py` redirects `DATABASE_URL`, `CHROMA_DIR`, and `ATTACHMENTS_DIR` to a fresh
 temp directory *before* any `app.*` module is imported, and the `db_session` fixture
-gives each test its own throwaway SQLite file. Running the suite never reads or writes
-`backend/data/` (the real app's persisted state) and never leaves anything behind.
+gives each test its own throwaway SQLite file. The app's `backend/data/` stays outside
+test storage. Session files can remain in the system temp directory after pytest exits.
 
 **Chroma isolation rule:** `atlas.py`'s and `conversation_search.py`'s Chroma
-collections are process-wide singletons (`@lru_cache`'d `_get_collection()`), shared
-across every test in the run regardless of which DB-isolation pattern a given test file
-uses. The autouse `_isolate_chroma_collections` fixture wipes both collections'
+collection handles are cached by the app's `_get_collection()` functions. Tests clear those
+caches and use separate temporary persistence paths for deterministic and real embeddings.
+The autouse `_isolate_chroma_collections` fixture wipes both collections'
 *contents* before every single test — don't rely on a prior test's Atlas entries or
 indexed messages still being there, and don't add a test that depends on another test
 having run first to seed Chroma state. If you see an unrelated persona/router test fail
@@ -33,9 +63,10 @@ in a full run but pass in isolation or on retry, that was this exact class of bu
 2026-07-14 (see PROJECT_HEALTH_REPORT.md) — if it recurs, suspect a new place that reads
 Chroma without going through the isolated fixture.
 
-No paid services are used — Atlas-related tests that touch ChromaDB use the same local
-`sentence-transformers` embedding model the app already uses; nothing calls a real model
-provider (Anthropic/OpenAI/Gemini/Grok) or costs money.
+No paid services are used. Ordinary Atlas/Chroma tests use the deterministic fixture;
+only explicitly marked semantic integration tests instantiate the same cached local
+`sentence-transformers` model the app uses. Nothing calls a real provider
+(Anthropic/OpenAI/Gemini/Grok) or costs money.
 
 ## What's covered so far
 

@@ -1,6 +1,8 @@
 """ECHO Layer 1 (Phase 8) — memory_retrieval.py: hybrid scoring, filters,
 conflict warnings, and the vector-store-unavailable fallback."""
 
+import pytest
+
 from app import atlas, memory_conflicts, schemas
 from app.services.memory_retrieval import MemoryRetrievalRequest, retrieve
 
@@ -9,6 +11,7 @@ def _entry(db, content, **kwargs):
     return atlas.create_entry(db, schemas.AtlasEntryCreate(content=content, **kwargs))
 
 
+@pytest.mark.real_embeddings
 def test_retrieve_returns_semantic_match(db_session):
     _entry(db_session, "The user's favorite programming language is Python.")
     results = retrieve(db_session, MemoryRetrievalRequest(query="What language does the user like?"))
