@@ -1,16 +1,14 @@
-# ECHO Layer 0 — Continuous Integration Foundation v1
+# ECHO stabilisation CI checkpoint
 #
-# This workflow has been on origin/master since ec2ac484 and runs on every
-# push/PR to master/main. It only lints, tests, typechecks and builds —
-# there is no deploy job and it never needs repository secrets, so pushing
-# it carried no additional risk beyond the rest of the codebase.
-#
-# No real provider API keys anywhere in this workflow — every backend test
-# uses fake/mocked providers (see backend/tests/fake_providers.py) and an
-# isolated temp SQLite DB + Chroma path (see backend/tests/conftest.py).
-# No paid service is called at any point.
+# No deploy job and no provider credentials. The only intentional online model
+# operation is the clearly separated MiniLM cache-provisioning step; pytest then
+# runs with Hugging Face/Transformers forced offline and the suite's non-loopback
+# socket guard enabled. No paid service is called.
 
 name: ECHO CI
+
+permissions:
+  contents: read
 
 on:
   pull_request:
@@ -20,8 +18,11 @@ on:
 
 jobs:
   backend:
-    name: Backend (pytest + ruff)
-    runs-on: ubuntu-latest
+    name: Backend (offline pytest + ruff)
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      HF_HUB_CACHE: ${{ github.workspace }}/.cache/echo-minilm-hub
     defaults:
       run:
         working-directory: backend
@@ -38,18 +39,46 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r requirements.txt
 
+      - name: Verify installed dependency consistency
+        run: pip check
+
       - name: Lint (ruff)
         run: ruff check .
 
-      - name: Run backend tests
-        # No real provider keys, no cloud calls — see fake_providers.py and
-        # conftest.py's DATABASE_URL/CHROMA_DIR/ATTACHMENTS_DIR redirection
-        # to an isolated temp directory before any app module is imported.
-        run: pytest -q
+      - name: Restore MiniLM cache
+        id: minilm-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HUB_CACHE }}
+          key: ${{ runner.os }}-${{ runner.arch }}-all-minilm-l6-v2-v1-${{ hashFiles('backend/requirements.txt') }}
+
+      - name: Prepare MiniLM cache (online provisioning only)
+        if: steps.minilm-cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python - <<'PY'
+          from sentence_transformers import SentenceTransformer
+          SentenceTransformer("all-MiniLM-L6-v2")
+          PY
+
+      - name: Run complete backend suite offline
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          TOKENIZERS_PARALLELISM: "false"
+          # Tests of search providers supply their own settings and fake responses.
+          WEB_SEARCH_ENABLED: "false"
+          WIKI_SEARCH_ENABLED: "false"
+          RSS_SEARCH_ENABLED: "false"
+        run: python -m pytest -q
 
   frontend:
-    name: Frontend (typecheck + build)
+    name: Frontend (test + typecheck + build + audit)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -59,28 +88,47 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies (lockfile-exact)
         run: npm ci
 
+      - name: Test
+        run: npm test
+
       - name: Typecheck
-        run: npx tsc -b --noEmit
+        run: npm run typecheck
 
       - name: Build
         run: npm run build
 
+      - name: Production dependency audit (required)
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Full dependency audit (informational; development findings remain)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npm audit --audit-level=low
+
   config-validation:
-    name: Config validation (Docker Compose + secret scan)
+    name: Config validation (Compose + secret scanner)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate docker-compose.yml
-        run: docker compose config --quiet
+      - name: Validate application Compose configuration
+        run: docker compose -f docker-compose.yml config --no-env-resolution --quiet
+
+      - name: Validate SearXNG Compose configuration
+        run: docker compose -f docker-compose.searxng.yml config --no-env-resolution --quiet
 
       - name: Secret scan (tracked files only)
         shell: pwsh
         run: ./scripts/check_secrets.ps1
+
+      - name: Secret scanner regression harness
+        shell: pwsh
+        run: ./scripts/test_check_secrets.ps1

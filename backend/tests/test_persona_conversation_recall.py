@@ -3,6 +3,8 @@ search — snippets are only injected when a recall phrase triggers it, never on
 every turn, and Atlas retrieval keeps working unchanged alongside it.
 """
 
+import pytest
+
 from app import conversation_search as cs
 from app import persona
 from app.models import Conversation, Message
@@ -22,6 +24,7 @@ def _make_conversation(db, title: str, messages: list[tuple[str, str]]) -> Conve
     return conv
 
 
+@pytest.mark.real_embeddings
 def test_snippets_included_when_atlas_empty_but_history_has_a_match(db_session):
     _make_conversation(
         db_session,

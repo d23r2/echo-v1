@@ -1,9 +1,9 @@
 # Development
 
-Quick reference for running quality checks locally. Everything here is free and local —
-no paid services, no CI required (a GitHub Actions workflow exists at
-`.github/workflows/ci.yml` but has not been pushed — see
-[ECHO_LAYER_0_INFRASTRUCTURE_FOUNDATION.md](ECHO_LAYER_0_INFRASTRUCTURE_FOUNDATION.md#19-continuous-integration)).
+Quick reference for running quality checks locally. Everything here is free and uses no
+paid provider. See the [stabilisation checkpoint](docs/testing/ci_stabilisation_checkpoint.md)
+for local verification. An approved pull request and its GitHub Actions run will establish
+remote CI status for these changes.
 See [DAILY_SMOKE_TEST.md](DAILY_SMOKE_TEST.md) and
 [ECHO_LAYER_0_SMOKE_TEST.md](ECHO_LAYER_0_SMOKE_TEST.md) for manual
 click-through checklists to run alongside these automated checks, and
@@ -18,7 +18,9 @@ From `backend/` (with `.venv` active, or prefix commands with `.venv/Scripts/pyt
 ```bash
 pip install -r requirements.txt   # includes pytest, ruff, mypy (dev-only)
 
-pytest                            # run the test suite (see tests/README.md)
+pytest                            # complete suite using the offline test settings below
+pytest -m "not real_embeddings"    # deterministic ordinary tests only
+pytest -m real_embeddings         # cached MiniLM semantic integration only
 ruff check .                      # lint
 ruff check . --fix                # lint + auto-fix what's safe to auto-fix
 mypy app                          # optional type check — see note below
@@ -40,8 +42,13 @@ separate `available()` call — not visible to mypy — already guarantees the v
 before `chat()` runs) but is **not wired into CI or a required gate** — treat it as an
 optional second opinion, not a blocker.
 
-**pytest**: 785 tests as of 2026-07-16, all passing, no real external API calls anywhere
-(every provider is a fake/mock — see `tests/fake_providers.py` and `tests/README.md`).
+`tests/conftest.py` blocks non-loopback Python DNS lookups and connection attempts during tests. Ordinary tests
+use deterministic lightweight embeddings; tests marked `real_embeddings` use the real
+cached `all-MiniLM-L6-v2` model with Hugging Face and Transformers in offline mode. CI has a
+separate online cache-provisioning step before offline pytest. Set `WEB_SEARCH_ENABLED=false`,
+`WIKI_SEARCH_ENABLED=false`, and `RSS_SEARCH_ENABLED=false` in the pytest environment to match
+CI. Dedicated search tests supply their own settings and fake responses. See the
+[backend test guide](backend/tests/README.md) and [CI checkpoint](docs/testing/ci_stabilisation_checkpoint.md).
 The no-billing web/wiki/RSS search system (`app/search_intent.py`, `app/web_search.py`)
 is covered the same way — `tests/fake_http.py` fakes `httpx.get()` with real (but
 offline) `httpx.Response` objects, so `test_search_intent.py`/`test_web_search.py`/
@@ -118,25 +125,25 @@ limitations.
 
 ## Frontend (TypeScript)
 
-From `frontend/`:
+From `frontend/` using Node 24, as in CI:
 
 ```bash
-npm install
+npm ci              # lockfile-exact install used by CI
+npm test            # Vitest suite
 npm run build       # tsc -b (type check) && vite build — this is the real gate
 npm run typecheck   # tsc -b --noEmit — same type check, no build output
 npm run dev         # local dev server
 ```
 
 There's no ESLint configured yet — `tsc -b` (via `build` or `typecheck`) is the current
-quality gate on the frontend. Adding ESLint would be a reasonable future addition but
-isn't set up today; don't assume `npm run lint` exists. There's also no `npm run test`
-(no Vitest/Jest configured) — frontend correctness is currently verified by the type
-checker plus manual/browser testing, not an automated test suite.
+static-analysis gate on the frontend. Adding ESLint would be a reasonable future addition
+but isn't set up today; don't assume `npm run lint` exists. Vitest is configured and is a
+required CI gate alongside typecheck and the production build.
 
-`npm install` reports 8 known vulnerabilities in transitive dependencies (2 moderate, 6
-high) as of 2026-07-13 — pre-existing, not introduced by any recent work. Run `npm audit`
-for details before deciding whether `npm audit fix` is worth the risk of a breaking
-transitive version bump; it hasn't been applied here since it wasn't tested.
+`npm audit --omit=dev` is the enforced production-dependency gate. The full `npm audit`
+remains informational in CI so development/build-tool findings stay visible without being
+misrepresented as shipped runtime risk. Do not run a broad `npm audit fix`; update and test
+affected dependency families deliberately.
 
 ## Native app builds (Android / Windows)
 
@@ -144,11 +151,9 @@ Both native builds run on top of the same web build — `npm run build` produces
 `frontend/dist/`, which Capacitor/Tauri then package. **Always set the correct
 `VITE_API_BASE_URL` in `frontend/.env` *before* building for a native target** — it's
 baked into the JS bundle at build time, not read at runtime:
-- Android emulator: `http://10.0.2.2:8000` (the emulator's alias for the host machine;
-  `localhost` inside the app means the device itself, not your dev machine).
-- Android physical device / Windows on another machine: your host's LAN or Tailscale IP,
-  e.g. `http://100.x.x.x:8000`.
 - Windows app running on the same machine as the backend: `http://localhost:8000` is fine.
+- Remote native access is deferred under the current containment settings. See
+  [network containment](docs/security/network_containment.md) before testing mobile builds against a backend.
 
 **Android:**
 ```bash
@@ -209,10 +214,16 @@ single-developer local project) — instead, before committing:
 
 ```bash
 # backend changes
-cd backend && pytest && ruff check .
+cd backend && pytest && ruff check . && pip check
 
 # frontend changes
-cd frontend && npm run build
+cd frontend && npm test && npm run typecheck && npm run build && npm audit --omit=dev
+
+# repository/config changes (from repo root)
+pwsh ./scripts/check_secrets.ps1
+pwsh ./scripts/test_check_secrets.ps1
+docker compose -f docker-compose.yml config --no-env-resolution --quiet
+docker compose -f docker-compose.searxng.yml config --no-env-resolution --quiet
 ```
 
 Fix anything ruff flags (or run `ruff check . --fix` for the safe ones) and make sure
