@@ -18,9 +18,13 @@ on:
 
 jobs:
   backend:
-    name: Backend (offline pytest + ruff)
+    name: Backend (offline shard ${{ matrix.shard }})
     runs-on: windows-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     env:
       HF_HUB_CACHE: ${{ github.workspace }}/.cache/echo-minilm-hub
     defaults:
@@ -63,8 +67,11 @@ jobs:
           SentenceTransformer("all-MiniLM-L6-v2")
           PY
 
-      - name: Run complete backend suite offline
+      - name: Run backend test shard offline
+        shell: bash
         env:
+          TEST_SHARD: ${{ matrix.shard }}
+          TEST_SHARD_COUNT: "6"
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
           HF_HUB_DISABLE_TELEMETRY: "1"
@@ -73,7 +80,20 @@ jobs:
           WEB_SEARCH_ENABLED: "false"
           WIKI_SEARCH_ENABLED: "false"
           RSS_SEARCH_ENABLED: "false"
-        run: python -m pytest -q
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import pytest
+
+          shard = int(os.environ["TEST_SHARD"])
+          count = int(os.environ["TEST_SHARD_COUNT"])
+          files = sorted(path.as_posix() for path in Path("tests").rglob("test_*.py"))
+          selected = files[shard::count]
+          assert selected, f"Empty test shard {shard}"
+          print(f"Shard {shard}/{count}: {len(selected)} of {len(files)} files", flush=True)
+          raise SystemExit(pytest.main(["-q", "--durations=10", *selected]))
+          PY
 
   frontend:
     name: Frontend (test + typecheck + build + audit)
