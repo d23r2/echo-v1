@@ -222,7 +222,9 @@ class Settings(BaseSettings):
     app_version: str = "0.9.0"  # pre-1.0 — see ECHO_LAYER_0_INFRASTRUCTURE_FOUNDATION.md's versioning note
     debug: bool = False
     log_level: str = "INFO"  # DEBUG | INFO | WARNING | ERROR
-    host: str = "0.0.0.0"
+    # Standalone/default host binding is loopback-only. The Docker image
+    # explicitly binds Uvicorn to 0.0.0.0 inside its private container network.
+    host: str = "127.0.0.1"
     port: int = 8000
 
     # --- Frontend origin (distinct from cors_origins, which is the full

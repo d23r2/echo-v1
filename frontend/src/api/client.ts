@@ -4,24 +4,28 @@ import { getCurrentTesterId } from "../state/testerContext";
 // (used in the production Docker build, proxied by nginx), vs. unset falling
 // back to the local dev API port.
 //
-// A configured value that still points at localhost is only correct when the
-// page itself was also loaded from localhost. vite.config.ts sets `host: true`
-// specifically so the dev server can be reached from a phone/other device over
-// LAN/Tailscale (e.g. http://100.x.x.x:5174) — in that case "localhost:8000"
-// resolves to the *phone*, not the dev machine, and every API call silently
-// fails, which is what makes the whole app look like it's not loading. Match
-// the page's own hostname instead whenever that's the situation.
-function resolveBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_BASE_URL;
-  if (typeof window !== "undefined") {
-    const pageHost = window.location.hostname;
-    const isLoopback = pageHost === "localhost" || pageHost === "127.0.0.1";
-    const configuredIsLoopback = configured === undefined || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(configured);
-    if (!isLoopback && configuredIsLoopback) {
-      return `http://${pageHost}:8000`;
-    }
+// Remote web/PWA pages must use the frontend's same-origin /api proxy. They
+// never derive or contact a direct backend :8000 URL. Localhost and Tauri's
+// local asset host keep the configured loopback URL so desktop operation is
+// unchanged. Capacitor also uses localhost; remote native access remains off
+// until a future explicitly-approved mobile configuration/rebuild.
+export function resolveBaseUrlForEnvironment(
+  configured: string | undefined,
+  pageHost: string | undefined,
+): string {
+  if (pageHost) {
+    const isLocalAppHost =
+      pageHost === "localhost" || pageHost === "127.0.0.1" || pageHost === "tauri.localhost";
+    if (!isLocalAppHost) return "";
   }
   return configured ?? "http://localhost:8000";
+}
+
+function resolveBaseUrl(): string {
+  return resolveBaseUrlForEnvironment(
+    import.meta.env.VITE_API_BASE_URL,
+    typeof window !== "undefined" ? window.location.hostname : undefined,
+  );
 }
 
 export const BASE_URL = resolveBaseUrl();

@@ -20,6 +20,7 @@ def test_settings_defaults_are_safe_and_local_first():
 
 def test_settings_frontend_and_ports_match_expected_dev_urls():
     settings = Settings(_env_file=None)
+    assert settings.host == "127.0.0.1"
     assert settings.port == 8000
     assert settings.frontend_url == "http://localhost:5174"
 

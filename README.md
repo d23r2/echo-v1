@@ -126,6 +126,9 @@ docker compose up --build
 ```
 Frontend at http://localhost:3000 (nginx proxies `/api` to the backend container).
 Backend data (SQLite + Chroma) persists in `backend/data/`, mounted as a volume.
+Host-published ports are loopback-only by default; remote/mobile access must use an
+explicitly reviewed private path. See
+[docs/security/network_containment.md](docs/security/network_containment.md).
 
 **Ollama fallback + Docker:** the backend container's `OLLAMA_BASE_URL=http://localhost:11434`
 refers to the *container itself*, not your host machine, so it won't see an Ollama instance
