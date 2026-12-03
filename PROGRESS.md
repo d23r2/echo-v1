@@ -1,5 +1,19 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-04 — Task 12 scientific research increment (independently verified)
+
+Existing Atlas/Library now support permissioned pinned-original retrieval,
+provenance, page-checked evidence, deterministic structured Scientific Judgment
+and content-bound skeptical review records, without another store or model calls.
+Research is off by default; no live deployment/data/network changes. An isolated
+real-MiniLM case has five original papers and six evidence records; final corrected
+research tests26 and harness3 pass, with43 unchanged Atlas/auth checks retained.
+Independent code/scientific review and fresh-process retrieval/integrity passed.
+Owner approved isolated branch publication; feature remains off and live Echo
+untouched. Task12R is mandatory before Task13: its reliability/cloud-safe-payload
+and verified-execution directive is recorded, with implementation separately
+gated. Task13 generic recovery remains carryover, not started.
+
 ## 2026-12-04 — Approved documentation and completion checkpoint
 
 Task 11 completed through owner-approved PR #8 merge `bc1f4c3`; local/remote

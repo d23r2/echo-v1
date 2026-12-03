@@ -5,8 +5,63 @@ from app import atlas as atlas_store
 from app import memory_conflicts, schemas
 from app.db import get_db
 from app.models import AtlasEntry, MemoryExtractionLog
+from app.services import scientific_research
 
 router = APIRouter(prefix="/api/atlas", tags=["atlas"])
+
+
+def _research_call(function, *args):
+    import httpx
+
+    try:
+        return function(*args)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from None
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Research validation failed; check record, citation, review or artifact integrity") from None
+    except (OSError, httpx.HTTPError, KeyError, TypeError):
+        # No local paths, source bodies, credentials or private records in errors.
+        raise HTTPException(status_code=422, detail="Research source unavailable or incomplete; existing data retained") from None
+
+
+@router.post("/research/cases")
+def create_research_case(payload: schemas.ResearchCaseCreate, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.create_case, db, payload)
+
+
+@router.get("/research/cases/{case_id}")
+def research_dossier(case_id: str, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.dossier, db, case_id)
+
+
+@router.post("/research/cases/{case_id}/sources")
+def research_source(case_id: str, payload: schemas.ResearchSourceCreate, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.add_source, db, case_id, payload)
+
+
+@router.post("/research/cases/{case_id}/discover")
+def research_discovery(case_id: str, payload: schemas.ResearchDiscoveryRequest, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.discover, db, case_id, payload)
+
+
+@router.post("/research/cases/{case_id}/evidence")
+def research_evidence(case_id: str, payload: schemas.ResearchEvidenceCreate, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.add_evidence, db, case_id, payload)
+
+
+@router.post("/research/cases/{case_id}/judgments")
+def research_judgment(case_id: str, payload: schemas.ResearchJudgmentCreate, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.add_judgment, db, case_id, payload)
+
+
+@router.post("/research/cases/{case_id}/reviews")
+def research_review(case_id: str, payload: schemas.ResearchReviewCreate, db: Session = Depends(get_db)):
+    return _research_call(scientific_research.add_review, db, case_id, payload)
+
+
+@router.post("/research/cases/{case_id}/verify")
+def verify_research(case_id: str, confirmed: bool = Query(False), db: Session = Depends(get_db)):
+    return _research_call(scientific_research.verify, db, case_id, confirmed)
 
 
 def _get_entry_or_404(db: Session, entry_id: str) -> AtlasEntry:

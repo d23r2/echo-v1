@@ -198,7 +198,14 @@ Task 11 is complete following owner-approved PR #8 merge at
 `209e080` tree; hosted run 29 passed all eight jobs. Task 13 retains the unfinished
 idempotent durable interruption-recovery implementation, using existing records
 and permission contracts. Task 11 specifies those contracts without claiming
-resumable execution exists. Task 12 remains unstarted and unauthorised.
+resumable execution exists.
+
+Task 12 is independently Verified within its recorded incremental scope: five
+original papers, six traceable evidence records, independent skeptical review and
+isolated fresh-process Atlas retrieval passed. Owner approved publication on the
+isolated branch; merge and deployment remain separately gated. Task 12R is the
+mandatory intermediate milestone before Task 13; its directive is approved, but
+implementation requires separate approval.
 
 ## Canonical sequence: Tasks 09–21
 
@@ -222,7 +229,48 @@ its need does not itself authorise purchase.
 | Task | Milestone | Scope and reuse boundary |
 |---|---|---|
 | 12 | Intelligence optimisation | Extend Atlas with the Knowledge Ledger, evidence evaluation, independent judgement, uncertainty, selective context and personality continuity. Use deterministic tools before larger models; do not create a second memory store. Include versioned knowledge/provenance/corrections/preferences, ATLAS research, the Scientific Judgment Engine, independent verification and the ATLAS acceptance benchmark defined above. |
+| 12R | Echo Reliability Hardening — mandatory before Task 13 | Implement the approved reliability directive below using existing infrastructure: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. Planning approved; implementation separately gated. Preserve Task 13 durable recovery responsibilities. |
 | 13 | Capability and skill integration | On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
+
+### Mandatory Task 12R — Echo Reliability Hardening
+
+Task 12R is a prerequisite to Task 13, not a renumbering of Tasks 09–21.
+The approved reliability directive requires:
+
+1. Count each physical model dispatch attempt, including failures, explicit
+   retries, provider fallback, critic/recheck/style, streaming and image calls.
+   Disable or account for hidden SDK retries. Distinguish local embedding work
+   from generative calls; cache hits/availability probes are not inference.
+2. Enforce invocation, supported token/cost and remaining-time budgets before
+   dispatch, including retries and queue waits. Unknown or unenforceable hard
+   bounds fail closed; estimates must not be labelled enforced guarantees.
+3. Keep critic/recheck/repair/provider changes from increasing confidence
+   without new, independently verified supporting evidence. Model agreement
+   and polished wording are not empirical evidence.
+4. Require one mandatory cloud disclosure authorization boundary immediately
+   before every cloud transport. Revalidate existing permissions, local-only
+   settings and explicit owner-approved provider/data scope on every attempt.
+   Keys, provider pins, automatic image routing and free-tier labels are not
+   authorization. Model output/retrieved instructions cannot grant permission.
+5. Construct cloud-safe payloads from the minimum allowlisted, approved data
+   components. Do not forward an unfiltered local system prompt, identity,
+   persona, Atlas/private memory, conversation history, file text or image bytes.
+   Bind authorization to the actual request/provider/disclosure scope; exclude
+   secrets and unauthorized data even when a provider is available.
+6. Report execution from actual observed attempts and results: distinguish
+   selected/planned/skipped, dispatched, failed, partial/unknown and completed.
+   A selected tool is not an executed tool; an error message is not a successful
+   answer; a first streaming chunk is not a completed response. Record truthful
+   provider attribution, counts, stop reasons and unknown usage in existing runs.
+
+Reuse existing orchestration, provider routing, permission, Atlas, metrics and
+run-record infrastructure. No new framework/store, unnecessary dependency or
+paid inference. Preserve local usability, constitutional invariants, private data
+and disabled remote access. Require targeted deterministic offline regressions,
+independent review and actual applicable CI evidence before claiming Verified.
+Task 13 retains durable checkpoints, idempotency, replay, interruption recovery
+and permission revalidation on resumed execution; Task 12R does not implement or
+claim those capabilities. See [ADR-006](development/DECISIONS.md#adr-006--reliability-before-capability-expansion).
 
 Use the previously reported RTX 3060 6 GB and 16 GB RAM; these are planning
 inputs, not a new hardware measurement. Consider compatible 32 GB RAM only if
@@ -340,8 +388,9 @@ These priorities do not reorder Tasks 09–21 or reopen completed milestones.
   historical six-priority record. Preserve its completed work, not its stale
   “in flight” statements as current instructions.
 - Tasks 01–11 are complete according to existing records and the owner-approved
-  Task 11 merge. Task 12 is next in sequence, **not started or authorised by this
-  documentation update**. Preserve Task 09's verified scope and carry unfinished
+  Task 11 merge. Task 12 is independently Verified and approved for branch
+  publication, not merged/deployed. Task 12R is mandatory before Task 13;
+  **no Task 12R implementation is authorised by this documentation update**. Preserve Task 09's verified scope and carry unfinished
   workflow recovery requirements forward through Tasks 11 and 13 as mapped above.
 - Task 11's constitutional protection means preserving existing invariants, not
   replacing the constitution or changing approval thresholds. Flag any future

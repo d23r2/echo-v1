@@ -3,6 +3,75 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, PrivateAttr, field_validator
 
+
+class ResearchRequest(BaseModel):
+    """Owner-submitted evidence, never autonomous model tool authority."""
+
+    operation_key: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    confirmed: bool = False
+
+
+class ResearchCaseCreate(ResearchRequest):
+    claim: str = Field(min_length=10, max_length=2000)
+    author: str = Field(min_length=1, max_length=120)
+    scope: str = Field(min_length=10, max_length=2000)
+
+
+class ResearchSourceCreate(ResearchRequest):
+    identifier: str = Field(pattern=r"^\d{4}\.\d{4,5}v[1-9]\d{0,2}$")
+
+
+class ResearchDiscoveryRequest(ResearchRequest):
+    query: str = Field(min_length=10, max_length=300)
+    max_results: int = Field(default=5, ge=1, le=5)
+
+
+class ResearchEvidenceCreate(ResearchRequest):
+    source_id: str
+    page: int = Field(ge=1, le=120)
+    quote: str = Field(min_length=10, max_length=240)
+    observation: str = Field(min_length=10, max_length=2000)
+    relation: Literal["supports", "contradicts", "qualifies"]
+    limitations: str = Field(min_length=10, max_length=2000)
+
+    @field_validator("quote")
+    @classmethod
+    def substantive_quote(cls, value):
+        value = " ".join(value.split())
+        if len(value) < 10:
+            raise ValueError("A substantive original quote is required")
+        return value
+
+
+class ResearchJudgmentCreate(ResearchRequest):
+    observations: list[str] = Field(min_length=1, max_length=20)
+    interpretation: str = Field(min_length=10, max_length=4000)
+    assumptions: list[str] = Field(min_length=1, max_length=20)
+    supporting: list[str] = Field(min_length=1, max_length=30)
+    contradicting: list[str] = Field(default_factory=list, max_length=30)
+    missing_contradiction_reason: str | None = Field(default=None, min_length=20, max_length=2000)
+    explanations: list[str] = Field(min_length=2, max_length=10)
+    change_mind: list[str] = Field(min_length=1, max_length=20)
+    uncertainty: list[str] = Field(min_length=1, max_length=20)
+    confidence: Literal["low", "moderate", "high"]
+    confidence_reason: str = Field(min_length=10, max_length=2000)
+
+    @field_validator("observations", "assumptions", "explanations", "change_mind", "uncertainty")
+    @classmethod
+    def substantive_distinct_items(cls, values):
+        values = [v.strip() for v in values]
+        if any(not 10 <= len(v) <= 2000 for v in values) or len({v.casefold() for v in values}) != len(values):
+            raise ValueError("Judgment items must be substantive, bounded and distinct")
+        return values
+
+
+class ResearchReviewCreate(ResearchRequest):
+    reviewer: str = Field(min_length=1, max_length=120)
+    dossier_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    criticism: str = Field(min_length=20, max_length=8000)
+    result: Literal["accepted_with_limitations", "changes_requested"]
+    execution_reference: str = Field(min_length=10, max_length=1000)
+
 EpistemicStatus = Literal["Verified", "Inferred", "Hypothesis", "Narrative"]
 MemoryType = Literal[
     "fact", "preference", "mood", "goal", "fear", "capability", "project", "relationship", "event"

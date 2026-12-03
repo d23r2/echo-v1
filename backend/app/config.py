@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(DATA_DIR / 'echo.db').as_posix()}"
     chroma_dir: str = str(DATA_DIR / "chroma")
     attachments_dir: str = str(DATA_DIR / "attachments")
+    scientific_research_enabled: bool = False  # Explicit, local-only opt-in; no model calls.
     max_attachment_bytes: int = 15 * 1024 * 1024  # 15MB total per request, enforced server-side too
 
     # Model providers
