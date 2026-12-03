@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { deleteLibraryItem, getLibraryItemDownloadUrl, LibraryItemOut, listLibraryItems } from "../../api/client";
+import { deleteLibraryItem, downloadLibraryItem, LibraryItemOut, listLibraryItems } from "../../api/client";
 
 const FILE_TYPES = ["image", "document", "exported_conversation", "report", "code", "other"];
 
@@ -119,14 +119,12 @@ export default function LibraryView() {
               </div>
             </div>
             <div className="flex shrink-0 gap-2">
-              <a
-                href={getLibraryItemDownloadUrl(item.id)}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                onClick={() => downloadLibraryItem(item.id, item.title).catch(() => setError("Download failed. Please try again."))}
                 className="rounded-lg border border-zinc-700 px-2.5 py-1 text-xs text-zinc-400 hover:bg-zinc-900"
               >
                 Download
-              </a>
+              </button>
               <button
                 onClick={() => handleDelete(item.id, item.title)}
                 disabled={deletingId === item.id}

@@ -1,6 +1,77 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveBaseUrlForEnvironment } from "./client";
+import { authHeaders, clearSessionToken, getAuthStatus, login, logout, resolveBaseUrlForEnvironment,
+  sendChatMessageWithFiles, streamChatMessage, downloadLibraryItem } from "./client";
+
+afterEach(() => { clearSessionToken(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("authentication transport", () => {
+  it("uses the same-origin proxy by default for local browser sessions", () => {
+    expect(resolveBaseUrlForEnvironment(undefined, "localhost")).toBe("");
+  });
+
+  it("keeps the token in memory and authenticates JSON, multipart and streaming requests", async () => {
+    const token = crypto.randomUUID();
+    const stored = vi.spyOn(Storage.prototype, "setItem");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ configured: true, authenticated: true })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({})))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await login(crypto.randomUUID());
+    await getAuthStatus();
+    await sendChatMessageWithFiles("hello", "ollama", []);
+    const expired = vi.fn();
+    window.addEventListener("echo-auth-expired", expired, { once: true });
+    await streamChatMessage("hello", "ollama", undefined, {});
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init.credentials).toBe("include");
+      expect(init.headers["X-Echo-Client"]).toBe("1");
+    }
+    for (const [, init] of fetchMock.mock.calls.slice(1)) {
+      expect(init.headers.Authorization).toBe(`Bearer ${token}`);
+    }
+    expect(fetchMock.mock.calls[2][1].headers["Content-Type"]).toBeUndefined();
+    expect(expired).toHaveBeenCalledOnce();
+    expect(authHeaders().Authorization).toBeUndefined();
+    expect(stored).not.toHaveBeenCalled();
+  });
+
+  it("revokes the session before clearing its in-memory token", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: crypto.randomUUID() })))
+      .mockResolvedValueOnce(new Response(null, { status: 204 })));
+    await login(crypto.randomUUID());
+    expect(authHeaders().Authorization).toBeDefined();
+    await logout();
+    expect(authHeaders().Authorization).toBeUndefined();
+  });
+
+  it.each([
+    ['attachment; filename="original.csv"', "original.csv"],
+    ["attachment; filename*=utf-8''r%C3%A9sum%C3%A9.pdf", "résumé.pdf"],
+  ])("downloads through headers preserving filename: %s", async (disposition, expectedName) => {
+    const token = crypto.randomUUID();
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token })))
+      .mockResolvedValueOnce(new Response("file data", { headers: { "Content-Disposition": disposition } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function(this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:download") });
+    await login(crypto.randomUUID());
+    await downloadLibraryItem("synthetic-item", "report.txt");
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).not.toContain(token);
+    expect(init.headers.Authorization).toBe(`Bearer ${token}`);
+    expect(click).toHaveBeenCalledOnce();
+    expect(names).toEqual([expectedName]);
+  });
+});
 
 describe("resolveBaseUrlForEnvironment", () => {
   it("uses the configured backend for a local browser", () => {
@@ -13,6 +84,8 @@ describe("resolveBaseUrlForEnvironment", () => {
     expect(resolveBaseUrlForEnvironment("http://localhost:8000", "tauri.localhost")).toBe(
       "http://localhost:8000",
     );
+    expect(resolveBaseUrlForEnvironment(undefined, "tauri.localhost")).toBe("http://localhost:8000");
+    expect(resolveBaseUrlForEnvironment(undefined, "localhost", "tauri:")).toBe("http://localhost:8000");
   });
 
   it("forces remote web and PWA pages through the same-origin proxy", () => {

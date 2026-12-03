@@ -21,7 +21,22 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(BASE_DIR / ".env"), extra="ignore")
 
     # Server
-    cors_origins: str = "http://localhost:5174,http://127.0.0.1:5174"
+    cors_origins: str = (
+        "http://localhost:5174,http://127.0.0.1:5174,"
+        "tauri://localhost,http://tauri.localhost,https://tauri.localhost"
+    )
+
+    # Authentication is always enforced; credentials are provisioned offline.
+    auth_db_path: str = str(DATA_DIR / "auth" / "credentials.sqlite3")
+    auth_cookie_secure: bool = False  # Loopback HTTP only; require True before future HTTPS access.
+    auth_allowed_hosts: str = "localhost,127.0.0.1,::1,tauri.localhost"
+    auth_allowed_origins: str = (
+        "http://localhost:5174,http://127.0.0.1:5174,"
+        "http://localhost:3000,http://127.0.0.1:3000,"
+        "http://localhost:8000,http://127.0.0.1:8000,"
+        "tauri://localhost,http://tauri.localhost,https://tauri.localhost,"
+        "capacitor://localhost,http://localhost"
+    )
 
     # Storage
     database_url: str = f"sqlite:///{(DATA_DIR / 'echo.db').as_posix()}"

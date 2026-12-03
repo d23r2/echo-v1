@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.auth import AuthenticationMiddleware
+from app.auth import router as auth_router
 from app.config import get_settings
 from app.core.errors import RequestIDMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
@@ -75,15 +77,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ECHO — Adaptive Personal AI", version="1.0.0", lifespan=lifespan)
 
+app.add_middleware(AuthenticationMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 app.add_middleware(RequestIDMiddleware)
 register_exception_handlers(app)
+app.include_router(auth_router)
 
 app.include_router(chat.router)
 app.include_router(atlas.router)
