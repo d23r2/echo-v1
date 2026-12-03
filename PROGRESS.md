@@ -1,5 +1,15 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-03 — Task 08 authentication (local implementation)
+
+Added single-operator offline password setup, private salted credential storage,
+revocable expiring sessions, an HTTP API authentication boundary and frontend
+sign-in/sign-out. Existing permission/governance controls remain unchanged.
+Remote access stays disabled. See docs/security/single_user_authentication.md
+for verification, review and deployment limitations. Owner approved isolated
+branch publication and a draft PR; live credential provisioning and deployment
+remain deferred.
+
 Last check-in: 2026-07-19
 
 ## New since 2026-07-19 (later) — Repository stabilisation Passes 1-3 + mobile audio fixes

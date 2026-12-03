@@ -46,7 +46,7 @@ export default function App() {
   const showDeveloperControls = interfaceSettings?.show_developer_controls ?? false;
 
   return (
-    <div className="flex h-screen flex-col md:flex-row bg-zinc-950">
+    <div className="flex h-[calc(100dvh-44px)] flex-col md:flex-row bg-zinc-950">
       <Sidebar active={view} onChange={setView} />
       <MobileDrawer
         open={drawerOpen}

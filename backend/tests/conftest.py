@@ -24,6 +24,8 @@ _TEST_DATA_DIR = tempfile.mkdtemp(prefix="echo_backend_tests_")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TEST_DATA_DIR, 'session.db').as_posix()}"
 os.environ["CHROMA_DIR"] = str(Path(_TEST_DATA_DIR, "chroma"))
 os.environ["ATTACHMENTS_DIR"] = str(Path(_TEST_DATA_DIR, "attachments"))
+os.environ["AUTH_DB_PATH"] = str(Path(_TEST_DATA_DIR, "auth", "credentials.sqlite3"))
+os.environ["AUTH_ALLOWED_HOSTS"] = "localhost,127.0.0.1,::1,tauri.localhost,testserver"
 # Tests must never ask Hugging Face for model metadata or download a missing
 # embedding model. Dedicated real-embedding tests use the existing cache only.
 os.environ["HF_HUB_OFFLINE"] = "1"
@@ -36,6 +38,39 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 from app import models  # noqa: E402,F401  (registers all tables on Base.metadata)
 from app.db import Base, SessionLocal  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def authenticated_api_token():
+    """Real isolated credentials/session for existing application-behavior tests."""
+    import secrets
+
+    from app.auth import store
+
+    password = secrets.token_urlsafe(32)
+    store().setup(password)
+    return store().login(password)
+
+
+@pytest.fixture(autouse=True)
+def _authenticate_existing_api_tests(request, monkeypatch):
+    # Preserve assertions using a real session, never a production auth bypass.
+    if request.node.get_closest_marker("auth_boundary"):
+        return
+    from httpx import Headers
+    from starlette.testclient import TestClient
+
+    token = request.getfixturevalue("authenticated_api_token")
+    original = TestClient.request
+
+    def authenticated_request(client, method, url, **kwargs):
+        headers = Headers(kwargs.get("headers"))
+        headers.setdefault("Authorization", f"Bearer {token}")
+        headers.setdefault("X-Echo-Client", "1")
+        kwargs["headers"] = headers
+        return original(client, method, url, **kwargs)
+
+    monkeypatch.setattr(TestClient, "request", authenticated_request)
 
 
 class _DeterministicTestEmbeddingFunction:

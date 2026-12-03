@@ -1,8 +1,8 @@
 import { getCurrentTesterId } from "../state/testerContext";
 
 // Nullish (not ||) coalescing: an explicitly empty string means "same origin"
-// (used in the production Docker build, proxied by nginx), vs. unset falling
-// back to the local dev API port.
+// (used in the production Docker build, proxied by nginx). Browser defaults
+// also use the same-origin proxy; packaged Tauri keeps the loopback API default.
 //
 // Remote web/PWA pages must use the frontend's same-origin /api proxy. They
 // never derive or contact a direct backend :8000 URL. Localhost and Tauri's
@@ -12,23 +12,51 @@ import { getCurrentTesterId } from "../state/testerContext";
 export function resolveBaseUrlForEnvironment(
   configured: string | undefined,
   pageHost: string | undefined,
+  pageProtocol?: string,
 ): string {
   if (pageHost) {
     const isLocalAppHost =
       pageHost === "localhost" || pageHost === "127.0.0.1" || pageHost === "tauri.localhost";
     if (!isLocalAppHost) return "";
   }
-  return configured ?? "http://localhost:8000";
+  // Browser/PWA requests use the existing Vite/nginx same-origin proxy.
+  // Packaged desktop builds can explicitly configure their loopback API.
+  return configured ?? (pageHost === "tauri.localhost" || pageProtocol === "tauri:"
+    ? "http://localhost:8000" : "");
 }
 
 function resolveBaseUrl(): string {
   return resolveBaseUrlForEnvironment(
     import.meta.env.VITE_API_BASE_URL,
     typeof window !== "undefined" ? window.location.hostname : undefined,
+    typeof window !== "undefined" ? window.location.protocol : undefined,
   );
 }
 
 export const BASE_URL = resolveBaseUrl();
+
+let sessionToken: string | null = null;
+export function clearSessionToken(): void { sessionToken = null; }
+export function authHeaders(): Record<string, string> {
+  return {
+    "X-Echo-Client": "1",
+    ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+  };
+}
+
+export function getAuthStatus(): Promise<{ configured: boolean; authenticated: boolean }> {
+  return request("/api/auth/status");
+}
+export async function login(password: string): Promise<void> {
+  const result = await request<{ token: string }>("/api/auth/login", {
+    method: "POST", body: JSON.stringify({ password }),
+  });
+  sessionToken = result.token;
+}
+export async function logout(): Promise<void> {
+  await request("/api/auth/logout", { method: "POST" });
+  clearSessionToken();
+}
 
 export class ApiError extends Error {
   status: number;
@@ -53,6 +81,10 @@ export class NetworkError extends Error {
 
 async function _handleResponse<T>(res: Response, url: string): Promise<T> {
   if (!res.ok) {
+    if (res.status === 401) {
+      clearSessionToken();
+      window.dispatchEvent(new Event("echo-auth-expired"));
+    }
     let detail = res.statusText;
     let bodyText: string | null = null;
     try {
@@ -76,7 +108,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(url, {
       ...init,
+      credentials: "include",
       headers: {
+        ...authHeaders(),
         "Content-Type": "application/json",
         // Lightweight tester identity (Human Persona Layer) — attached to every
         // request so relationship/persona/mood/thread data stays scoped to
@@ -101,8 +135,9 @@ async function requestMultipart<T>(path: string, formData: FormData): Promise<T>
   try {
     res = await fetch(url, {
       method: "POST",
+      credentials: "include",
       body: formData,
-      headers: { "X-Tester-Id": getCurrentTesterId() },
+      headers: { ...authHeaders(), "X-Tester-Id": getCurrentTesterId() },
     });
   } catch (err) {
     console.error(`[api] fetch failed for ${url}`, err);
@@ -754,7 +789,8 @@ export async function streamChatMessage(
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      headers: { ...authHeaders(), "Content-Type": "application/json", "X-Tester-Id": getCurrentTesterId() },
       body: JSON.stringify({ message, provider, conversation_id: conversationId ?? null }),
       signal,
     });
@@ -765,6 +801,10 @@ export async function streamChatMessage(
   }
 
   if (!res.ok || !res.body) {
+    if (res.status === 401) {
+      clearSessionToken();
+      window.dispatchEvent(new Event("echo-auth-expired"));
+    }
     callbacks.onError?.(`Stream request failed (${res.status} ${res.statusText})`);
     return;
   }
@@ -1131,6 +1171,28 @@ export const deleteLibraryItem = (id: string) =>
   request<{ deleted: boolean }>(`/api/library/${id}`, { method: "DELETE" });
 
 export const getLibraryItemDownloadUrl = (id: string) => `${BASE_URL}/api/library/${id}/download`;
+
+export async function downloadLibraryItem(id: string, title: string): Promise<void> {
+  const url = getLibraryItemDownloadUrl(id);
+  const response = await fetch(url, { credentials: "include", headers: authHeaders() });
+  if (!response.ok) { await _handleResponse(response, url); return; }
+  const blobUrl = URL.createObjectURL(await response.blob());
+  const anchor = document.createElement("a");
+  anchor.href = blobUrl;
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  const plain = /filename="([^"]+)"|filename=([^;]+)/i.exec(disposition);
+  let filename = plain?.[1] || plain?.[2]?.trim() || title;
+  if (encoded) {
+    try { filename = decodeURIComponent(encoded[1]); } catch { /* Keep the safe fallback. */ }
+  }
+  anchor.download = filename.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f]/g, "") || title;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  // Allow the browser/webview to begin consuming the blob before revocation.
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+}
 
 // ---- Schedule ----
 export type ScheduleItemStatus = "pending" | "completed" | "cancelled";
