@@ -1,63 +1,22 @@
-<#
-.SYNOPSIS
-    Backs up ECHO's local data: the SQLite database and the Chroma vector
-    store. Never touches backend/.env (secrets) unless -IncludeEnvTemplate
-    is passed, and even then only copies backend/.env.example (a template
-    with no real values), never the real backend/.env.
-
-.DESCRIPTION
-    Layer 0 (ECHO_LAYER_0_INFRASTRUCTURE_FOUNDATION.md) — run this before any
-    schema change or risky operation. Output goes to
-    backend/data/backups/<timestamp>/ by default (already git-ignored via
-    backend/data/ in .gitignore) or -OutputPath if given.
-
-.EXAMPLE
-    ./scripts/backup_echo_data.ps1
-    ./scripts/backup_echo_data.ps1 -OutputPath D:\echo-backups
+<# Complete private cold backup. See docs/operations/backup_recovery.md.
+Choose -QuiesceDocker (owned backend only) or -WritersStopped (manual/offline).
+No automatic retention deletion; credentials/configuration are included privately.
 #>
 param(
-    [string]$OutputPath,
+    [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot),
+    [string]$OutputPath = 'D:\EchoSecureBackups\Task09',
+    [string]$PythonPath,
+    [switch]$QuiesceDocker,
+    [switch]$WritersStopped,
     [switch]$IncludeEnvTemplate
 )
-
-$ErrorActionPreference = "Stop"
-$repoRoot = Split-Path -Parent $PSScriptRoot
-$dataDir = Join-Path $repoRoot "backend\data"
-$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$destRoot = if ($OutputPath) { $OutputPath } else { Join-Path $dataDir "backups" }
-$dest = Join-Path $destRoot $timestamp
-
-if (-not (Test-Path $dataDir)) {
-    Write-Error "No backend/data directory found at $dataDir — nothing to back up yet (has the backend ever run?)."
-    exit 1
-}
-
-New-Item -ItemType Directory -Force -Path $dest | Out-Null
-
-$dbPath = Join-Path $dataDir "echo.db"
-if (Test-Path $dbPath) {
-    Copy-Item $dbPath (Join-Path $dest "echo.db")
-    Write-Output "Backed up database: echo.db"
-} else {
-    Write-Warning "No echo.db found at $dbPath — skipping (fresh install with no data yet?)."
-}
-
-$chromaPath = Join-Path $dataDir "chroma"
-if (Test-Path $chromaPath) {
-    Copy-Item $chromaPath (Join-Path $dest "chroma") -Recurse
-    Write-Output "Backed up Chroma vector store."
-} else {
-    Write-Warning "No Chroma directory found at $chromaPath — skipping."
-}
-
-if ($IncludeEnvTemplate) {
-    $envExample = Join-Path $repoRoot "backend\.env.example"
-    if (Test-Path $envExample) {
-        Copy-Item $envExample (Join-Path $dest ".env.example")
-        Write-Output "Included backend/.env.example (template only — no secrets)."
-    }
-}
-
-Write-Output ""
-Write-Output "Backup complete: $dest"
-Write-Output "Restore with: ./scripts/restore_echo_data.ps1 -BackupPath `"$dest`""
+$ErrorActionPreference = 'Stop'
+if (-not $PythonPath) { $PythonPath = Join-Path $SourceRoot 'backend\.venv\Scripts\python.exe' }
+if (-not (Test-Path -LiteralPath $PythonPath -PathType Leaf)) { throw 'Existing Python required; provide -PythonPath. No installation is performed.' }
+$arguments = @('-I', (Join-Path $PSScriptRoot 'echo_recovery.py'), 'backup', '--source', $SourceRoot, '--output', $OutputPath)
+if ($QuiesceDocker) { $arguments += '--quiesce-docker' }
+if ($WritersStopped) { $arguments += '--writers-stopped' }
+# Legacy template switch retained for invocation compatibility; actual runtime
+# configuration is always included in the protected snapshot, never printed.
+& $PythonPath @arguments
+exit $LASTEXITCODE

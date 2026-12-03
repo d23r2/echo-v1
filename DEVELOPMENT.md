@@ -11,6 +11,10 @@ click-through checklists to run alongside these automated checks, and
 `check_database.ps1`, `backup_echo_data.ps1`, `restore_echo_data.ps1`,
 `check_secrets.ps1`) for local dev/ops helpers.
 
+Backup and restore safety, the isolated destination requirement and native
+02:00 automation are documented in [backup/recovery](docs/operations/backup_recovery.md).
+Use the hardened existing commands; do not apply the old live-overwrite procedure.
+
 ## Backend (Python)
 
 From `backend/` (with `.venv` active, or prefix commands with `.venv/Scripts/python.exe -m`):

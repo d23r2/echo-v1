@@ -1,5 +1,17 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-03 — Task 09 backup continuity (independently verified)
+
+Hardened the existing backup/restore commands with complete private cold snapshots,
+manifest/database verification, isolated-only recovery and restored-session
+revocation. Native user-level 02:00 automation reuses existing tools without AI
+credits or an OS password. Twenty-seven targeted cases, a real backup/isolated
+restore and final schedule configuration passed independent review. The timer's
+first delivery is not yet observed. Public evidence is in tasks/ACTIVE_TASK.md
+and docs/operations/backup_recovery.md. Owner approved branch publication and a
+draft PR; merge and Task 10 are not authorised. D: shares
+the system disk, so independent device-loss recovery remains a storage gap.
+
 ## 2026-12-03 — Task 08 authentication (local implementation)
 
 Added single-operator offline password setup, private salted credential storage,
