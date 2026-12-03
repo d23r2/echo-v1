@@ -10,6 +10,10 @@ This repo builds "Echo" (God Tear AI Brain): a truth-seeking AI persona governed
 
 Full setup/run instructions are in `README.md`. Code is the source of truth when older documentation disagrees.
 
+## Permanent development plan
+
+Follow the owner-approved [Echo Master Development Plan (3 December 2026)](docs/ECHO_MASTER_DEVELOPMENT_PLAN.md) for purpose, forward priorities and Tasks 09–21 sequencing. Its LEIA optimisation hierarchy and minimum-cost policy are permanent development requirements, within the non-negotiable rules below. Preserve Tasks 01–08 history and existing constitutional invariants; plan approval does not authorise starting a task, spending, installations, deployment or remote access.
+
 ## Non-negotiable Echo rules
 
 - Never edit `backend/app/constitution.py`'s `VALUE_INVARIANTS` without the user explicitly asking for that exact change.
