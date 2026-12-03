@@ -19,14 +19,12 @@ from app.models import ContextSelectionMetric, DecisionCase, Goal, Plan, SystemM
 from app.services import (
     context_gatherer,
     goal_engine,
-    identity_context,
-    identity_runtime,
-    persona_service,
     skill_library,
 )
 from app.services.cognitive_core import get_cognitive_brief_for_message
-from app.services.intent_classifier import classify_intent
+from app.services.intent_classifier import IntentClassification, classify_intent
 from app.services.permission_center import list_permissions
+from app.services.turn_context import prepare_turn_context
 
 logger = logging.getLogger(__name__)
 
@@ -141,7 +139,9 @@ def select_context(db, request: schemas.ContextRequest) -> schemas.ContextBundle
     (Phase 4's explicit 'deterministic fallback when semantic retrieval
     unavailable' requirement)."""
     settings = get_settings()
-    intent = classify_intent(request.user_message, request.conversation_id, request.project_id)
+    intent = request._intent if isinstance(request._intent, IntentClassification) else classify_intent(
+        request.user_message, request.conversation_id, request.project_id
+    )
     excluded: list[str] = []
     fallback_used = False
     try:
@@ -176,24 +176,13 @@ def select_context(db, request: schemas.ContextRequest) -> schemas.ContextBundle
         if brief is not None and brief.task_understanding_id
         else None
     )
-    identity_snapshot = identity_runtime.get_active_identity_snapshot(db)
-    identity_brief = (
-        identity_context.build_identity_brief(identity_snapshot, intent.intent)
-        if identity_snapshot is not None
-        else None
+    turn = prepare_turn_context(
+        db, request, intent=intent, identity_context_type=request._identity_context_type,
     )
-    persona_resolved = None
-    persona_brief = None
-    if settings.persona_engine_v2_enabled:
-        persona_resolved = persona_service.resolve_persona(
-            db,
-            request.user_message,
-            tester_id=request.tester_id,
-            context_type=intent.intent,
-            conversation_id=request.conversation_id,
-            project_id=request.project_id,
-        )
-        persona_brief = persona_service.build_persona_brief(persona_resolved)
+    identity_snapshot = turn.identity_snapshot
+    identity_brief = turn.identity_brief
+    persona_resolved = turn.resolved_persona
+    persona_brief = turn.persona_brief
     bundle = schemas.ContextBundle(
         identity_context=identity_brief.prompt_text if identity_brief else None,
         persona_context=persona_brief.prompt_text if persona_brief else None,
@@ -216,6 +205,7 @@ def select_context(db, request: schemas.ContextRequest) -> schemas.ContextBundle
         excluded_context_summary=excluded,
         fallback_used=fallback_used,
     )
+    bundle._turn_context = turn
     bundle._atlas_citations = list(gathered.atlas_citations)
     bundle._gather_result = gathered.gather_result
     if identity_snapshot is not None and identity_brief is not None:

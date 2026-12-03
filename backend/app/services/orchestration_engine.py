@@ -25,12 +25,13 @@ from app.config import get_settings
 from app.models import OrchestrationPolicy, OrchestrationRun, _now
 from app.provider_errors import classify_provider_error
 from app.providers.base import ChatMessage
-from app.services import identity_context, persona_service, tool_strategy
+from app.services import persona_service, tool_strategy
 from app.services.cognitive_core import _task_type_for
 from app.services.intent_classifier import IntentClassification, classify_intent
 from app.services.local_intelligence_engine import LocalIntelligenceEngine
 from app.services.local_model_router import LocalModelRouter
 from app.services.task_understanding_v2 import map_task_type_to_category
+from app.services.turn_context import prepare_turn_context
 
 logger = logging.getLogger(__name__)
 
@@ -227,7 +228,7 @@ def build_plan(db: Session, request: schemas.OrchestrationRequest) -> schemas.Or
         f"cloud {'allowed' if cloud_allowed else 'not allowed'} under current policy."
     )
 
-    return schemas.OrchestrationPlanOut(
+    plan = schemas.OrchestrationPlanOut(
         task_category=task_category,
         stage_profile=effective_profile,
         stages=stages,
@@ -241,6 +242,8 @@ def build_plan(db: Session, request: schemas.OrchestrationRequest) -> schemas.Or
         cloud_allowed=cloud_allowed,
         routing_reason=routing_reason,
     )
+    plan._intent = intent
+    return plan
 
 
 # ============================================================================
@@ -344,18 +347,16 @@ def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> Orc
         role = next((s.role for s in plan.stages if s.stage == "final"), "fast")
         local_router = LocalModelRouter()
         call_start = time.monotonic()
-        identity_section, _identity_brief = identity_context.build_identity_prompt_section(
-            db, plan.task_category
+        turn = prepare_turn_context(
+            db, schemas.ContextRequest(user_message=request.user_message,
+                                       tester_id=request.tester_id,
+                                       conversation_id=request.conversation_id),
+            intent=plan._intent, identity_context_type=plan.task_category,
+            persona_context_type=plan.task_category,
         )
-        persona_section, _persona_brief, resolved_persona = (
-            persona_service.build_persona_prompt_section(
-                db,
-                request.user_message,
-                tester_id=request.tester_id,
-                context_type=plan.task_category,
-                conversation_id=request.conversation_id,
-            )
-        )
+        identity_section = turn.identity_context
+        persona_section = turn.persona_context
+        resolved_persona = turn.resolved_persona
         simple_prompt = "You are Echo, a helpful assistant. Answer directly and concisely."
         trusted_context = "\n\n".join(
             section for section in (identity_section, persona_section) if section
@@ -401,6 +402,7 @@ def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> Orc
             identity_context_type=plan.task_category,
             allow_cloud_fallback=plan.cloud_allowed,
             mode=mode,
+            intent=plan._intent,
         )
         answer_text = engine_result.answer
         tokens_estimate += max(len(engine_result.answer) // 4, 0)

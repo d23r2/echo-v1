@@ -7,16 +7,15 @@ from app.config import get_settings
 from app.conversation_search import MessageSnippet
 from app.human_persona import CHARACTER_CODE, UNCERTAINTY_GUIDANCE
 from app.models import Conversation, TaskUnderstanding
-from app.schemas import AtlasCitation
+from app.schemas import AtlasCitation, ContextRequest
 from app.search_intent import detect_search_intent
 from app.services import (
     cognitive_core,
-    identity_context,
     memory_retrieval,
     operational_self_model,
     persona_service,
 )
-from app.services.intent_classifier import classify_intent
+from app.services.turn_context import TurnContext, prepare_turn_context
 from app.web_search import GatherResult, SourceResult
 
 BEHAVIOR_DIRECTIVES = """
@@ -313,6 +312,7 @@ def build_system_prompt(
     tester_id: str = "default",
     conversation: Conversation | None = None,
     resolved_persona: persona_service.ResolvedPersona | None = None,
+    turn_context: TurnContext | None = None,
 ) -> tuple[str, list[AtlasCitation], str | None, list[MessageSnippet], GatherResult]:
     settings = get_settings()
     constitution_view = council.build_constitution_view(db)
@@ -346,22 +346,13 @@ def build_system_prompt(
             latest_message=latest_user_message,
         )
 
-    request_intent = classify_intent(latest_user_message, conversation_id).intent
-    identity_section, _identity_brief = identity_context.build_identity_prompt_section(
-        db, request_intent
+    turn_context = turn_context or prepare_turn_context(
+        db, ContextRequest(user_message=latest_user_message,
+                           conversation_id=conversation_id, tester_id=tester_id),
+        conversation=conversation, resolved_persona=resolved_persona,
     )
-    persona_section: str | None = None
-    if settings.persona_engine_v2_enabled:
-        if resolved_persona is None:
-            resolved_persona = persona_service.resolve_persona(
-                db,
-                latest_user_message,
-                tester_id=tester_id,
-                context_type=request_intent,
-                conversation=conversation,
-                conversation_id=conversation_id,
-            )
-        persona_section = persona_service.build_persona_brief(resolved_persona).prompt_text
+    identity_section = turn_context.identity_context
+    persona_section = turn_context.persona_context
     sections = [constitution_view["full_text"]]
     if identity_section:
         # Trusted policy/identity precedes communication persona and every

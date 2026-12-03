@@ -47,6 +47,8 @@ class GatheredContext:
     # Internal immutable Part 2C value used by response validation. It is
     # never serialized or copied into a prompt directly.
     resolved_persona: object | None = None
+    # Request-local trusted preparation, deliberately absent from as_dict().
+    turn_context: object | None = None
     memory_context: list[str] = field(default_factory=list)
     project_context: list[str] = field(default_factory=list)
     task_context: list[str] = field(default_factory=list)

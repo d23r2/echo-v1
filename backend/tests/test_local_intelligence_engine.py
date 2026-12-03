@@ -42,6 +42,75 @@ def _engine(db, responses, **provider_kwargs):
 # ============================================================================
 
 
+def test_cleared_recheck_verbosity_does_not_trigger_redundant_style_call(db_session, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("LOCAL_CRITIC_MAX_REPAIR_LOOPS", "2")
+    get_settings.cache_clear()
+    try:
+        engine, provider = _engine(db_session, [
+            "verbose draft",
+            '{"passed":false,"needs_repair":true,"too_verbose":true,"confidence":"low"}',
+            "Concise repaired answer.",
+            '{"passed":true,"needs_repair":false,"too_verbose":false,"confidence":"medium"}',
+        ])
+        result = engine.generate_response("Review this code for bugs")
+        assert provider.chat_call_count == 4  # draft, critic, repair, actual recheck
+        assert result.answer == "Concise repaired answer."
+        assert result.internal_diagnostics["critic"]["too_verbose"] is False
+        assert "style:shortened" not in result.pipeline_steps
+    finally:
+        get_settings.cache_clear()
+
+
+def test_later_unreviewed_repair_preserves_original_style_requirement(db_session, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("LOCAL_CRITIC_MAX_REPAIR_LOOPS", "2")
+    get_settings.cache_clear()
+    try:
+        engine, provider = _engine(db_session, [
+            "verbose draft",
+            '{"passed":false,"needs_repair":true,"too_verbose":true,"confidence":"low"}',
+            "First repaired answer.",
+            '{"passed":false,"needs_repair":true,"too_verbose":false,"confidence":"low"}',
+            "Second repaired answer is long. " * 30,
+            "Short final answer.",
+        ])
+        result = engine.generate_response("Review this code for bugs")
+        assert provider.chat_call_count == 6
+        assert result.answer == "Short final answer."
+        assert "style:shortened" in result.pipeline_steps
+    finally:
+        get_settings.cache_clear()
+
+
+def test_explicit_short_answer_still_gets_required_style_pass(db_session, monkeypatch):
+    from dataclasses import replace
+
+    from app.config import get_settings
+    from app.services.intent_classifier import classify_intent
+
+    monkeypatch.setenv("LOCAL_CRITIC_MAX_REPAIR_LOOPS", "2")
+    get_settings.cache_clear()
+    try:
+        engine, provider = _engine(db_session, [
+            "verbose draft",
+            '{"passed":false,"needs_repair":true,"too_verbose":true,"confidence":"low"}',
+            "Long repaired answer. " * 30,
+            '{"passed":true,"needs_repair":false,"too_verbose":false,"confidence":"medium"}',
+            "Short final answer.",
+        ])
+        message = "Review this code for bugs."
+        short_intent = replace(classify_intent(message), answer_style="short")
+        result = engine.generate_response(message, intent=short_intent)
+        assert provider.chat_call_count == 5
+        assert result.answer == "Short final answer."
+        assert "style:shortened" in result.pipeline_steps
+    finally:
+        get_settings.cache_clear()
+
+
 def test_simple_chat_can_skip_critic(db_session):
     engine, provider = _engine(db_session, ["Entropy is a measure of disorder."])
     result = engine.generate_response("Explain entropy simply.")

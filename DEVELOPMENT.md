@@ -18,6 +18,9 @@ Use the hardened existing commands; do not apply the old live-overwrite procedur
 Installed-model benchmarks, local-only automatic routing, host/container Ollama
 configuration and rollback are in [local inference](docs/operations/local_inference.md).
 
+Shared request preparation and the existing execution/recovery boundaries are
+described in [pipeline consolidation](docs/development/pipeline_consolidation.md).
+
 ## Backend (Python)
 
 From `backend/` (with `.venv` active, or prefix commands with `.venv/Scripts/python.exe -m`):

@@ -1,5 +1,18 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-04 — Task 11 incremental pipeline consolidation (independently verified)
+
+Shared request-scoped identity/persona preparation now connects existing chat,
+context and orchestration paths without another store/framework or public fields.
+A completed critic recheck can clear a stale verbosity flag, removing one
+redundant style call while retaining required criticism/repair and short-answer
+rules. Existing retrieval, memory, permissions, provider pins and constitutional
+directives remain. Contracts and justified Task13 recovery carryover are in the
+pipeline guide. 248 distinct targeted cases and independent review passed;
+applicable commands/results and all ten plan gates are recorded in ACTIVE_TASK.
+Owner approved isolated branch publication and a draft PR. No runtime deployment,
+merge or Task12; Task13 recovery remains explicit carryover.
+
 ## 2026-12-03 — Task 10 local inference (independently verified)
 
 Approved plan checkpoint is separate. Host Ollama and its Docker host gateway
