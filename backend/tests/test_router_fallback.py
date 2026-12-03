@@ -7,12 +7,12 @@ here touches the network.
 
 import pytest
 from fastapi.testclient import TestClient
-from tests.fake_providers import FakeProvider, FakeProviderError, FakeRateLimitError
 
 from app.main import app
 from app.models import ProviderUsageDaily
 from app.providers.base import ChatMessage
 from app.router import ModelRouter, NoProviderAvailableError, ProviderUnavailableError
+from tests.fake_providers import FakeProvider, FakeProviderError, FakeRateLimitError
 
 _MSG = [ChatMessage(role="user", content="hi")]
 
