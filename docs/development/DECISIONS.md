@@ -27,3 +27,17 @@ Work is coordinated through `AGENTS.md`, `CLAUDE.md`, `tasks/ACTIVE_TASK.md`, th
 **Status:** Accepted
 
 Only one task is loaded in `tasks/ACTIVE_TASK.md` at a time; it is the single canonical record of what is currently being implemented. Larger initiatives are split into independently testable milestones and queued as drafts under `tasks/active/` until loaded. See `docs/development/DUAL_AGENT_WORKFLOW.md` for the full lifecycle and status semantics.
+
+## ADR-005 — Share trusted preparation within a request
+
+**Status:** Implemented in isolated Task 11; independently Verified, owner checkpoint pending.
+
+Chat, context selection and orchestration reuse a single ephemeral TurnContext
+around the existing identity/persona serializers. Keep retrieval/execution with
+their current components and the existing tool registry; do not introduce a
+second intelligence, memory, cache, registry or workflow store. This removes
+repeated preparation and in-flight identity drift without changing public API
+shapes or feature-flag policy. Persistent interruption recovery remains an
+explicit Task 13 follow-up requiring idempotency/permission contracts. Revisit
+this plumbing only for a demonstrated incompatible caller or recovery need;
+see [pipeline contracts](pipeline_consolidation.md).

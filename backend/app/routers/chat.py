@@ -32,8 +32,8 @@ from app.providers import gemini_provider
 from app.providers.base import ChatMessage, ChatResult
 from app.router import NoProviderAvailableError, ProviderUnavailableError
 from app.router import router as model_router
-from app.services import identity_context, memory_privacy, persona_service
-from app.services.intent_classifier import classify_intent
+from app.services import memory_privacy, persona_service
+from app.services.turn_context import TurnContext, prepare_turn_context
 from app.tester import get_tester_id
 from app.web_search import GatherResult
 
@@ -47,20 +47,12 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
-def _resolve_turn_persona(
-    db: Session,
-    message: str,
-    tester_id: str,
-    conversation: Conversation,
-) -> persona_service.ResolvedPersona | None:
-    if not get_settings().persona_engine_v2_enabled:
-        return None
-    intent = classify_intent(message, conversation.id).intent
-    return persona_service.resolve_persona(
-        db,
-        message,
-        tester_id=tester_id,
-        context_type=intent,
+def _prepare_turn_context(
+    db: Session, message: str, tester_id: str, conversation: Conversation,
+) -> TurnContext:
+    return prepare_turn_context(
+        db, schemas.ContextRequest(user_message=message,
+                                   conversation_id=conversation.id, tester_id=tester_id),
         conversation=conversation,
     )
 
@@ -535,7 +527,8 @@ def send_chat_message(
     prior_user_messages = [m.content for m in conversation.messages if m.role == "user"]
 
     explicit_remember = memory_extraction.is_explicit_remember_request(payload.message)
-    resolved_persona = _resolve_turn_persona(db, payload.message, tester_id, conversation)
+    turn_context = _prepare_turn_context(db, payload.message, tester_id, conversation)
+    resolved_persona = turn_context.resolved_persona
     system_prompt, citations, nudge_reason, conversation_snippets, gather_result = persona.build_system_prompt(
         db,
         payload.message,
@@ -546,6 +539,7 @@ def send_chat_message(
         tester_id=tester_id,
         conversation=conversation,
         resolved_persona=resolved_persona,
+        turn_context=turn_context,
     )
     history.append(ChatMessage(role="user", content=payload.message))
 
@@ -666,7 +660,8 @@ def send_chat_message_stream(
     prior_user_messages = [m.content for m in conversation.messages if m.role == "user"]
 
     explicit_remember = memory_extraction.is_explicit_remember_request(payload.message)
-    resolved_persona = _resolve_turn_persona(db, payload.message, tester_id, conversation)
+    turn_context = _prepare_turn_context(db, payload.message, tester_id, conversation)
+    resolved_persona = turn_context.resolved_persona
     system_prompt, citations, nudge_reason, conversation_snippets, gather_result = persona.build_system_prompt(
         db,
         payload.message,
@@ -677,6 +672,7 @@ def send_chat_message_stream(
         tester_id=tester_id,
         conversation=conversation,
         resolved_persona=resolved_persona,
+        turn_context=turn_context,
     )
     history.append(ChatMessage(role="user", content=payload.message))
 
@@ -808,7 +804,8 @@ async def send_chat_message_with_files(
     prior_user_messages = [m.content for m in conversation.messages if m.role == "user"]
 
     explicit_remember = memory_extraction.is_explicit_remember_request(message)
-    resolved_persona = _resolve_turn_persona(db, message, tester_id, conversation)
+    turn_context = _prepare_turn_context(db, message, tester_id, conversation)
+    resolved_persona = turn_context.resolved_persona
     system_prompt, citations, nudge_reason, conversation_snippets, gather_result = persona.build_system_prompt(
         db,
         message,
@@ -819,6 +816,7 @@ async def send_chat_message_with_files(
         tester_id=tester_id,
         conversation=conversation,
         resolved_persona=resolved_persona,
+        turn_context=turn_context,
     )
 
     if uploads:
@@ -1130,15 +1128,13 @@ def get_welcome_greeting(
     else:
         system_prompt = _WELCOME_PROMPT_EMPTY
 
-    identity_section, _identity_brief = identity_context.build_identity_prompt_section(db, "general_chat")
-    persona_section, _persona_brief, resolved_persona = (
-        persona_service.build_persona_prompt_section(
-            db,
-            "Greet me.",
-            tester_id=tester_id,
-            context_type="general_chat",
-        )
+    turn = prepare_turn_context(
+        db, schemas.ContextRequest(user_message="Greet me.", tester_id=tester_id),
+        identity_context_type="general_chat", persona_context_type="general_chat",
     )
+    identity_section = turn.identity_context
+    persona_section = turn.persona_context
+    resolved_persona = turn.resolved_persona
     trusted_context = "\n\n".join(
         section for section in (identity_section, persona_section) if section
     )

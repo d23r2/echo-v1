@@ -2221,6 +2221,7 @@ class OrchestrationStagePlanItem(BaseModel):
 
 
 class OrchestrationPlanOut(BaseModel):
+    _intent: Any = PrivateAttr(default=None)
     task_category: TaskCategory
     stage_profile: StageProfile
     stages: list[OrchestrationStagePlanItem] = Field(default_factory=list)
@@ -2480,6 +2481,9 @@ ContextFreshness = Literal["any", "recent", "current"]
 
 
 class ContextRequest(BaseModel):
+    # Internal preparation only; request JSON cannot supply these values.
+    _intent: Any = PrivateAttr(default=None)
+    _identity_context_type: str | None = PrivateAttr(default=None)
     user_message: str
     task_id: str | None = None
     purpose: str | None = None
@@ -2547,6 +2551,7 @@ class ContextBundle(BaseModel):
     _persona_context_type: str | None = PrivateAttr(default=None)
     _persona_brief_size: int = PrivateAttr(default=0)
     _resolved_persona: object | None = PrivateAttr(default=None)
+    _turn_context: object | None = PrivateAttr(default=None)
 
 
 class ContextSelectionPreviewOut(BaseModel):

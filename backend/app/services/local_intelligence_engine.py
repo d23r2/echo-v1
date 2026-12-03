@@ -28,6 +28,7 @@ from app.services import identity_context as identity_context_builder
 from app.services.context_gatherer import GatheredContext, gather_context
 from app.services.intent_classifier import IntentClassification, classify_intent
 from app.services.local_model_router import LocalModelRouter, ModelRole
+from app.services.turn_context import TurnContext, prepare_turn_context
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +131,7 @@ def _context_bundle_to_gathered(bundle: schemas.ContextBundle) -> GatheredContex
         identity_context=bundle.identity_context,
         persona_context=bundle.persona_context,
         resolved_persona=bundle._resolved_persona,
+        turn_context=bundle._turn_context,
         memory_context=[bundle.memory_brief] if bundle.memory_brief else [],
         conversation_context=[bundle.conversation_brief] if bundle.conversation_brief else [],
         goal_context=[bundle.goal_context] if bundle.goal_context else [],
@@ -181,7 +183,7 @@ def _build_draft_system_prompt(
     db: Session, intent: IntentClassification, context: GatheredContext, tester_id: str, cognitive_brief_text: str | None = None
 ) -> str:
     identity_section = context.identity_context
-    if identity_section is None:
+    if identity_section is None and context.turn_context is None:
         identity_section, _brief = identity_context_builder.build_identity_prompt_section(db, intent.intent)
     parts = []
     if identity_section:
@@ -475,6 +477,7 @@ class LocalIntelligenceEngine:
         mode: str | None = None,
         allow_cloud_fallback: bool = False,
         history: list[ChatMessage] | None = None,
+        intent: IntentClassification | None = None,
     ) -> EngineResult:
         settings = get_settings()
         quality_mode = mode or settings.local_answer_quality_mode
@@ -482,7 +485,7 @@ class LocalIntelligenceEngine:
         history = history or []
 
         # Step 1: intent
-        intent = classify_intent(user_message, conversation_id, active_project_id)
+        intent = intent or classify_intent(user_message, conversation_id, active_project_id)
         pipeline_steps.append(f"intent:{intent.intent}")
 
         # Step 2: context — ECHO Layer 2E (Phase 6): when Context Selection
@@ -491,16 +494,13 @@ class LocalIntelligenceEngine:
         # docstring); off by default, so existing chat is provably unchanged
         # when this flag is off.
         if settings.context_selection_v2_enabled:
-            bundle = context_selector.select_context(
-                self.db,
-                schemas.ContextRequest(
-                    user_message=user_message,
-                    conversation_id=conversation_id,
-                    project_id=active_project_id,
-                    goal_id=goal_id,
-                    tester_id=tester_id,
-                ),
+            context_request = schemas.ContextRequest(
+                user_message=user_message, conversation_id=conversation_id,
+                project_id=active_project_id, goal_id=goal_id, tester_id=tester_id,
             )
+            context_request._intent = intent
+            context_request._identity_context_type = identity_context_type
+            bundle = context_selector.select_context(self.db, context_request)
             context = _context_bundle_to_gathered(bundle)
             pipeline_steps.append("context_bundle:v2")
             cognitive_brief_text = bundle.cognitive_brief
@@ -520,34 +520,27 @@ class LocalIntelligenceEngine:
             if cognitive_brief_text:
                 pipeline_steps.append("cognitive_brief:built")
 
-        # Resolve one immutable identity snapshot/brief for this request. It
-        # is reused by draft, critic, repair, style, and cloud fallback so an
-        # in-flight request cannot drift across a hot-swap.
-        if identity_context_type is not None or context.identity_context is None:
-            context.identity_context, _identity_brief = (
-                identity_context_builder.build_identity_prompt_section(
-                    self.db, identity_context_type or intent.intent
-                )
+        # Share the selector's immutable turn preparation, including a deliberate
+        # disabled/absent identity. Never resolve it again after an override or
+        # between draft/critic/repair/style passes.
+        turn = context.turn_context if isinstance(context.turn_context, TurnContext) else None
+        if turn is None:
+            turn = prepare_turn_context(
+                self.db, schemas.ContextRequest(
+                    user_message=user_message, conversation_id=conversation_id,
+                    tester_id=tester_id, project_id=active_project_id,
+                ), intent=intent, identity_context_type=identity_context_type,
+                persona_context_type=identity_context_type,
+                resolved_persona=(context.resolved_persona if isinstance(
+                    context.resolved_persona, persona_service.ResolvedPersona) else None),
             )
-
-        resolved_persona = (
-            context.resolved_persona
-            if isinstance(context.resolved_persona, persona_service.ResolvedPersona)
-            else None
-        )
-        if resolved_persona is None:
-            persona_section, _persona_brief, resolved_persona = (
-                persona_service.build_persona_prompt_section(
-                    self.db,
-                    user_message,
-                    tester_id=tester_id,
-                    context_type=identity_context_type or intent.intent,
-                    conversation_id=conversation_id,
-                    project_id=active_project_id,
-                )
-            )
-            if persona_section:
-                context.persona_context = persona_section
+            context.turn_context = turn
+            if context.identity_context is None or identity_context_type is not None:
+                context.identity_context = turn.identity_context
+            if context.resolved_persona is None or context.persona_context is None:
+                context.persona_context = turn.persona_context
+            context.resolved_persona = turn.resolved_persona
+        resolved_persona = turn.resolved_persona
 
         # Step 3: model role
         role = _select_role(intent, quality_mode)
@@ -606,6 +599,10 @@ class LocalIntelligenceEngine:
                         recheck = self._run_critic(user_message, answer, intent, context)
                         if recheck is not None:
                             critic = recheck
+                            # Only a final recheck can clear the original style
+                            # requirement: another repair may change verbosity.
+                            if not recheck.get("needs_repair"):
+                                critic_diag = recheck
                             confidence = recheck.get("confidence") or confidence
                     else:
                         break

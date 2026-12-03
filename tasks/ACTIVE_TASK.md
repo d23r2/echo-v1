@@ -1,90 +1,88 @@
-# ECHO-STAB-010 Local inference optimisation
+# ECHO-STAB-011 Incremental pipeline consolidation
 
 Status: **Verified**
 Owner: User
 Implementer: Codex
 Reviewer: Independent Codex reviewer
-Branch: codex/local-inference-optimisation
-Base commit: 4fa8a636282fc0ee04be7e639d6ee874bf410c46
+Branch: codex/pipeline-consolidation
+Base commit: 3a6fd1463ba07fd3a00576673e964a8ac3b0002f
 
 ## Objective and scope
 
-Restore existing Ollama connectivity and optimise installed-model inference under
-the approved Master Development Plan and LEIA. Preserve authentication, Atlas,
-governance, permissions, recovery and loopback containment. No model/dependency
-downloads, paid/cloud calls or new framework. Stop before Task 11.
+Incrementally share existing chat/orchestration/context/persona preparation and
+remove one confirmed redundant style call under LEIA. Preserve behavior, flags,
+Constitution, permissions, Atlas, citations, provider pins and original tests.
+No new intelligence, persistent store, registry, framework or model dependency.
+Preserve Task 10 completion/private records and Task 13 recovery carryover.
 
 ## Required context and allowed paths
 
-AGENTS.md, docs/ECHO_MASTER_DEVELOPMENT_PLAN.md, PROGRESS.md and the existing
-dual-agent workflow apply. Public Task 10 changes are limited to config.py,
-providers/ollama_provider.py, router.py, backend/.env.example, targeted provider/
-router tests, the standalone benchmark/harness, operations guide, DEVELOPMENT.md,
-PROGRESS.md and this record. The approved plan/reference is a separate ancestor
-checkpoint, not an unrelated private-worktree export. Private operational data,
-settings, detailed handoffs and rollback artifacts remain outside Git.
+AGENTS.md, the canonical Master Development Plan, existing dual-agent workflow
+and architecture decisions apply. Public changes are limited to the eight
+pipeline/preparation application files, two targeted test files, pipeline guide,
+ADR-005, DEVELOPMENT.md, PROGRESS.md and this sanitised task record. Private
+operational records and unrelated owner changes are excluded from publication.
 
 ## Agent implementation notes
 
-Reuse existing provider/router, role overrides, metrics, deterministic classifiers
-and installed models. Diagnose the container-localhost URL, measure bounded
-synthetic cases, then select only justified context/residency/cost controls.
-Independent review precedes local application. Preserve explicit provider choices
-and existing default behavior when the new controls are unset.
+Reuse actual identity/persona serializers through one ephemeral TurnContext.
+Carry existing intent and trusted preparation privately through current bundles
+and engine interfaces; keep retrieval, policies, persistence and execution with
+their existing owners. A final actual critic recheck may clear stale verbosity,
+while another repair or explicit short intent retains required style behavior.
+Use targeted offline checks and sequential independent review, with no live
+provider calls or new model downloads. Publish only on the approved branch.
 
 ## Implementation handoff
 
-Added opt-in local-only automatic routing, including streaming/failure paths, and
-per-request context/residency options. Local Docker connectivity was restored using
-the existing host gateway; retained llama3 and selected 8192 context/120-second
-residency. Explicit provider choices and existing roles/permissions are unchanged.
-The faster 3B model failed arithmetic; no promotion or hidden substitution. The
-installed 36B model was not loaded because it exceeded the benchmark capacity
-limit. See docs/operations/local_inference.md for measurements and limitations.
+Chat/nonstream/stream/file/welcome, context selection, local legacy/v2 engine and
+simple/deep orchestration reuse the same preparation adapter. No global cache or
+cross-request/persona state. Internal references use PrivateAttr/non-public
+gatherer fields; public JSON cannot inject or expose trusted preparation.
 
-80 distinct targeted backend cases passed across applicable runs: 26 unchanged
-initial cases, nine new-provider cases and 45 final router/fallback/streaming cases.
-Commands used existing Python from the isolated implementation root:
-`python -m pytest -q backend/tests/test_ollama_provider.py backend/tests/test_local_model_router.py backend/tests/test_provider_base.py backend/tests/test_router_fallback.py backend/tests/test_router_streaming.py backend/tests/test_provider_fallback_quota.py backend/tests/test_infrastructure_config.py`.
-The first run exposed two new-fixture envelope errors; only fixture formatting
-was corrected. A focused run exposed a legacy partial-settings compatibility
-case; absent optional flag now preserves False. Final affected router groups
-passed 45 cases in 28.60s; unchanged/new-provider results remain applicable.
-No assertions, parser or tests were weakened or skipped.
+248 distinct targeted cases passed across applicable runs: 83 successful cases
+from the main 84-case group, 164 further cases including the corrected new short
+fixture, and one additional later-repair case. Final focused regressions passed
+three cases in 4.70s, covering four rather than five model calls after a cleared
+recheck, and required five/six calls for short intent or another repair.
+The 164-case group passed in 115.94s. Original assertions/functions were preserved.
+Early diagnostic encoding/search-environment and new-fixture issues were corrected
+before applicable verification; no blocked external request left the test guard.
 
-`python -I -B -m unittest discover -s scripts/tests -p test_benchmark_ollama.py -v`:
-nine passed (0.007s), without models/network. Ruff on touched Python with
-backend/pyproject.toml and diff/secret checks passed. Existing real MiniLM/Atlas
-evidence is preserved; no full local suite, audit or benchmark was repeated for
-publication. Hosted results must be verified separately on the draft PR.
+Commands used the existing Python from backend/ with WEB_SEARCH_ENABLED=false,
+WIKI_SEARCH_ENABLED=false and RSS_SEARCH_ENABLED=false, matching CI. The principal
+group was `python -m pytest -q tests/test_pipeline_consolidation.py tests/test_local_intelligence_engine.py tests/test_layer2e_context_selector.py tests/test_layer2d_orchestration_execution.py tests/test_layer3a_persona_provider_integration.py tests/test_chat_stream_endpoint.py tests/test_local_intelligence_chat_integration.py`.
+Further affected identity/persona/chat/memory/orchestration-policy/API/maintenance
+groups and focused call-count tests are recorded in the implementation handoff.
+`python -m ruff check .` from backend/, diff and secret checks passed. Original
+Constitution/Council files and BEHAVIOR_DIRECTIVES were verified unchanged.
 
-Actual local application used the exact existing image/dependencies and copied
-only the three reviewed source files; no install/download. Only the backend was
-recreated. Health/proxy/SearXNG/authentication and unauthenticated rejection401
-passed. Real local-only router chat and streaming produced correct synthetic
-JSON without production conversation writes. Context8192, expiration120seconds
-and actual idle unload149seconds were observed. Schema12/all84application table
-counts/integrity/FKs/credentials, unrelated environment, mounts and bindings were
-unchanged. Model inventory and frozen backup schedule remain intact; host Ollama
-is loopback-only and Serve/Funnel disabled. Exact private evidence is not published.
+Existing isolated databases, deterministic ordinary embeddings and external
+socket/DNS guard remained active. Dedicated real MiniLM tests/production Atlas
+were unchanged; previous accepted semantic coverage is preserved. No full local
+suite, audit, live benchmark or provider call is repeated for publication.
 
 ## Reviewer report
 
-Independent code and operational review: **Verified**, no unresolved actionable
-finding. Reviewer reconciled code/tests/metrics and exact live/frozen/worktree
-source hashes; independently checked image/rollback identity, selected runtime
-settings, preserved data reports, host/container availability and containment.
-All ten Master Plan gates were assessed. Reused valid local inference and test
-evidence rather than repeating it. Continue with existing hardware/manage RAM;
-small-sample quality, energy/peak/long-context and off-device recovery limits
-remain explicit. Exact original environment/image and source patch are retained
-privately; backend-only rollback is documented in the operations guide.
+Independent review: **Verified**, no substantive findings. Reviewer examined all
+eight application diffs and three new files against existing renderer, intent,
+context, tool and run contracts, and accepted the applicable 248-case/lint/scan/
+protected-source evidence. All ten Master Plan gates were assessed. Scoped fake-
+provider call-count proof supports the one removed call; no inference-quality,
+latency or energy claim. Continue with existing hardware, no added expenditure.
+
+## Recovery carryover and limits
+
+Existing logical stage budgets are not claimed as a new hard physical attempt
+cap/deadline. Existing OrchestrationRun remains a durable terminal result, not an
+implemented resumable in-flight checkpoint. Task 13 explicitly carries forward
+idempotent stage recovery using existing persistence and permission contracts;
+no automatic action replay or duplicate workflow/store is introduced here.
+See docs/development/pipeline_consolidation.md for contracts and rollback.
 
 ## Resume checkpoint
 
-Owner authorised commit/push and a draft PR on the isolated branch, including
-the separately checkpointed approved plan ancestor. Verify actual CI for the
-published tip; do not claim remote green from local results. Primary standalone
-source remains the Task 09 checkpoint until an approved merge/synchronisation;
-the verified local Docker runtime already includes these controls. Preserve
-private changes and recovery records. No merge or Task 11 authorised.
+Owner authorised isolated commit/push and a draft PR. Verify hosted CI for the
+published tip; local evidence alone is not remote green. Primary/live runtime
+remains Task 10 until a separately approved merge/deployment. Preserve private
+records and Task 13 carryover. No merge or Task 12 authorised.
