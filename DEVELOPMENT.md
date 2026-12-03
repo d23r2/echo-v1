@@ -15,6 +15,9 @@ Backup and restore safety, the isolated destination requirement and native
 02:00 automation are documented in [backup/recovery](docs/operations/backup_recovery.md).
 Use the hardened existing commands; do not apply the old live-overwrite procedure.
 
+Installed-model benchmarks, local-only automatic routing, host/container Ollama
+configuration and rollback are in [local inference](docs/operations/local_inference.md).
+
 ## Backend (Python)
 
 From `backend/` (with `.venv` active, or prefix commands with `.venv/Scripts/python.exe -m`):

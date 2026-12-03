@@ -1,5 +1,21 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-03 — Task 10 local inference (independently verified)
+
+Approved plan checkpoint is separate. Host Ollama and its Docker host gateway
+work; the backend's container-local URL was the connectivity defect. Added opt-in
+local-only automatic routing and per-request context/residency bounds, preserving
+explicit provider choices and existing roles. Installed 8B models passed three
+synthetic sanity checks; the faster 3B model failed arithmetic and was not promoted.
+Oversized 36B deferred for capacity, with no model downloads or paid calls.
+Targeted verification is recorded in tasks/ACTIVE_TASK.md and the local inference
+guide. Reviewed controls are applied to the local Docker backend: model chat/
+streaming, health/proxy/auth protection, schema12/all84table counts/credentials
+and 120-second idle unloading passed. Bindings, backup schedule and remote-off
+settings preserved. Final independent acceptance Verified; owner approved branch
+publication and a draft PR. No merge or Task11. Primary standalone source remains
+the prior master checkpoint.
+
 ## 2026-12-03 — Task 09 backup continuity (independently verified)
 
 Hardened the existing backup/restore commands with complete private cold snapshots,

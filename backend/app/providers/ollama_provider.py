@@ -7,6 +7,15 @@ from app.config import get_settings
 from app.providers.base import ChatMessage, ChatResult, ModelProvider, split_reasoning_and_answer
 
 
+def _resource_options(settings) -> dict:
+    options = {}
+    if settings.ollama_num_ctx is not None:
+        options["options"] = {"num_ctx": settings.ollama_num_ctx}
+    if settings.ollama_keep_alive_seconds is not None:
+        options["keep_alive"] = f"{settings.ollama_keep_alive_seconds}s"
+    return options
+
+
 class OllamaProvider(ModelProvider):
     name = "ollama"
     label = "Local (Ollama)"
@@ -28,6 +37,7 @@ class OllamaProvider(ModelProvider):
             "messages": [{"role": "system", "content": system_prompt}]
             + [{"role": m.role, "content": m.content} for m in messages],
             "stream": False,
+            **_resource_options(settings),
         }
         resp = httpx.post(
             f"{settings.ollama_base_url}/api/chat", json=payload, timeout=settings.local_model_timeout_seconds
@@ -45,6 +55,7 @@ class OllamaProvider(ModelProvider):
             "messages": [{"role": "system", "content": system_prompt}]
             + [{"role": m.role, "content": m.content} for m in messages],
             "stream": True,
+            **_resource_options(settings),
         }
         with httpx.stream(
             "POST", f"{settings.ollama_base_url}/api/chat", json=payload, timeout=settings.local_model_timeout_seconds

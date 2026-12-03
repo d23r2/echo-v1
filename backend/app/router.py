@@ -138,9 +138,13 @@ class ModelRouter:
         to it. FREE_MODE=true replaces the whole chain with _FREE_MODE_ORDER
         (Ollama -> Gemini free tier -> Azure if enabled+within its daily cap
         -> Ollama again), skipping paid-only providers entirely unless the
-        user explicitly pins to one by name."""
+        user explicitly pins to one by name. LOCAL_ONLY_AUTO_ROUTING takes
+        precedence over both chains and never escalates after local failure;
+        explicit provider choices retain the existing policy."""
         settings = get_settings()
-        if settings.free_mode:
+        if getattr(settings, "local_only_auto_routing", False):
+            order = ["ollama"] if settings.ollama_enabled else []
+        elif settings.free_mode:
             order = _FREE_MODE_ORDER
         elif settings.ollama_always_available_fallback:
             order = [p.name for p in self.providers]
