@@ -7,6 +7,7 @@ fixture-driven run never touches AtlasEntry (real user memory)."""
 
 from app.models import AtlasEntry, DecisionCase, Goal, Plan, TaskUnderstanding
 from app.services import evaluation_lab
+from app.web_search import GatherResult, SourceResult
 
 
 def _case(check_type, **overrides):
@@ -47,7 +48,18 @@ def test_task_understanding_category_fail_on_mismatch(db_session):
 # ---- context_relevance ----
 
 
-def test_context_relevance_pass_for_current_info(db_session):
+def test_context_relevance_pass_for_current_info(db_session, monkeypatch):
+    response = GatherResult(
+        task_type="web_search",
+        sources=[SourceResult(
+            source_type="web_search",
+            provider="fixture",
+            title="Synthetic search result",
+            retrieved_at="2026-12-03T00:00:00Z",
+            snippet="Offline evidence for the context relevance test.",
+        )],
+    )
+    monkeypatch.setattr("app.web_search.gather_sources", lambda intent, query: response)
     case = _case("context_relevance", user_message="What's the latest breaking news on quantum computing today?", check_expected="tool_evidence")
     status, _reason = evaluation_lab._check_context_relevance(db_session, case)
     assert status == "pass"

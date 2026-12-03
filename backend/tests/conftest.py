@@ -6,7 +6,12 @@ the test suite never reads or writes backend/data/ (the real running app's
 persisted state). See tests/README.md for how to run these.
 """
 
+import hashlib
+import ipaddress
+import math
 import os
+import re
+import socket
 import sys
 import tempfile
 from pathlib import Path
@@ -19,6 +24,11 @@ _TEST_DATA_DIR = tempfile.mkdtemp(prefix="echo_backend_tests_")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TEST_DATA_DIR, 'session.db').as_posix()}"
 os.environ["CHROMA_DIR"] = str(Path(_TEST_DATA_DIR, "chroma"))
 os.environ["ATTACHMENTS_DIR"] = str(Path(_TEST_DATA_DIR, "attachments"))
+# Tests must never ask Hugging Face for model metadata or download a missing
+# embedding model. Dedicated real-embedding tests use the existing cache only.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 import pytest  # noqa: E402  (must come after the sys.path / env var setup above)
 from sqlalchemy import create_engine  # noqa: E402
@@ -28,8 +38,130 @@ from app import models  # noqa: E402,F401  (registers all tables on Base.metadat
 from app.db import Base, SessionLocal  # noqa: E402
 
 
+class _DeterministicTestEmbeddingFunction:
+    """Small, dependency-free lexical embeddings for non-semantic tests.
+
+    The 384 dimensions match all-MiniLM-L6-v2, while deterministic and real
+    modes use separate isolated Chroma persistence paths because Chroma stores
+    the embedding-function identity in collection configuration.
+    This deliberately provides lexical determinism, not simulated semantic
+    meaning; tests of genuine paraphrase/ranking behavior opt in to the real
+    cached model with ``@pytest.mark.real_embeddings``.
+    """
+
+    _DIMENSIONS = 384
+    _TOKEN_RE = re.compile(r"[a-z0-9']+")
+
+    def __call__(self, input: list[str]) -> list[list[float]]:
+        embeddings: list[list[float]] = []
+        for text in input:
+            vector = [0.0] * self._DIMENSIONS
+            tokens = self._TOKEN_RE.findall(text.lower()) or ["<empty>"]
+            for token in tokens:
+                digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
+                index = int.from_bytes(digest[:4], "little") % self._DIMENSIONS
+                sign = 1.0 if digest[4] & 1 else -1.0
+                vector[index] += sign
+            norm = math.sqrt(sum(value * value for value in vector)) or 1.0
+            embeddings.append([value / norm for value in vector])
+        return embeddings
+
+    @staticmethod
+    def name() -> str:
+        return "echo_deterministic_test"
+
+    def get_config(self) -> dict[str, object]:
+        return {"dimensions": self._DIMENSIONS, "algorithm": "blake2b-token-v1"}
+
+    def is_legacy(self) -> bool:
+        return False
+
+    def default_space(self) -> str:
+        return "l2"
+
+    def supported_spaces(self) -> list[str]:
+        return ["cosine", "l2", "ip"]
+
+    @staticmethod
+    def build_from_config(_config: dict[str, object]) -> "_DeterministicTestEmbeddingFunction":
+        return _DeterministicTestEmbeddingFunction()
+
+
+@pytest.fixture()
+def deterministic_test_embedding_function():
+    return _DeterministicTestEmbeddingFunction()
+
+
 @pytest.fixture(autouse=True)
-def _isolate_chroma_collections():
+def _block_external_network(monkeypatch):
+    """Fail immediately if a backend test attempts an external connection.
+
+    Loopback remains available for local test servers. Hostname lookups and
+    connects to non-loopback addresses are blocked before any packet leaves
+    the process, making the suite's offline claim executable rather than
+    relying only on environment variables.
+    """
+
+    original_getaddrinfo = socket.getaddrinfo
+    original_connect = socket.socket.connect
+
+    def _is_loopback_host(host: object) -> bool:
+        if host in (None, "", "localhost"):
+            return True
+        try:
+            return ipaddress.ip_address(str(host)).is_loopback
+        except ValueError:
+            return False
+
+    def guarded_getaddrinfo(host, *args, **kwargs):
+        if not _is_loopback_host(host):
+            raise RuntimeError(f"External network is disabled during backend tests: {host!r}")
+        return original_getaddrinfo(host, *args, **kwargs)
+
+    def guarded_connect(sock, address):
+        if sock.family in (socket.AF_INET, socket.AF_INET6) and isinstance(address, tuple):
+            if not _is_loopback_host(address[0]):
+                raise RuntimeError(
+                    f"External network is disabled during backend tests: {address[0]!r}"
+                )
+        return original_connect(sock, address)
+
+    monkeypatch.setattr(socket, "getaddrinfo", guarded_getaddrinfo)
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _configure_test_embeddings(request, monkeypatch, _block_external_network):
+    """Use cheap deterministic embeddings unless a test explicitly opts in."""
+    from app import atlas as atlas_module
+    from app import conversation_search as conversation_search_module
+
+    modules = (atlas_module, conversation_search_module)
+    use_real_embeddings = request.node.get_closest_marker("real_embeddings") is not None
+    embedding_mode = "real" if use_real_embeddings else "deterministic"
+    mode_chroma_dir = str(Path(_TEST_DATA_DIR, f"chroma_{embedding_mode}"))
+    mode_settings = atlas_module.get_settings().model_copy(update={"chroma_dir": mode_chroma_dir})
+
+    for module in modules:
+        module._get_collection.cache_clear()
+        monkeypatch.setattr(module, "get_settings", lambda: mode_settings)
+
+    if not use_real_embeddings:
+        monkeypatch.setattr(
+            atlas_module.embedding_functions,
+            "SentenceTransformerEmbeddingFunction",
+            lambda *args, **kwargs: _DeterministicTestEmbeddingFunction(),
+        )
+
+    yield embedding_mode
+
+    for module in modules:
+        module._get_collection.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_chroma_collections(_configure_test_embeddings):
     """Root cause of the intermittent full-suite flake: atlas.py's and
     conversation_search.py's _get_collection() are each @lru_cache'd to a
     SINGLE Chroma collection for the whole pytest process. chromadb's

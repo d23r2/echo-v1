@@ -2,7 +2,10 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      # Host access is loopback-only. Uvicorn still listens on 0.0.0.0 inside
+      # the container so the frontend service can reach backend:8000 over the
+      # private Compose network.
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend/data:/app/data
     env_file:
@@ -14,7 +17,9 @@ services:
     # stop` on next daemon start, which isn't the right default here).
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      # Python is present in every backend image, including older local images
+      # that pre-date curl being added to the Dockerfile.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 30s
       timeout: 5s
       start_period: 15s
@@ -23,13 +28,15 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       backend:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      # Use explicit IPv4 loopback: this nginx image listens on IPv4, while
+      # BusyBox may resolve localhost to ::1 first and report a false failure.
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       start_period: 10s

@@ -4,16 +4,16 @@ semantic search, persona prompt injection, or conflict detection — marking
 something outdated is a deliberate "don't treat this as current" signal (see
 routers/atlas.py's PATCH endpoint) that those code paths should honor.
 
-Real Chroma + sentence-transformers embeddings are used throughout (same as
-the rest of the Atlas test suite) — no real external API calls, no mocking
-of the embedding model itself. Content/query strings are kept distinctive
-enough to rank reliably despite the shared, never-reset Chroma "atlas"
-collection accumulating entries from every other Atlas test in the run.
+Real Chroma storage is used throughout, with the deterministic test embedding because
+these assertions cover lifecycle filtering rather than semantic quality. Dedicated marked
+integration tests retain the real cached sentence-transformers model. The autouse fixture
+clears collection contents before each test, so no assertion depends on prior test data.
 """
 
 import uuid
 
 from app import atlas, memory_conflicts, persona, schemas
+from app.web_search import GatherResult
 
 _TOKEN = lambda: uuid.uuid4().hex[:8]  # noqa: E731
 
@@ -74,12 +74,18 @@ def test_search_include_outdated_true_returns_it(db_session):
 # ---- persona.build_system_prompt(): outdated not injected as a citation ----
 
 
-def test_outdated_entry_not_injected_into_persona_prompt(db_session):
+def test_outdated_entry_not_injected_into_persona_prompt(db_session, monkeypatch):
     token = _TOKEN()
     content = f"Zylthorqu marker {token}'s favorite programming language is Rust."
     entry = _entry(db_session, content)
     entry.outdated = True
     db_session.commit()
+
+    monkeypatch.setattr(
+        persona.web_search,
+        "gather_sources",
+        lambda intent, query: GatherResult(task_type="general_chat"),
+    )
 
     prompt, citations, _nudge, _snippets, _gather_result = persona.build_system_prompt(
         db_session, f"What is Zylthorqu marker {token}'s favorite programming language?", turn_count=0
@@ -88,10 +94,16 @@ def test_outdated_entry_not_injected_into_persona_prompt(db_session):
     assert content not in prompt
 
 
-def test_non_outdated_entry_still_injected_into_persona_prompt(db_session):
+def test_non_outdated_entry_still_injected_into_persona_prompt(db_session, monkeypatch):
     token = _TOKEN()
     content = f"Zylthorqu marker {token}'s favorite programming language is Go."
     entry = _entry(db_session, content)
+
+    monkeypatch.setattr(
+        persona.web_search,
+        "gather_sources",
+        lambda intent, query: GatherResult(task_type="general_chat"),
+    )
 
     prompt, citations, _nudge, _snippets, _gather_result = persona.build_system_prompt(
         db_session, f"What is Zylthorqu marker {token}'s favorite programming language?", turn_count=0

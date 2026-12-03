@@ -18,7 +18,9 @@ services:
     image: searxng/searxng:latest
     container_name: echo-searxng
     ports:
-      - "8080:8080"
+      # Echo reaches this service as searxng:8080 over the private Compose
+      # network. Host publication is retained for local diagnostics only.
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./searxng-config:/etc/searxng
     environment:

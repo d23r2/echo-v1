@@ -1,8 +1,10 @@
 """Tests for Goal 18a: searching PAST conversations as a fallback/supplement to
 Atlas. Covers the trigger detector and the retrieval functions directly against
-the db_session fixture — no real embedding-model network calls (sentence-
-transformers runs fully locally, same as Atlas's existing tests).
+the db_session fixture. These mechanism tests use the deterministic test embedding;
+real paraphrase behavior is covered separately by marked integration tests.
 """
+
+import pytest
 
 from app import conversation_search as cs
 from app.models import Conversation, Message
@@ -120,6 +122,7 @@ def test_search_previous_conversations_prefers_user_messages_when_asked(db_sessi
     assert results[0].role == "user"
 
 
+@pytest.mark.real_embeddings
 def test_search_previous_conversations_no_match_returns_empty_honestly(db_session):
     _make_conversation(db_session, "Some chat", [("user", "hello there")])
     assert cs.search_previous_conversations(db_session, "quantum entanglement gadgets") == []

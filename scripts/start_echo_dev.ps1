@@ -61,7 +61,7 @@ if ($port8000Owner) {
         exit 1
     }
     Start-Process -FilePath $venvPython `
-        -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "backend") `
+        -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--app-dir", "backend") `
         -WorkingDirectory $repoRoot `
         -WindowStyle Normal
     Write-Output "Backend starting in a new window - waiting for it to become healthy..."
@@ -80,7 +80,7 @@ if ($port8000Owner) {
 Write-Output ""
 Write-Output "Starting frontend on port 5174..."
 $frontendDir = Join-Path $repoRoot "frontend"
-Start-Process -FilePath "npm" -ArgumentList @("run", "dev") -WorkingDirectory $frontendDir -WindowStyle Normal
+Start-Process -FilePath "npm" -ArgumentList @("run", "dev", "--", "--host", "127.0.0.1") -WorkingDirectory $frontendDir -WindowStyle Normal
 
 Write-Output ""
 Write-Output "=== URLs ==="
