@@ -94,9 +94,10 @@ external socket/DNS guard remain enabled. Dedicated real MiniLM tests, source
 code and previous verified coverage are preserved; no live model benchmark,
 download, full suite or production-data test is needed for this step.
 
-Primary application/runtime remains Task 10; implementation is published only on
-the owner-approved isolated branch as a draft PR. No frontend, network/security or dependency
-change requires deployment here. Rollback before publication means leave the
-verified primary/runtime in place and preserve this worktree/patch for review;
-do not reset private files or restore databases. After any separately approved
-publication, use the normal reviewed revert process, preserving data and flags.
+PR #8 merged at `bc1f4c3`; local/remote master match the tested `209e080` tree.
+Existing hosted run 29 passed all eight jobs and its verification was reused.
+Primary source includes Task 11; existing live Docker runtime remains Task 10,
+with no deployment/restart. Private records, Task 13 recovery carryover and the
+approved Selective Capability Integration Policy are retained. Task 12 is not
+started. For any future rollback use the normal reviewed revert process,
+preserving data, private files and flags; do not reset files or restore databases.

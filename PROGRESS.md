@@ -1,5 +1,15 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-04 — Approved documentation and completion checkpoint
+
+Task 11 completed through owner-approved PR #8 merge `bc1f4c3`; local/remote
+master matched the tested `209e080` tree and hosted run 29 passed all eight jobs.
+Task 10 completed through PR #7 merge `3a6fd14`. Existing verified evidence and
+private completion records are retained. The approved Selective Capability
+Integration Policy is now in the canonical Master Development Plan. Task 13
+idempotent workflow recovery remains explicit carryover; no claim that resumable
+in-flight execution already exists. Task 12 requires separate scoped execution.
+
 ## 2026-12-04 — Task 11 incremental pipeline consolidation (independently verified)
 
 Shared request-scoped identity/persona preparation now connects existing chat,

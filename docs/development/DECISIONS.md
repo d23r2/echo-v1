@@ -30,7 +30,7 @@ Only one task is loaded in `tasks/ACTIVE_TASK.md` at a time; it is the single ca
 
 ## ADR-005 — Share trusted preparation within a request
 
-**Status:** Implemented in isolated Task 11; independently Verified, owner checkpoint pending.
+**Status:** Accepted through owner-approved Task 11 PR #8 merge at `bc1f4c3`.
 
 Chat, context selection and orchestration reuse a single ephemeral TurnContext
 around the existing identity/persona serializers. Keep retrieval/execution with
