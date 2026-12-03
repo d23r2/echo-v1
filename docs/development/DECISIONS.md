@@ -30,7 +30,7 @@ Only one task is loaded in `tasks/ACTIVE_TASK.md` at a time; it is the single ca
 
 ## ADR-005 — Share trusted preparation within a request
 
-**Status:** Implemented in isolated Task 11; independently Verified, owner checkpoint pending.
+**Status:** Accepted through owner-approved Task 11 PR #8 merge at `bc1f4c3`.
 
 Chat, context selection and orchestration reuse a single ephemeral TurnContext
 around the existing identity/persona serializers. Keep retrieval/execution with
@@ -41,3 +41,26 @@ shapes or feature-flag policy. Persistent interruption recovery remains an
 explicit Task 13 follow-up requiring idempotency/permission contracts. Revisit
 this plumbing only for a demonstrated incompatible caller or recovery need;
 see [pipeline contracts](pipeline_consolidation.md).
+
+## ADR-006 — Reliability before capability expansion
+
+**Status:** Owner-approved Task 12R directive; implementation pending separate approval.
+
+Task 12R is mandatory after verified Task 12 and before Task 13. Reuse existing
+provider dispatch, orchestration, permissions, Atlas and run records for physical
+attempt accounting (including retries/fallback), hard pre-dispatch budgets,
+evidence-bounded confidence and one mandatory cloud disclosure authorization
+boundary. Construct minimum cloud-safe payloads from authorized components;
+never inherit unfiltered private local prompts/context or treat a key, model
+output, provider selection or free-tier label as owner consent. Verify actual
+execution/results before reporting completion, counts, provider attribution or
+confidence; planning/selection and model consensus are not evidence of execution
+or empirical truth. Canonical detailed requirements remain in the
+[Master Development Plan](../ECHO_MASTER_DEVELOPMENT_PLAN.md#mandatory-task-12r--echo-reliability-hardening).
+
+No new framework/store, unnecessary dependency, paid inference or Task 12R code
+is approved by this documentation change. Independent review, targeted offline
+regressions and applicable real CI results are required. Task 13 retains durable
+checkpoint/replay/idempotency/interruption recovery; existing Task 12 research
+checkpoints do not satisfy that general recovery milestone. Existing invariants,
+local usability, private data and remote-access containment remain protected.
