@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -62,8 +63,15 @@ class Settings(BaseSettings):
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1"
+    # Opt-in per-request bounds; None preserves the existing server policy.
+    # Never silently trim messages or change the role-selected model here.
+    ollama_num_ctx: int | None = Field(default=None, ge=512, le=32768)
+    ollama_keep_alive_seconds: int | None = Field(default=None, ge=0, le=3600)
 
     default_provider: str = "auto"
+    # Opt-in cost boundary for automatic routing; explicit provider selections
+    # retain existing permissions. No cloud fallback when local auto fails.
+    local_only_auto_routing: bool = False
 
     # --- Local Intelligence Engine v1 (app/services/local_intelligence_engine.py) ---
     # Off by default: this is a large new multi-call pipeline layered on top of the

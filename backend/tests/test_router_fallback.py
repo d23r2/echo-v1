@@ -17,6 +17,45 @@ from tests.fake_providers import FakeProvider, FakeProviderError, FakeRateLimitE
 _MSG = [ChatMessage(role="user", content="hi")]
 
 
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("local_available", [False, True])
+def test_local_only_auto_never_calls_cloud_even_after_local_failure(monkeypatch, streaming, local_available):
+    from app import router as module
+    from app.config import Settings
+
+    settings = Settings(_env_file=None, local_only_auto_routing=True)
+    monkeypatch.setattr(module, "get_settings", lambda: settings)
+    cloud = FakeProvider("openai", available=True, response_text="must not run")
+    local = FakeProvider("ollama", available=local_available, raises=FakeProviderError("synthetic local failure"))
+    router = ModelRouter([cloud, local])
+    with pytest.raises(NoProviderAvailableError):
+        if streaming:
+            list(router.stream_chat("auto", "system", _MSG))
+        else:
+            router.chat("auto", "system", _MSG)
+    assert cloud.chat_call_count == cloud.stream_call_count == 0
+
+
+def test_local_only_auto_preserves_explicit_provider_choice(monkeypatch):
+    from app import router as module
+    from app.config import Settings
+
+    monkeypatch.setattr(module, "get_settings", lambda: Settings(_env_file=None, local_only_auto_routing=True))
+    cloud = FakeProvider("openai", available=True, response_text="explicit request")
+    result, provider, _ = ModelRouter([cloud]).chat("openai", "system", _MSG)
+    assert result.text == "explicit request" and provider == "openai"
+    assert cloud.chat_call_count == 1
+
+
+def test_local_only_auto_respects_disabled_ollama(monkeypatch):
+    from app import router as module
+    from app.config import Settings
+
+    monkeypatch.setattr(module, "get_settings", lambda: Settings(
+        _env_file=None, local_only_auto_routing=True, ollama_enabled=False))
+    assert ModelRouter([FakeProvider("ollama", available=True)])._auto_candidates() == []
+
+
 # 1. Auto mode uses the first available working provider.
 def test_auto_mode_uses_first_available_working_provider():
     first = FakeProvider("gemini", response_text="from gemini")
