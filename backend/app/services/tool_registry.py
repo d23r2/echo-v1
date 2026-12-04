@@ -11,6 +11,7 @@ Action System (camera/voice foundations).
 """
 
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -35,6 +36,10 @@ class ToolSpec:
     requires_confirmation: bool = False
     permission_key: str | None = None
     input_schema: dict = field(default_factory=dict)
+    durable: bool = False
+    replay_safe: bool = False
+    cacheable: bool = False
+    output_keys: tuple[str, ...] = ()
 
 
 def _camera_capture_placeholder(db: Session, input: dict) -> dict:
@@ -85,7 +90,7 @@ TOOLS: dict[str, ToolSpec] = {
         ToolSpec("wiki_search", "Wikipedia search", "Search Wikipedia.", "web", action_system._handle_search_wiki, permission_key="wiki_search", input_schema={"query": "str"}),
         ToolSpec("rss_search", "RSS search", "Search configured RSS feeds.", "web", action_system._handle_search_rss, permission_key="rss_search", input_schema={"query": "str"}),
         ToolSpec("web_search", "Web search", "Search the web via SearXNG.", "web", action_system._handle_search_web, permission_key="web_search", input_schema={"query": "str"}),
-        ToolSpec("create_task", "Create task", "Create a new task.", "task", action_system._handle_create_task, permission_key="action_create_task", input_schema={"title": "str"}),
+        ToolSpec("create_task", "Create task", "Create a new task.", "task", action_system._handle_create_task, permission_key="action_create_task", input_schema={"title": "str"}, durable=True, output_keys=("task_id",)),
         ToolSpec("create_project", "Create project", "Create a new project.", "project", action_system._handle_create_project, permission_key="action_create_project", input_schema={"title": "str"}),
         ToolSpec(
             "create_schedule_item", "Create schedule item", "Add a reminder/schedule item.", "schedule", action_system._handle_add_reminder, permission_key="action_schedule_reminder", input_schema={"title": "str"}
@@ -104,7 +109,7 @@ TOOLS: dict[str, ToolSpec] = {
             permission_key="release_build_commands",
             input_schema={"release_id": "str"},
         ),
-        ToolSpec("generate_claude_prompt", "Generate Claude Code prompt", "Prepare a structured Claude Code prompt.", "report", action_system._handle_prepare_claude_prompt, input_schema={"task_description": "str"}),
+        ToolSpec("generate_claude_prompt", "Generate Claude Code prompt", "Prepare a structured Claude Code prompt.", "report", action_system._handle_prepare_claude_prompt, input_schema={"task_description": "str"}, durable=True, replay_safe=True, cacheable=True, output_keys=("prompt",)),
         ToolSpec(
             "camera_capture_placeholder",
             "Camera capture (placeholder)",
@@ -121,8 +126,8 @@ TOOLS: dict[str, ToolSpec] = {
             _voice_input_placeholder,
             permission_key="voice_input",
         ),
-        ToolSpec("project_search", "Project search", "Search active projects by title.", "project", _handle_project_search, input_schema={"query": "str"}),
-        ToolSpec("task_search", "Task search", "Search open tasks by title.", "task", _handle_task_search, input_schema={"query": "str"}),
+        ToolSpec("project_search", "Project search", "Search active projects by title.", "project", _handle_project_search, input_schema={"query": "str"}, durable=True, replay_safe=True, output_keys=("projects",)),
+        ToolSpec("task_search", "Task search", "Search open tasks by title.", "task", _handle_task_search, input_schema={"query": "str"}, durable=True, replay_safe=True, output_keys=("tasks",)),
     ]
 }
 
@@ -157,47 +162,66 @@ def list_runs(db: Session, limit: int = 50) -> list[ToolRun]:
     return db.query(ToolRun).order_by(ToolRun.created_at.desc()).limit(limit).all()
 
 
-def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False) -> ToolRun:
-    ensure_registered(db)
+def authorization_error(db: Session, tool_name: str, confirm: bool = False) -> str | None:
+    """Shared fresh permission boundary for execution AND cached replay."""
+    db.expire_all()
     spec = TOOLS.get(tool_name)
     definition = db.query(ToolDefinition).filter(ToolDefinition.tool_name == tool_name).first()
     if spec is None or definition is None:
-        raise ValueError(f"Unknown tool '{tool_name}'")
-
+        return "Unknown tool"
     if not definition.enabled:
-        run = ToolRun(tool_name=tool_name, status="blocked", input_json=input, error_summary="This tool is currently disabled.")
-        db.add(run)
-        db.commit()
-        db.refresh(run)
-        return run
+        return "This tool is currently disabled."
+    policy = permission_center.check(db, spec.permission_key)
+    if not policy.allowed:
+        return policy.reason
+    if (policy.needs_confirmation or spec.requires_confirmation
+            or spec.risk_level in ("high", "destructive")) and not confirm:
+        return "This tool requires confirmation before it can run."
+    return None
 
-    permission_result = permission_center.check(db, spec.permission_key)
-    if not permission_result.allowed:
-        run = ToolRun(tool_name=tool_name, status="blocked", input_json=input, error_summary=permission_result.reason)
-        db.add(run)
-        db.commit()
-        db.refresh(run)
-        return run
 
-    needs_confirmation = spec.risk_level in ("high", "destructive") or spec.requires_confirmation or (spec.risk_level == "medium" and permission_result.needs_confirmation)
-    if needs_confirmation and not confirm:
-        run = ToolRun(tool_name=tool_name, status="blocked", input_json=input, error_summary="This tool requires confirmation before it can run.")
-        db.add(run)
-        db.commit()
-        db.refresh(run)
-        return run
-
-    run = ToolRun(tool_name=tool_name, status="running", input_json=input)
+def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
+             *, prepared_run_id: str | None = None, deadline: float | None = None) -> ToolRun:
+    ensure_registered(db)
+    spec = TOOLS.get(tool_name)
+    if spec is None:
+        raise ValueError(f"Unknown tool '{tool_name}'")
+    run = db.get(ToolRun, prepared_run_id) if prepared_run_id else ToolRun(
+        tool_name=tool_name, status="pending", input_json=input)
+    if run is None or run.tool_name != tool_name or run.input_json != input or run.status != "pending":
+        raise ValueError("Tool checkpoint does not match pending execution")
     db.add(run)
-    db.commit()
+    reason = authorization_error(db, tool_name, confirm)
+    if reason:
+        run.status, run.error_summary = "blocked", reason
+        db.commit()
+        return run
+    if prepared_run_id:
+        claimed = db.query(ToolRun).filter(ToolRun.id == run.id, ToolRun.status == "pending").update(
+            {ToolRun.status: "running"}, synchronize_session=False)
+        if claimed != 1:
+            db.rollback()
+            raise ValueError("Tool execution already claimed")
+    else:
+        run.status = "running"
+    db.commit()  # durable BEFORE entering a handler, including handlers that commit
     db.refresh(run)
+    if deadline is not None and time.time() >= deadline:
+        run.status, run.error_summary = "blocked", "deadline_exceeded"
+        db.commit()
+        return run
     try:
         output = spec.handler(db, input)
         run.status = "completed"
         run.output_json = output
-    except Exception as exc:  # noqa: BLE001 — every tool failure must degrade cleanly
+        if prepared_run_id and isinstance(output, dict) and output.get("available") is not False and all(k in output for k in spec.output_keys):
+            from app.services.skill_execution import digest
+            run.verified_output_hash = digest(output)
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        run = db.get(ToolRun, run.id)
         run.status = "failed"
-        run.error_summary = action_system._clean_error(exc)
+        run.error_summary = type(exc).__name__ if prepared_run_id else action_system._clean_error(exc)
     run.completed_at = _now()
     db.commit()
     db.refresh(run)

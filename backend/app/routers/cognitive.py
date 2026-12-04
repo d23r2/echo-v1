@@ -270,3 +270,23 @@ def get_settings(db: Session = Depends(get_db)):
 @router.patch("/settings", response_model=schemas.CognitiveSettingsOut)
 def update_settings(payload: schemas.CognitiveSettingsUpdate, db: Session = Depends(get_db)):
     return cognitive_core.update_settings(db, payload.model_dump(exclude_unset=True))
+
+
+# Explicit declarative executable skills; existing checklist endpoints unchanged.
+@router.put("/skills/{skill_id}/executable")
+def configure_executable_skill(skill_id: str, payload: schemas.SkillExecutableSpec, db: Session = Depends(get_db)):
+    from app.services import skill_execution
+    try:
+        return skill_execution.configure(db, skill_id, payload)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid executable skill contract") from None
+
+
+@router.post("/skills/{skill_id}/runs")
+def create_skill_run(skill_id: str, payload: schemas.SkillRunRequest, db: Session = Depends(get_db)):
+    from app.services import skill_execution
+    try:
+        plan = skill_execution.create_run(db, skill_id, payload)
+        return skill_execution.summary(db, plan.id)
+    except ValueError:
+        raise HTTPException(status_code=409, detail="Skill request conflicts with current contract") from None

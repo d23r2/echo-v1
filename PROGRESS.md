@@ -1,5 +1,31 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+
+## 2026-12-04 — Task13 recovery and reusable skills (independently verified)
+
+Task12R completed through PR10 merge556cfb1; its tested2b358f8 tree and
+all8green hosted jobs remain valid baseline evidence. No deployment.
+Existing plans/steps/tool runs and skill patterns now provide version-bound L0
+execution, atomic idempotency, fenced claims, durable completion receipts and
+explicit bounded retries. Ambiguous writes block replay; permission/confirmation
+and integrity checks apply to resume/cache. Only pure exact-input prompt results
+cache across runs; existing checklists and Atlas remain unchanged. Schema13 is
+additive, tested only in isolated databases. Independent first review found an
+input-binding defect; fixed with drift regressions and legacy-plan guards.
+Independent final review Verified this limited L0 increment;38new cases and
+69existing affected cases passed across applicable targeted runs. WholeTask13
+now includes opt-in local model/orchestration recovery on existing run records:
+pre-dispatch journal, exact-result replay, retained budgets/deadline and read-only
+dead-owner reclaim. Real fresh-process tests recover without lease edits.
+Independent review confirmed and rechecked liveness/report-integrity corrections.
+Final supported canonical scope is Verified;85final targeted checks, lint and
+secret scan pass, earlier applicable evidence reused. Ten gates and limits are
+recorded in ACTIVE_TASK. Owner approved isolated branch publication and draft PR;
+hosted CI pending. No Completed, merge or deployment claim.
+Targeted evidence and review are in ACTIVE_TASK. No live data/settings/deployment,
+cloud inference, dependencies, merge orTask14. Candidate relevance
+filter uses ADR007; no demonstrated external integration gap or repository download.
+
 ## 2026-12-04 — Task 12R isolated reliability implementation
 
 Owner-approved phases add mandatory cloud-safe disclosure checks, physical

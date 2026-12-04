@@ -321,6 +321,8 @@ def replan(db: Session, plan_id: str, payload: schemas.ReplanRequest) -> Plan | 
     old_plan = db.get(Plan, plan_id)
     if old_plan is None:
         return None
+    if old_plan.execution_json:
+        raise ValueError("Executable skill runs require a new version-bound request, not manual replanning")
     if old_plan.status not in ("approved", "active", "blocked"):
         raise ValueError(f"Only an approved/active/blocked plan can be replanned (this one is '{old_plan.status}').")
 
@@ -410,6 +412,8 @@ def materialise_plan(db: Session, plan_id: str) -> schemas.MaterialiseTasksOut |
     plan = db.get(Plan, plan_id)
     if plan is None:
         return None
+    if plan.execution_json:
+        raise ValueError("Executable skill runs use explicit resume, not task materialisation")
     if plan.status not in ("approved", "active"):
         raise ValueError(f"Only an approved plan can be materialised (this one is '{plan.status}').")
 

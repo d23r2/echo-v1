@@ -861,6 +861,8 @@ class ToolRun(Base):
     error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    execution_fingerprint: Mapped[str | None] = mapped_column(String, nullable=True)
+    verified_output_hash: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
 # ============================================================================
@@ -1030,6 +1032,7 @@ class SkillPattern(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    executable_json: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class CausalNote(Base):
@@ -1374,6 +1377,10 @@ class Plan(Base):
     # plan's own steps/milestones rather than a second, duplicate hierarchy.
     goal_id: Mapped[str | None] = mapped_column(String, nullable=True)
     revision_number: Mapped[int] = mapped_column(Integer, default=1)
+    execution_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    execution_token: Mapped[str | None] = mapped_column(String, nullable=True)
+    execution_owner: Mapped[str | None] = mapped_column(String, nullable=True)
+    execution_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     superseded_by_plan_id: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
@@ -1406,6 +1413,7 @@ class PlanStep(Base):
     # have no dependency ordering between them and can run in parallel.
     parallel_group: Mapped[str | None] = mapped_column(String, nullable=True)
     materialised_task_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    execution_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
 
@@ -1569,6 +1577,19 @@ class OrchestrationRun(Base):
     stop_reason: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    recovery_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    execution_token: Mapped[str | None] = mapped_column(String, nullable=True)
+    execution_owner: Mapped[str | None] = mapped_column(String, nullable=True)
+    execution_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def model_calls_unknown(self) -> int:
+        return sum(e.get("outcome") in {"reserved_unknown", "dispatched", "interrupted_unknown"}
+                   for e in (self.recovery_json or {}).get("attempts", []))
+
+    @property
+    def model_call_count_kind(self) -> str:
+        return "reservations_including_unknown" if self.model_calls_unknown else "observed"
 
 
 # ============================================================================
