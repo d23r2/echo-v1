@@ -59,7 +59,7 @@ repair/recheck -> optional style -> final validation. The orchestration planner'
 tool stage currently records selected tools; actual evidence retrieval remains
 with the existing gatherers. Selection is not proof that an action executed.
 
-Retry/budget meanings are preserved: LocalModelRouter permits one default-model
+At the Task 11 checkpoint, retry/budget meanings were preserved: LocalModelRouter permits one default-model
 retry when configured, and critic repair loops use the existing setting. The
 orchestration profile budget counts logical stages, not every provider retry;
 latency/token limits are assessed after execution. This is not an end-to-end
@@ -99,9 +99,55 @@ Existing hosted run 29 passed all eight jobs and its verification was reused.
 Primary source includes Task 11; existing live Docker runtime remains Task 10,
 with no deployment/restart. Private records, Task 13 recovery carryover and the
 approved Selective Capability Integration Policy are retained. At the Task 11
-checkpoint, Task 12 had not started. Task 12 is now independently Verified and
-approved for isolated branch publication; mandatory Task 12R addresses the
-physical-budget/authorization/execution limits above before Task 13. Task 12R
-implementation and any merge/deployment remain separately gated. For any future
+checkpoint, Task 12 had not started. Task 12 subsequently merged through PR #9;
+mandatory Task 12R addresses the physical-budget/authorization/execution limits
+above before Task 13. Its isolated implementation is now owner-approved;
+publication, merge and deployment remain separately gated. For any future
 rollback use the normal reviewed revert process,
 preserving data, private files and flags; do not reset files or restore databases.
+
+## Task 12R reliability contracts (isolated implementation)
+
+Task 12 merged through PR #9 at `64cb8bc8`. Task 12R supersedes the Task 11
+logical-budget limitations above; it is not deployed. One request-scoped
+execution state reserves physical transport attempts under a lock, including
+explicit retries, fallback, criticism and image calls. SDK retries are disabled.
+Deadlines are checked before dispatch, after blocking policy/quota work and on
+stream chunks; late complete replies are recorded as `completed_late` and cannot
+be reported as timely success. These are client/pre-dispatch bounds, not remote
+cancellation or an OS hard kill. Unknown token caps and cloud monetary caps fail
+closed; final-answer token estimates are not measured usage or hard limits.
+
+Existing daily cloud usage reserves atomically in SQLite and refunds only known
+undispatched attempts using the original reservation date. Local generations
+remain outside that cloud quota. Embedding encodes are observed separately and
+retain the existing cached model, configuration and Atlas/Chroma identity.
+Attempt records contain stage/provider/model/outcome/duration, never prompts or
+raw provider error bodies. Usage remains explicitly unknown where unavailable.
+Metrics reset with the process; the existing terminal OrchestrationRun stores
+run outcomes. Ordinary chat and interrupted runs gain no durable replay promise.
+Selected tools are marked skipped until actual execution exists.
+
+Every cloud adapter revalidates configuration, current permission, expiring
+owner confirmation and provider/operation scope at transport entry. Payloads
+contain only static public directives and the explicitly approved owner text;
+local system/history/persona/Atlas/file context is discarded. Uploads and paths
+without explicit consent remain denied. Deterministic sensitivity screening is
+a heuristic, not a general data-loss prevention guarantee. Redirects, inherited
+HTTP proxies and hidden SDK retries are disabled. Ollama targets are restricted
+to loopback and existing private Docker host aliases. Cloud remains disabled;
+there is no new consent UI, remote access or deployment.
+
+Typed, bounded critic JSON can only lower the frozen evidence confidence ceiling.
+Malformed or contradictory assessments fail closed; changing provider adds no
+evidence. High memory confidence requires all cited rows to be current, active,
+Verified, not pending/disputed, with stored confidence at least 0.8 and no raw
+conversation context. These categorical labels are conservative policy
+heuristics, not calibrated scientific probabilities or proof from model agreement.
+
+Task 13 retains durable checkpoints, replay, idempotency and permission
+revalidation after interruption. Targeted offline results and independent review
+are recorded in ACTIVE_TASK; no hosted CI result exists for unpushed Task 12R.
+Rollback before publication means retaining this isolated worktree and using
+unchanged master. A later rollback must be a reviewed source revert, preserving
+private data, authentication, Atlas databases, backups and local-only settings.

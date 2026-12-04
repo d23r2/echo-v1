@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.config import get_settings
+from app.providers.base import observe_embedding_function
 
 _COLLECTION_NAME = "conversation_messages"
 _SNIPPET_MAX_CHARS = 220
@@ -49,7 +50,7 @@ _MAX_SEMANTIC_DISTANCE = 0.8
 def _get_collection():
     settings = get_settings()
     client = chromadb.PersistentClient(path=settings.chroma_dir)
-    embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
+    embedding_fn = observe_embedding_function(embedding_functions.SentenceTransformerEmbeddingFunction,
         model_name="all-MiniLM-L6-v2"
     )
     return client.get_or_create_collection(name=_COLLECTION_NAME, embedding_function=embedding_fn)

@@ -8,11 +8,41 @@ call, or a real 429 response) and lets the caller react to that.
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import update
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models import ProviderCooldown, ProviderUsageDaily
 from app.provider_errors import ErrorCategory
+
+
+def reserve_request(bind, provider: str, limit: int | None = None) -> str | None:
+    """Atomically reserve one dispatch in the existing SQLite usage ledger.
+
+    Separate short transaction; never commits an unrelated caller transaction.
+    This records dispatch attempts, not proof of provider billing or success.
+    """
+    date_key = _date_key(provider)
+    with Session(bind) as db:
+        db.execute(insert(ProviderUsageDaily).values(provider=provider, date_key=date_key, request_count=0)
+                   .on_conflict_do_nothing(index_elements=["provider", "date_key"]))
+        statement = update(ProviderUsageDaily).where(
+            ProviderUsageDaily.provider == provider, ProviderUsageDaily.date_key == date_key)
+        if limit is not None:
+            statement = statement.where(ProviderUsageDaily.request_count < limit)
+        result = db.execute(statement.values(request_count=ProviderUsageDaily.request_count + 1))
+        db.commit()
+        return date_key if result.rowcount == 1 else None
+
+
+def release_request(bind, provider: str, date_key: str) -> None:
+    """Refund only a reservation known to have been denied before transport."""
+    with Session(bind) as db:
+        db.execute(update(ProviderUsageDaily).where(
+            ProviderUsageDaily.provider == provider, ProviderUsageDaily.date_key == date_key,
+            ProviderUsageDaily.request_count > 0).values(request_count=ProviderUsageDaily.request_count - 1))
+        db.commit()
 
 # Gemini resets its free-tier quota at midnight Pacific. Anthropic/OpenAI/Grok don't
 # publish a fixed reset convention the same way, so midnight UTC is used as a

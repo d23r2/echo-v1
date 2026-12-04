@@ -1,7 +1,29 @@
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, PrivateAttr, field_validator
+from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_validator
+
+
+class CriticAssessment(BaseModel):
+    passed: bool = Field(strict=True)
+    needs_repair: bool = Field(default=False, strict=True)
+    too_verbose: bool = Field(default=False, strict=True)
+    missing_sources: bool = Field(default=False, strict=True)
+    confidence: Literal["high", "medium", "low", "unverified"] | None = None
+    issues: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("issues")
+    @classmethod
+    def bounded_issues(cls, value):
+        if any(len(item) > 2000 for item in value):
+            raise ValueError("Critic issue exceeds bounded size")
+        return value
+
+    @model_validator(mode="after")
+    def consistent_assessment(self):
+        if self.passed and self.needs_repair:
+            raise ValueError("A passed assessment cannot require repair")
+        return self
 
 
 class ResearchRequest(BaseModel):
@@ -132,6 +154,9 @@ class ChatRequest(BaseModel):
     conversation_id: str | None = None
     message: str
     provider: str = "auto"
+    privacy_level: Literal["local_only", "cloud_ok"] = "local_only"
+    cloud_confirmed: bool = False
+    cloud_providers: list[Literal["anthropic", "openai", "grok", "gemini", "azure"]] = Field(default_factory=list, max_length=5)
     goal_id: str | None = None
     # Lightweight tester identity (Human Persona Layer v1) — normally supplied via
     # the X-Tester-Id header (see app/tester.py); this field exists for API callers
@@ -176,6 +201,8 @@ class MemoryUpdate(BaseModel):
 class ChatResponse(BaseModel):
     conversation_id: str
     message_id: str
+    execution_status: Literal["completed", "failed", "stopped_budget"] = "completed"
+    execution_stop_reason: str | None = None
     content: str
     reasoning: str | None = None
     provider_used: str
@@ -2273,12 +2300,13 @@ class OrchestrationRequest(BaseModel):
     task_type: TaskCategory | None = None  # if omitted, classified deterministically from user_message
     required_capabilities: list[str] = Field(default_factory=list)
     privacy_level: PrivacyLevel = "local_only"
-    latency_budget_ms: int | None = None
-    token_budget: int | None = None
-    cost_budget: float | None = None
-    max_model_calls: int | None = None
+    latency_budget_ms: int | None = Field(default=None, ge=0, strict=True)
+    token_budget: int | None = Field(default=None, ge=0, strict=True)
+    cost_budget: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    max_model_calls: int | None = Field(default=None, ge=0, strict=True)
     cloud_allowed: bool | None = None  # explicit override of the category's policy, still gated by settings.cloud_fallback_enabled
     cloud_confirmed: bool = False  # explicit user confirmation, required whenever the resolved policy's require_confirmation_for_cloud is true
+    cloud_providers: list[Literal["anthropic", "openai", "grok", "gemini", "azure"]] = Field(default_factory=list, max_length=5)
     streaming_required: bool = False
     structured_output_required: bool = False
 
@@ -2312,6 +2340,11 @@ class OrchestrationStageResult(BaseModel):
     model: str | None
     duration_ms: float | None
     status: Literal["completed", "skipped", "failed"]
+    attempt: int | None = None
+    outcome: str | None = None
+    usage: str = "unknown"
+    is_physical: bool = False
+    embedding_operations: int = 0
     detail: str | None = None  # short, compact, never raw chain-of-thought
 
 

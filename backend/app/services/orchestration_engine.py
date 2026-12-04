@@ -24,8 +24,8 @@ from app import schemas
 from app.config import get_settings
 from app.models import OrchestrationPolicy, OrchestrationRun, _now
 from app.provider_errors import classify_provider_error
-from app.providers.base import ChatMessage
-from app.services import persona_service, tool_strategy
+from app.providers.base import ChatMessage, DispatchBlocked, execution_scope
+from app.services import permission_center, persona_service, tool_strategy
 from app.services.cognitive_core import _task_type_for
 from app.services.intent_classifier import IntentClassification, classify_intent
 from app.services.local_intelligence_engine import LocalIntelligenceEngine
@@ -197,13 +197,15 @@ def build_plan(db: Session, request: schemas.OrchestrationRequest) -> schemas.Or
         task_category, intent = classify_task_category(request.user_message)
 
     policy = get_policy(db, task_category)
-    max_calls = min(request.max_model_calls or policy.max_model_calls, policy.max_model_calls, _HARD_MAX_CALLS)
+    max_calls = min(request.max_model_calls if request.max_model_calls is not None else policy.max_model_calls, policy.max_model_calls, _HARD_MAX_CALLS)
     effective_profile = _effective_profile(policy.stage_profile, max_calls)
 
     tool_plan = tool_strategy.build_tool_plan(request.user_message, request.conversation_id)
     cloud_allowed = _resolve_cloud_allowed(settings, policy, request, intent, task_category)
 
     stages = _stages_for_profile(effective_profile, intent, task_category, policy, bool(tool_plan.items))
+    required_verification = any(stage.stage == "critique" for stage in
+        _stages_for_profile(policy.stage_profile, intent, task_category, policy, bool(tool_plan.items)))
 
     confirmation_points = [item.tool_name for item in tool_plan.items if item.requires_confirmation]
     if cloud_allowed and policy.require_confirmation_for_cloud:
@@ -213,8 +215,8 @@ def build_plan(db: Session, request: schemas.OrchestrationRequest) -> schemas.Or
     if cloud_allowed:
         fallback_chain.append("auto")
 
-    token_budget = request.token_budget or policy.token_budget
-    latency_budget_ms = request.latency_budget_ms or policy.latency_budget_ms
+    token_budget = request.token_budget if request.token_budget is not None else policy.token_budget
+    latency_budget_ms = request.latency_budget_ms if request.latency_budget_ms is not None else policy.latency_budget_ms
 
     stop_conditions = [f"max_model_calls ({max_calls}) reached", "duplicate stage/tool call suppressed"]
     if token_budget:
@@ -235,7 +237,7 @@ def build_plan(db: Session, request: schemas.OrchestrationRequest) -> schemas.Or
         selected_models=sorted({s.role for s in stages if s.role}),
         selected_tools=[item.tool_name for item in tool_plan.items],
         fallback_chain=fallback_chain,
-        budgets={"max_model_calls": max_calls, "token_budget": token_budget, "latency_budget_ms": latency_budget_ms},
+        budgets={"max_model_calls": max_calls, "token_budget": token_budget, "latency_budget_ms": latency_budget_ms, "cost_budget": request.cost_budget, "verification_required": required_verification},
         confirmation_points=confirmation_points,
         expected_outputs=[f"A direct answer to: {clipped}"],
         stop_conditions=stop_conditions,
@@ -319,10 +321,24 @@ def repair_structured_output(text: str) -> tuple[str | None, bool]:
 
 
 def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> OrchestrationRun:
+    consent = permission_center.disclosure_for(db, request.user_message,
+        confirmed=request.cloud_confirmed, providers=request.cloud_providers,
+        privacy_level=request.privacy_level)
+    started = time.monotonic()
+    plan = build_plan(db, request)
+    latency = plan.budgets.get("latency_budget_ms")
+    if latency is not None:
+        latency = max(0, latency - (time.monotonic() - started) * 1000)
+    with permission_center.disclosure_scope(consent), execution_scope(
+        db=db, max_calls=plan.budgets["max_model_calls"], latency_ms=latency,
+        token_budget=plan.budgets.get("token_budget"), cost_budget=plan.budgets.get("cost_budget")
+    ) as execution:
+        return _run_orchestration(db, request, plan, execution)
+
+
+def _run_orchestration(db, request, plan, execution) -> OrchestrationRun:
     """Delegates actual generation to already-tested primitives — never a
     second draft/critic/repair implementation. See module docstring."""
-    plan = build_plan(db, request)
-    run_started = time.monotonic()
 
     stage_results: list[dict] = []
     tools_used: list[str] = []
@@ -338,97 +354,103 @@ def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> Orc
             stage_results.append({"stage": "understand", "role": None, "provider": None, "model": None, "duration_ms": 0.0, "status": "completed", "detail": f"classified as '{plan.task_category}'"})
             continue
         if stage_item.stage == "tool":
-            for tool_name in plan.selected_tools:
-                tools_used.append(tool_name)
-            stage_results.append({"stage": "tool", "role": None, "provider": None, "model": None, "duration_ms": 0.0, "status": "completed", "detail": f"{len(plan.selected_tools)} tool(s) selected"})
+            stage_results.append({"stage": "tool", "role": None, "provider": None, "model": None, "duration_ms": 0.0, "status": "skipped", "detail": f"{len(plan.selected_tools)} tool(s) selected only; not executed"})
             continue
 
-    if plan.stage_profile == "simple":
-        role = next((s.role for s in plan.stages if s.stage == "final"), "fast")
-        local_router = LocalModelRouter()
-        call_start = time.monotonic()
-        turn = prepare_turn_context(
-            db, schemas.ContextRequest(user_message=request.user_message,
-                                       tester_id=request.tester_id,
-                                       conversation_id=request.conversation_id),
-            intent=plan._intent, identity_context_type=plan.task_category,
-            persona_context_type=plan.task_category,
-        )
-        identity_section = turn.identity_context
-        persona_section = turn.persona_context
-        resolved_persona = turn.resolved_persona
-        simple_prompt = "You are Echo, a helpful assistant. Answer directly and concisely."
-        trusted_context = "\n\n".join(
-            section for section in (identity_section, persona_section) if section
-        )
-        if trusted_context:
-            simple_prompt = (
-                f"{trusted_context}\n\nYou are ECHO. Answer directly and concisely."
+    try:
+        if plan.stage_profile == "simple":
+            role = next((s.role for s in plan.stages if s.stage == "final"), "fast")
+            local_router = LocalModelRouter()
+            call_start = time.monotonic()
+            turn = prepare_turn_context(
+                db, schemas.ContextRequest(user_message=request.user_message,
+                                           tester_id=request.tester_id,
+                                           conversation_id=request.conversation_id),
+                intent=plan._intent, identity_context_type=plan.task_category,
+                persona_context_type=plan.task_category,
             )
-        result = local_router.call(
-            role,
-            simple_prompt,
-            [ChatMessage(role="user", content=request.user_message)],
-        )
-        duration_ms = (time.monotonic() - call_start) * 1000
-        calls_made += 1
-        if result.ok:
-            if resolved_persona is not None:
-                answer_text = persona_service.validate_response_style(
-                    result.text, resolved_persona
-                ).text
-            else:
-                answer_text = result.text
-            tokens_estimate += max(len(answer_text) // 4, 0)
-            stage_results.append({"stage": "final", "role": role, "provider": "ollama", "model": result.model_used, "duration_ms": round(duration_ms, 1), "status": "completed", "detail": None})
-        else:
-            status = "failed"
-            stop_reason = "unavailable"
-            stage_results.append({"stage": "final", "role": role, "provider": "ollama", "model": None, "duration_ms": round(duration_ms, 1), "status": "failed", "detail": result.error})
-    else:
-        # ECHO Layer 2D — pipeline_steps entries this engine actually emits
-        # (local_intelligence_engine.py): "intent:*", "context_gathered",
-        # "cognitive_brief:built", "role:*" are metadata, not a stage result
-        # (this run's own "understand" stage entry above already covers
-        # that ground) — only the entries below correspond to a real,
-        # typed OrchestrationStageName.
-        _ENGINE_STEP_TO_STAGE = {"draft": "reason", "critic": "critique", "repair": "repair", "style": "style"}
-        engine = LocalIntelligenceEngine(db)
-        mode = _MODE_BY_PROFILE.get(plan.stage_profile, "balanced")
-        engine_result = engine.generate_response(
-            request.user_message,
-            conversation_id=request.conversation_id,
-            tester_id=request.tester_id,
-            identity_context_type=plan.task_category,
-            allow_cloud_fallback=plan.cloud_allowed,
-            mode=mode,
-            intent=plan._intent,
-        )
-        answer_text = engine_result.answer
-        tokens_estimate += max(len(engine_result.answer) // 4, 0)
-        cloud_used = engine_result.provider != "ollama"
-        for step in engine_result.pipeline_steps:
-            step_stage, _, step_detail = step.partition(":")
-            mapped_stage = _ENGINE_STEP_TO_STAGE.get(step_stage)
-            if mapped_stage is None:
-                continue
+            identity_section = turn.identity_context
+            persona_section = turn.persona_context
+            resolved_persona = turn.resolved_persona
+            simple_prompt = "You are Echo, a helpful assistant. Answer directly and concisely."
+            trusted_context = "\n\n".join(
+                section for section in (identity_section, persona_section) if section
+            )
+            if trusted_context:
+                simple_prompt = (
+                    f"{trusted_context}\n\nYou are ECHO. Answer directly and concisely."
+                )
+            result = local_router.call(
+                role,
+                simple_prompt,
+                [ChatMessage(role="user", content=request.user_message)],
+            )
+            duration_ms = (time.monotonic() - call_start) * 1000
             calls_made += 1
-            stage_results.append(
-                {
-                    "stage": mapped_stage,
-                    "role": None,
-                    "provider": engine_result.provider,
-                    "model": engine_result.model_used if mapped_stage == "reason" else None,
-                    "duration_ms": None,
-                    "status": "failed" if step_detail == "failed" else "completed",
-                    "detail": step_detail or None,
-                }
+            if result.ok:
+                if resolved_persona is not None:
+                    answer_text = persona_service.validate_response_style(
+                        result.text, resolved_persona
+                    ).text
+                else:
+                    answer_text = result.text
+                tokens_estimate += max(len(answer_text) // 4, 0)
+                stage_results.append({"stage": "final", "role": role, "provider": "ollama", "model": result.model_used, "duration_ms": round(duration_ms, 1), "status": "completed", "detail": None})
+            else:
+                status = "failed"
+                stop_reason = "unavailable"
+                stage_results.append({"stage": "final", "role": role, "provider": "ollama", "model": None, "duration_ms": round(duration_ms, 1), "status": "failed", "detail": result.error})
+        else:
+            # ECHO Layer 2D — pipeline_steps entries this engine actually emits
+            # (local_intelligence_engine.py): "intent:*", "context_gathered",
+            # "cognitive_brief:built", "role:*" are metadata, not a stage result
+            # (this run's own "understand" stage entry above already covers
+            # that ground) — only the entries below correspond to a real,
+            # typed OrchestrationStageName.
+            _ENGINE_STEP_TO_STAGE = {"draft": "reason", "critic": "critique", "repair": "repair", "style": "style"}
+            engine = LocalIntelligenceEngine(db)
+            mode = _MODE_BY_PROFILE.get(plan.stage_profile, "balanced")
+            engine_result = engine.generate_response(
+                request.user_message,
+                conversation_id=request.conversation_id,
+                tester_id=request.tester_id,
+                identity_context_type=plan.task_category,
+                allow_cloud_fallback=plan.cloud_allowed,
+                mode=mode,
+                intent=plan._intent,
             )
-        stage_results.append({"stage": "final", "role": None, "provider": engine_result.provider, "model": engine_result.model_used, "duration_ms": None, "status": "completed", "detail": f"confidence: {engine_result.confidence}"})
-        calls_made = max(calls_made, 1)
-        if engine_result.confidence == "unverified" and not answer_text:
-            status = "failed"
-            stop_reason = "unavailable"
+            answer_text = engine_result.answer
+            tokens_estimate += max(len(engine_result.answer) // 4, 0)
+            cloud_used = engine_result.provider != "ollama"
+            for step in engine_result.pipeline_steps:
+                step_stage, _, step_detail = step.partition(":")
+                mapped_stage = _ENGINE_STEP_TO_STAGE.get(step_stage)
+                if mapped_stage is None:
+                    continue
+                calls_made += 1
+                stage_results.append(
+                    {
+                        "stage": mapped_stage,
+                        "role": None,
+                        "provider": engine_result.provider,
+                        "model": engine_result.model_used if mapped_stage == "reason" else None,
+                        "duration_ms": None,
+                        "status": "failed" if step_detail == "failed" else "completed",
+                        "detail": step_detail or None,
+                    }
+                )
+            stage_results.append({"stage": "final", "role": None, "provider": engine_result.provider, "model": engine_result.model_used, "duration_ms": None, "status": "completed", "detail": f"confidence: {engine_result.confidence}"})
+            calls_made = max(calls_made, 1)
+            if engine_result.execution_status != "completed":
+                status = engine_result.execution_status
+                stop_reason = engine_result.execution_stop_reason
+    except permission_center.CloudAuthorizationError:
+        status, stop_reason = "failed", "cloud_authorization_denied"
+    except DispatchBlocked as exc:
+        status, stop_reason = "stopped_budget", str(exc)
+    except Exception:
+        # No provider/SQL/source bodies in run metadata or user-facing errors.
+        status, stop_reason = "failed", "execution_error"
 
     if request.structured_output_required and answer_text and status == "completed":
         repaired_text, was_repaired = repair_structured_output(answer_text)
@@ -440,12 +462,27 @@ def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> Orc
             answer_text = repaired_text
             stage_results.append({"stage": "repair", "role": None, "provider": None, "model": None, "duration_ms": 0.0, "status": "completed", "detail": "structured output repaired (fence/span extraction)"})
 
-    if (time.monotonic() - run_started) * 1000 >= (plan.budgets.get("latency_budget_ms") or float("inf")):
-        status = "stopped_budget"
-        stop_reason = "latency_budget_ms exceeded"
-    elif plan.budgets.get("token_budget") and tokens_estimate >= plan.budgets["token_budget"]:
-        status = "stopped_budget"
-        stop_reason = "token_budget exceeded"
+    # Derive execution evidence from the transport ledger, never pipeline labels.
+    stage_results = [s for s in stage_results if s["stage"] in {"understand", "tool"}
+                     or (s["stage"] == "repair" and s["duration_ms"] == 0.0)]
+    mapping = {"draft": "reason", "critic": "critique", "repair": "repair", "style": "style", "model": "final"}
+    for event in execution.attempts:
+        stage_results.append({"stage": mapping.get(event["stage"], "final"), "role": None,
+            "provider": event["provider"], "model": event["model"], "duration_ms": event["duration_ms"],
+            "status": "completed" if event["outcome"] == "completed" else "failed",
+            "detail": event["outcome"], "attempt": event["attempt"], "outcome": event["outcome"],
+            "usage": event["usage"], "is_physical": True})
+    if (status == "completed" and plan.budgets.get("verification_required")
+            and not any(e["stage"] == "critic" and e["outcome"] == "completed" for e in execution.attempts)):
+        status, stop_reason = "stopped_budget", "required verification was not executed"
+    if execution.blocked_reason:
+        status, stop_reason = "stopped_budget", execution.blocked_reason
+    calls_made = len(execution.attempts)
+    cloud_used = any(e["provider"] != "ollama" for e in execution.attempts)
+    stage_results.append({"stage": "final", "role": None, "provider": None, "model": None,
+        "duration_ms": None, "status": "completed" if status == "completed" else "failed",
+        "detail": "Final-answer char/4 estimate only; complete provider token usage unknown",
+        "usage": "unknown", "embedding_operations": len(execution.embeddings)})
 
     run = OrchestrationRun(
         task_id=request.task_id,

@@ -6,11 +6,129 @@ below is checked by both action_system.py and tool_registry.py before a
 side-effecting action/tool is allowed to run at all.
 """
 
-from dataclasses import dataclass
+import time
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
 from app.models import PermissionSetting
+
+
+class CloudAuthorizationError(PermissionError):
+    """A policy denial, never a provider failure or permission to retry."""
+
+
+@dataclass(frozen=True)
+class CloudDisclosure:
+    bind: object = field(repr=False)
+    user_text: str = field(repr=False)
+    providers: frozenset[str]
+    expires: float
+    operation: str = "chat"
+
+
+_cloud_disclosure: ContextVar[CloudDisclosure | None] = ContextVar("echo_cloud_disclosure", default=None)
+
+
+def disclosure_bind():
+    consent = _cloud_disclosure.get()
+    return consent.bind if consent is not None else None
+
+
+def require_local_model_endpoint(url):
+    """A provider named 'ollama' must not silently become a remote disclosure."""
+    import ipaddress
+    from urllib.parse import urlsplit
+
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname or ""
+        local = host in {"localhost", "host.docker.internal", "gateway.docker.internal"}
+        if not local:
+            local = ipaddress.ip_address(host).is_loopback
+        valid = local and parsed.scheme in {"http", "https"} and not parsed.username and not parsed.password and not parsed.query and not parsed.fragment
+    except ValueError:
+        valid = False
+    if not valid:
+        raise CloudAuthorizationError("Ollama endpoint is not an approved local target")
+
+
+def disclosure_for(db, user_text, *, confirmed=False, providers=(), privacy_level="local_only", operation="chat"):
+    """Only authenticated owner entry points create request-local consent.
+
+    Consent is for the exact owner text and provider set, never the assembled
+    private local prompt. No authority can come from retrieved/model content.
+    """
+    if not confirmed or privacy_level != "cloud_ok" or not providers:
+        return None
+    allowed = {"anthropic", "openai", "grok", "gemini", "azure"}
+    if not set(providers).issubset(allowed):
+        raise CloudAuthorizationError("Unknown cloud disclosure target")
+    return CloudDisclosure(db.get_bind(), user_text, frozenset(providers), time.monotonic() + 120, operation)
+
+
+@contextmanager
+def disclosure_scope(disclosure):
+    token = _cloud_disclosure.set(disclosure)
+    try:
+        yield
+    finally:
+        _cloud_disclosure.reset(token)
+
+
+def scoped_stream(disclosure, iterator):
+    """Set/reset per next(), never leave a ContextVar token across a yield."""
+    try:
+        while True:
+            with disclosure_scope(disclosure):
+                try:
+                    item = next(iterator)
+                except StopIteration:
+                    return
+            yield item
+    finally:
+        with disclosure_scope(disclosure):
+            close = getattr(iterator, "close", None)
+            if close:
+                close()
+
+
+def cloud_payload(provider, _local_system=None, _local_messages=None, *, operation="chat"):
+    """The mandatory boundary immediately before each cloud model transport.
+
+    Local prompt/history/Atlas/persona/file material is deliberately discarded.
+    This increment permits only the approved owner's exact text, not uploads.
+    """
+    from app.config import get_settings
+    from app.persona import BEHAVIOR_DIRECTIVES
+    from app.providers.base import ChatMessage
+    from app.services.memory_privacy import can_export, classify_sensitivity
+
+    settings = get_settings()
+    consent = _cloud_disclosure.get()
+    if (not settings.cloud_fallback_enabled or settings.local_only_auto_routing
+            or consent is None or provider not in consent.providers
+            or consent.operation != operation or time.monotonic() >= consent.expires):
+        raise CloudAuthorizationError("Cloud disclosure is not authorized")
+    # Fresh read session: no stale identity-map permission and no retained
+    # request Session crossing streaming worker threads.
+    with Session(consent.bind) as policy_db:
+        decision = check(policy_db, "cloud_api_use")
+        if not decision.allowed:
+            raise CloudAuthorizationError("Cloud disclosure permission is disabled")
+        if operation == "image" and not check(policy_db, "image_generation").allowed:
+            raise CloudAuthorizationError("Image generation permission is disabled")
+    if any(getattr(m, "images", None) for m in _local_messages or ()):
+        raise CloudAuthorizationError("Upload disclosure is not authorized")
+    if not can_export(classify_sensitivity(consent.user_text)):
+        raise CloudAuthorizationError("Sensitive content cannot be disclosed")
+    settings = get_settings()
+    if (time.monotonic() >= consent.expires or not settings.cloud_fallback_enabled
+            or settings.local_only_auto_routing or _cloud_disclosure.get() is not consent):
+        raise CloudAuthorizationError("Cloud authorization expired or changed before dispatch")
+    return "You are Echo.\n" + BEHAVIOR_DIRECTIVES, [ChatMessage(role="user", content=consent.user_text)]
 
 # key -> (default level, description, risk_level). Levels: allowed | ask_first | disabled.
 DEFAULT_PERMISSIONS: list[dict] = [

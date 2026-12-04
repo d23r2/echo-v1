@@ -64,3 +64,15 @@ regressions and applicable real CI results are required. Task 13 retains durable
 checkpoint/replay/idempotency/interruption recovery; existing Task 12 research
 checkpoints do not satisfy that general recovery milestone. Existing invariants,
 local usability, private data and remote-access containment remain protected.
+
+### ADR-006 implementation checkpoint — 4 December 2026
+
+The owner subsequently approved isolated implementation in order: privacy,
+execution accounting/atomic budgets, then evidence-bound confidence. The earlier
+documentation-only approval limitation above is historical. Implementation uses
+existing transport/permission/usage/metrics/run infrastructure; no dependencies
+or live settings changed. See pipeline_consolidation.md for enforced bounds and
+explicit limitations, and ACTIVE_TASK.md for actual checks and independent review.
+Unknown token/cloud monetary bounds fail closed. Confidence labels are policy
+heuristics; model agreement and provider changes supply no empirical evidence.
+Task 13 recovery remains deferred. No publication, merge or deployment authorized.

@@ -17,7 +17,7 @@ import httpx
 
 from app.config import get_settings
 from app.core import metrics
-from app.providers.base import ChatMessage, ChatResult
+from app.providers.base import ChatMessage, ChatResult, DispatchBlocked, execution_scope
 from app.providers.ollama_provider import OllamaProvider
 
 logger = logging.getLogger(__name__)
@@ -55,6 +55,8 @@ class LocalModelCallResult:
     fallback_used: bool
     error: str | None
     chat_result: ChatResult | None = None
+    outcome: str = "completed"
+    stop_reason: str | None = None
 
 
 class LocalModelRouter:
@@ -76,6 +78,25 @@ class LocalModelRouter:
         return overrides.get(role) or settings.ollama_model
 
     def call(self, role: ModelRole, system_prompt: str, messages: list[ChatMessage]) -> LocalModelCallResult:
+        with execution_scope() as execution:
+            try:
+                if time.monotonic() >= execution.deadline or len(execution.attempts) >= execution.max_calls:
+                    execution.blocked_reason = "latency_budget_ms exceeded" if time.monotonic() >= execution.deadline else "max_model_calls reached"
+                    raise DispatchBlocked(execution.blocked_reason)
+                result = self._call(role, system_prompt, messages)
+                if time.monotonic() >= execution.deadline:
+                    execution.blocked_reason = "latency_budget_ms exceeded"
+            except DispatchBlocked as exc:
+                return LocalModelCallResult(False, "", role, self.model_for_role(role), None,
+                                            False, "Model dispatch blocked by budget", outcome="stopped_budget", stop_reason=str(exc))
+            if execution.blocked_reason:
+                result.outcome = "stopped_budget"
+                result.stop_reason = execution.blocked_reason
+            elif not result.ok:
+                result.outcome = "failed"
+            return result
+
+    def _call(self, role: ModelRole, system_prompt: str, messages: list[ChatMessage]) -> LocalModelCallResult:
         """Never raises. Ollama offline or unreachable -> clean ok=False
         result with a plain-language error, not a crash. A configured
         role-specific model that Ollama doesn't actually have installed ->
@@ -99,26 +120,29 @@ class LocalModelRouter:
         # inside Ollama itself with no visibility. A timed-out acquire
         # returns a clean "busy" result instead of hanging indefinitely.
         semaphore = _get_semaphore()
-        acquired = semaphore.acquire(timeout=_SEMAPHORE_ACQUIRE_TIMEOUT_SECONDS)
+        from app.providers.base import current_execution
+        remaining = current_execution().deadline - time.monotonic()
+        acquired = semaphore.acquire(timeout=max(0, min(_SEMAPHORE_ACQUIRE_TIMEOUT_SECONDS, remaining)))
         if not acquired:
-            metrics.increment("model_calls_total", provider="ollama", outcome="busy")
+            if time.monotonic() >= current_execution().deadline:
+                current_execution().blocked_reason = "latency_budget_ms exceeded"
+                raise DispatchBlocked(current_execution().blocked_reason)
+            metrics.increment("model_busy_total", provider="ollama")
             return LocalModelCallResult(
                 ok=False, text="", role=role, model_requested=model, model_used=None,
                 fallback_used=False, error="Local models are busy right now — please try again in a moment.",
             )
         try:
             try:
-                call_start = time.monotonic()
                 result = self.provider.chat(system_prompt, messages, model=model)
-                metrics.increment("model_calls_total", provider="ollama", outcome="success")
-                metrics.record_duration("model_call_duration_ms", (time.monotonic() - call_start) * 1000, provider="ollama")
                 return LocalModelCallResult(
                     ok=True, text=result.text, role=role, model_requested=model, model_used=model,
                     fallback_used=False, error=None, chat_result=result,
                 )
+            except DispatchBlocked:
+                raise
             except Exception as exc:
-                metrics.increment("model_calls_total", provider="ollama", outcome="failure")
-                logger.warning("local model role '%s' (model=%s) failed: %s", role, model, exc)
+                logger.warning("local model role '%s' (model=%s) failed: %s", role, model, type(exc).__name__)
                 default_model = settings.ollama_model
                 if settings.local_model_max_retries < 1 or model == default_model:
                     return LocalModelCallResult(
@@ -126,18 +150,16 @@ class LocalModelRouter:
                         fallback_used=False, error="Local model call failed.",
                     )
                 try:
-                    fallback_start = time.monotonic()
                     result = self.provider.chat(system_prompt, messages, model=default_model)
-                    metrics.increment("model_calls_total", provider="ollama", outcome="success_fallback")
-                    metrics.record_duration("model_call_duration_ms", (time.monotonic() - fallback_start) * 1000, provider="ollama")
                     return LocalModelCallResult(
                         ok=True, text=result.text, role=role, model_requested=model, model_used=default_model,
                         fallback_used=True, error=f"Model for role '{role}' unavailable — used the default model instead.",
                         chat_result=result,
                     )
+                except DispatchBlocked:
+                    raise
                 except Exception as exc2:
-                    metrics.increment("model_calls_total", provider="ollama", outcome="failure")
-                    logger.warning("local model default-model fallback also failed: %s", exc2)
+                    logger.warning("local model default-model fallback also failed: %s", type(exc2).__name__)
                     return LocalModelCallResult(
                         ok=False, text="", role=role, model_requested=model, model_used=None,
                         fallback_used=False, error="Local model call failed.",
@@ -152,11 +174,13 @@ def list_installed_models() -> tuple[list[str], str | None]:
     Ollama is offline or responds unexpectedly."""
     settings = get_settings()
     try:
-        resp = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=3.0)
+        from app.services.permission_center import require_local_model_endpoint
+        require_local_model_endpoint(settings.ollama_base_url)
+        resp = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=3.0, trust_env=False, follow_redirects=False)
         if resp.status_code != 200:
             return [], f"Ollama responded with status {resp.status_code}"
         data = resp.json()
         names = [m.get("name", "") for m in data.get("models", []) if m.get("name")]
         return names, None
-    except httpx.HTTPError:
+    except (httpx.HTTPError, PermissionError):
         return [], "Ollama not reachable (is it running locally?)"
