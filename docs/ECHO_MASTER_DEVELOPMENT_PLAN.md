@@ -205,7 +205,9 @@ original papers, six traceable evidence records, independent skeptical review an
 isolated fresh-process Atlas retrieval passed. Owner-approved PR #9 merged at
 `64cb8bc8`; deployment remains gated. Task 12R is the mandatory intermediate
 milestone before Task 13; its isolated phased implementation is owner-approved.
-Task 12R publication, merge and deployment remain separately gated.
+Task12R completed through owner-approved PR #10 merge `556cfb1`, matching
+tested `2b358f8` with all eight hosted jobs green. No deployment. Task13
+is now owner-approved for isolated incremental implementation; no Task14.
 
 ## Canonical sequence: Tasks 09–21
 
@@ -229,8 +231,17 @@ its need does not itself authorise purchase.
 | Task | Milestone | Scope and reuse boundary |
 |---|---|---|
 | 12 | Intelligence optimisation | Extend Atlas with the Knowledge Ledger, evidence evaluation, independent judgement, uncertainty, selective context and personality continuity. Use deterministic tools before larger models; do not create a second memory store. Include versioned knowledge/provenance/corrections/preferences, ATLAS research, the Scientific Judgment Engine, independent verification and the ATLAS acceptance benchmark defined above. |
-| 12R | Echo Reliability Hardening — mandatory before Task 13 | Owner-approved isolated implementation of the reliability directive below: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. Independent review required; publication, merge and deployment remain gated. Preserve Task 13 durable recovery responsibilities. |
-| 13 | Capability and skill integration | On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
+| 12R | Echo Reliability Hardening — mandatory before Task 13 | Completed through PR #10 merge `556cfb1`, with independent review and all eight hosted jobs passing. Implemented the reliability directive below: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. No deployment. Preserve Task 13 durable recovery responsibilities. |
+| 13 | Capability and skill integration | Locally implemented and independently Verified; no publication/deployment or Completed claim. Prioritises durable recovery and reusable skills. On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
+
+Task13 local checkpoint: version-bound executable skills and explicit local
+orchestration recovery reuse existing SQLite/run/provider interfaces. Original
+budgets, deadlines, permissions, provenance and unknown outcomes remain bound.
+Controlled research/knowledge and specialist roles reuse Task12/existing routing;
+no external integration was needed after the cached relevance filter. Detailed
+contracts/limitations are in [pipeline contracts](development/pipeline_consolidation.md);
+verification/ten-gate assessment is in ACTIVE_TASK. This is not Completed,
+publication/merge/deployment approval or permission to begin Task14.
 
 ### Mandatory Task 12R — Echo Reliability Hardening
 
@@ -389,8 +400,8 @@ These priorities do not reorder Tasks 09–21 or reopen completed milestones.
   “in flight” statements as current instructions.
 - Tasks 01–12 are complete according to existing records; Task 12 merged through
   owner-approved PR #9 at `64cb8bc8`, without deployment. Task 12R is mandatory
-  before Task 13 and its isolated phased implementation is now owner-approved.
-  Commit/push, merge and deployment remain separately gated. Preserve Task 09's verified scope and carry unfinished
+  before Task13 and completed through owner-approved PR #10 merge `556cfb1`.
+  Task13 isolated implementation is approved; deployment, merge and Task14 remain gated. Preserve Task 09's verified scope and carry unfinished
   workflow recovery requirements forward through Tasks 11 and 13 as mapped above.
 - Task 11's constitutional protection means preserving existing invariants, not
   replacing the constitution or changing approval thresholds. Flag any future

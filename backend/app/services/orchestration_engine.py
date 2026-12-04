@@ -13,18 +13,23 @@ module's own genuinely new job is the policy table, budget enforcement, and
 translating whichever result into typed OrchestrationStageResult envelopes.
 """
 
+import hashlib
 import json
 import logging
 import re
 import time
+import uuid
+from dataclasses import asdict, fields
+from pathlib import Path
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import schemas
 from app.config import get_settings
 from app.models import OrchestrationPolicy, OrchestrationRun, _now
 from app.provider_errors import classify_provider_error
-from app.providers.base import ChatMessage, DispatchBlocked, execution_scope
+from app.providers.base import ChatMessage, DispatchBlocked, ExecutionState, execution_scope
 from app.services import permission_center, persona_service, tool_strategy
 from app.services.cognitive_core import _task_type_for
 from app.services.intent_classifier import IntentClassification, classify_intent
@@ -320,7 +325,9 @@ def repair_structured_output(text: str) -> tuple[str | None, bool]:
 # ============================================================================
 
 
-def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> OrchestrationRun:
+def run_orchestration(db: Session, request: schemas.OrchestrationRequest, *, recovery_run_id: str | None = None) -> OrchestrationRun:
+    if request.idempotency_key is not None or recovery_run_id is not None:
+        return _durable_orchestration(db, request, recovery_run_id)
     consent = permission_center.disclosure_for(db, request.user_message,
         confirmed=request.cloud_confirmed, providers=request.cloud_providers,
         privacy_level=request.privacy_level)
@@ -336,7 +343,7 @@ def run_orchestration(db: Session, request: schemas.OrchestrationRequest) -> Orc
         return _run_orchestration(db, request, plan, execution)
 
 
-def _run_orchestration(db, request, plan, execution) -> OrchestrationRun:
+def _run_orchestration(db, request, plan, execution, *, durable_run=None) -> OrchestrationRun:
     """Delegates actual generation to already-tested primitives — never a
     second draft/critic/repair implementation. See module docstring."""
 
@@ -471,7 +478,7 @@ def _run_orchestration(db, request, plan, execution) -> OrchestrationRun:
             "provider": event["provider"], "model": event["model"], "duration_ms": event["duration_ms"],
             "status": "completed" if event["outcome"] == "completed" else "failed",
             "detail": event["outcome"], "attempt": event["attempt"], "outcome": event["outcome"],
-            "usage": event["usage"], "is_physical": True})
+            "usage": event["usage"], "is_physical": event["outcome"] not in {"interrupted_unknown", "reserved_unknown"}})
     if (status == "completed" and plan.budgets.get("verification_required")
             and not any(e["stage"] == "critic" and e["outcome"] == "completed" for e in execution.attempts)):
         status, stop_reason = "stopped_budget", "required verification was not executed"
@@ -482,12 +489,13 @@ def _run_orchestration(db, request, plan, execution) -> OrchestrationRun:
     stage_results.append({"stage": "final", "role": None, "provider": None, "model": None,
         "duration_ms": None, "status": "completed" if status == "completed" else "failed",
         "detail": "Final-answer char/4 estimate only; complete provider token usage unknown",
-        "usage": "unknown", "embedding_operations": len(execution.embeddings)})
+        "usage": "unknown", "embedding_operations": len(execution.embeddings) + (execution.recovery.prior_embeddings if execution.recovery else 0),
+        "embedding_usage": "observed_lower_bound" if execution.recovery else "observed"})
 
-    run = OrchestrationRun(
+    values = dict(
         task_id=request.task_id,
         conversation_id=request.conversation_id,
-        objective=request.user_message[:200],
+        objective=durable_run.objective if durable_run is not None else request.user_message[:200],
         task_category=plan.task_category,
         stage_profile_used=plan.stage_profile,
         status=status,
@@ -500,6 +508,18 @@ def _run_orchestration(db, request, plan, execution) -> OrchestrationRun:
         stop_reason=stop_reason,
         completed_at=_now(),
     )
+    if durable_run is None:
+        run = OrchestrationRun(**values)
+    else:
+        execution.recovery.persist(execution)
+        db.expire_all()  # observer sessions committed newer receipts/counters
+        run = db.get(OrchestrationRun, durable_run.id)
+        from app.services.skill_execution import _reserve_owner
+        _reserve_owner(db, run.id, execution.recovery.token, model=OrchestrationRun)
+        for key, value in values.items():
+            setattr(run, key, value)
+        metadata = run.recovery_json
+        run.recovery_json = {**metadata, "terminal_hash": _terminal_digest(run)}
     db.add(run)
     db.commit()
     db.refresh(run)
@@ -515,3 +535,207 @@ def list_runs(db: Session, *, task_id: str | None = None, limit: int = 50) -> li
     if task_id:
         q = q.filter(OrchestrationRun.task_id == task_id)
     return q.order_by(OrchestrationRun.created_at.desc()).limit(limit).all()
+
+
+# Durable invocation state lives in the existing run, never another workflow store.
+def _recovery_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=True, allow_nan=False).encode()).hexdigest()
+
+
+def _recovery_contract(plan):
+    settings = get_settings()
+    paths = [Path(__file__), Path(__file__).with_name("local_model_router.py"),
+             Path(__file__).with_name("local_intelligence_engine.py"),
+             Path(__file__).with_name("skill_execution.py"),
+             Path(__file__).parents[1] / "providers/base.py",
+             Path(__file__).parents[1] / "providers/ollama_provider.py"]
+    routing = {key: value for key, value in settings.model_dump().items()
+               if key.startswith(("ollama_", "local_model_", "local_critic_"))}
+    # Only hashes are persisted; no settings, source or private prompt dump.
+    return _recovery_digest({"plan": plan.model_dump(), "routing": routing,
+        "code": [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]})
+
+
+class _ModelRecovery:
+    def __init__(self, bind, run_id, token):
+        self.bind, self.run_id, self.token = bind, run_id, token
+        self.cursor = 0
+        self.replayed = 0
+        self.prior_embeddings = 0
+
+    def persist(self, execution):
+        from app.services.skill_execution import _reserve_owner
+        try:
+            with Session(self.bind) as db:
+                _reserve_owner(db, self.run_id, self.token, model=OrchestrationRun)
+                run = db.get(OrchestrationRun, self.run_id)
+                metadata = {**run.recovery_json, "attempts": [dict(e) for e in execution.attempts],
+                            "embedding_operations": self.prior_embeddings + len(execution.embeddings), "replayed_calls": self.replayed}
+                metadata["journal_hash"] = _journal_digest(metadata)
+                run.recovery_json = metadata
+                run.status = "running"
+                run.total_model_calls = len(execution.attempts)
+                db.commit()
+        except Exception:
+            execution.blocked_reason = "durable checkpoint unavailable or ownership lost"
+            raise DispatchBlocked(execution.blocked_reason) from None
+
+    def lookup(self, role, system, messages, model, execution):
+        ticket = str(self.cursor)
+        self.cursor += 1
+        signature = _recovery_digest({"role": role, "system": system,
+                                     "messages": [asdict(m) for m in messages], "model": model})
+        with Session(self.bind) as db:
+            run = db.get(OrchestrationRun, self.run_id)
+            if run.execution_token != self.token:
+                raise DispatchBlocked("Recovery ownership changed")
+            record = run.recovery_json.get("calls", {}).get(ticket)
+        if record is None:
+            return (ticket, signature, len(execution.attempts)), None
+        if record.get("hash") != _recovery_digest({k: v for k, v in record.items() if k != "hash"}):
+            raise DispatchBlocked("model result checkpoint integrity failed")
+        if record.get("signature") != signature:
+            execution.blocked_reason = "checkpoint input/context changed"
+            raise DispatchBlocked(execution.blocked_reason)
+        value = record.get("result")
+        if not isinstance(value, dict):
+            raise DispatchBlocked("model result checkpoint integrity failed")
+        events = [e for e in execution.attempts if e["attempt"] in record.get("attempts", [])]
+        if (not value.get("ok") or value.get("outcome") != "completed"
+                or not isinstance(value.get("text"), str)
+                or not any(e["outcome"] == "completed" and e["provider"] == "ollama"
+                           and e["model"] == value.get("model_used") for e in events)):
+            raise DispatchBlocked("model checkpoint lacks verified completed dispatch")
+        self.replayed += 1
+        return (ticket, signature, len(execution.attempts)), value
+
+    def store(self, ticket, result, execution):
+        from app.services.skill_execution import _reserve_owner
+        # ChatResult contains separate reasoning/memory fields: never copy them.
+        value = {f.name: getattr(result, f.name) for f in fields(result) if f.name != "chat_result"}
+        if len(result.text) > 131072:
+            return  # bounded replay storage; terminal answer persistence unchanged
+        key, signature, start = ticket
+        events = execution.attempts[start:]
+        if not any(e["outcome"] == "completed" for e in events):
+            raise DispatchBlocked("no completed physical dispatch for model checkpoint")
+        try:
+            with Session(self.bind) as db:
+                _reserve_owner(db, self.run_id, self.token, model=OrchestrationRun)
+                run = db.get(OrchestrationRun, self.run_id)
+                record = {"signature": signature, "result": value,
+                          "attempts": [e["attempt"] for e in events]}
+                calls = {**run.recovery_json.get("calls", {}), key: {
+                    **record, "hash": _recovery_digest(record)}}
+                run.recovery_json = {**run.recovery_json, "calls": calls}
+                db.commit()
+        except Exception:
+            raise DispatchBlocked("model result checkpoint unavailable") from None
+
+
+def _durable_orchestration(db, request, recovery_run_id):
+    from app.services.skill_execution import _claim
+    if request.streaming_required:
+        raise ValueError("Durable orchestration is a non-streaming API; no partial output replay")
+    if request.privacy_level != "local_only" or request.cloud_allowed or request.cloud_confirmed or request.cloud_providers:
+        raise ValueError("Durable recovery requires local-only scope; no cloud consent replay")
+    plan = build_plan(db, request)
+    request_hash = _recovery_digest({"body": request.model_dump(exclude={"idempotency_key"}),
+                                     "tester_id": request.tester_id})
+    contract_hash = _recovery_contract(plan)
+    run_id = recovery_run_id or str(uuid.uuid5(uuid.NAMESPACE_URL, "echo:orchestration:" + request.idempotency_key))
+    db.expire_all()
+    run = db.get(OrchestrationRun, run_id)
+    if run is None:
+        if recovery_run_id:
+            raise ValueError("Recovery run not found")
+        latency = plan.budgets.get("latency_budget_ms")
+        duration = latency / 1000 if latency is not None else get_settings().local_model_timeout_seconds
+        if duration > 86400:
+            raise ValueError("Durable recovery deadline exceeds supported one-day bound")
+        deadline = time.time() + duration
+        run = OrchestrationRun(id=run_id, task_id=request.task_id, conversation_id=request.conversation_id,
+            objective="Durable local orchestration", task_category=plan.task_category,
+            stage_profile_used=plan.stage_profile, status="running", recovery_json={
+                "request_hash": request_hash, "contract_hash": contract_hash,
+                "deadline": deadline, "max_calls": min(plan.budgets["max_model_calls"], 6),
+                "token_budget": plan.budgets.get("token_budget"), "cost_budget": plan.budgets.get("cost_budget"),
+                "attempts": [], "journal_hash": _recovery_digest([]), "calls": {}})
+        run.recovery_json = {**run.recovery_json, "binding_hash": _recovery_binding(run.recovery_json)}
+        run.recovery_json = {**run.recovery_json, "journal_hash": _journal_digest(run.recovery_json)}
+        db.add(run)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+        run = db.get(OrchestrationRun, run_id)
+    metadata = run.recovery_json
+    if not metadata or metadata["request_hash"] != request_hash or metadata["contract_hash"] != contract_hash:
+        raise ValueError("Recovery request, configuration or code changed")
+    if metadata.get("binding_hash") != _recovery_binding(metadata):
+        raise ValueError("Recovery budget/deadline binding changed")
+    if metadata.get("journal_hash") != _journal_digest(metadata):
+        raise ValueError("Recovery dispatch journal integrity failed")
+    if run.status == "completed":
+        if metadata.get("terminal_hash") != _terminal_digest(run):
+            raise ValueError("Terminal result integrity failed")
+        return run
+    token = str(uuid.uuid4())
+    _claim(db, run_id, token, model=OrchestrationRun,
+           lease_seconds=max(60, metadata["deadline"] - time.time() + 30))
+    recovery = _ModelRecovery(db.get_bind(), run_id, token)
+    try:
+        db.expire_all()
+        run = db.get(OrchestrationRun, run_id)
+        if run.status == "completed":
+            if run.recovery_json.get("terminal_hash") != _terminal_digest(run):
+                raise ValueError("Terminal result integrity failed")
+            return run
+        metadata = run.recovery_json
+        recovery.prior_embeddings = metadata.get("embedding_operations", 0)
+        attempts = [dict(e) for e in metadata["attempts"]]
+        for event in attempts:
+            if event["outcome"] in {"dispatched", "reserved_unknown"}:
+                event["outcome"] = "interrupted_unknown"
+        remaining = metadata["deadline"] - time.time()
+        execution = ExecutionState(max_calls=metadata["max_calls"],
+            deadline=time.monotonic() + max(0, remaining), token_budget=metadata["token_budget"],
+            cost_budget=metadata["cost_budget"], bind=db.get_bind(), attempts=attempts, recovery=recovery)
+        # Release the caller's read transaction before independent journal commits.
+        db.commit()
+        recovery.persist(execution)
+        with permission_center.disclosure_scope(None), execution_scope(state=execution,
+            max_calls=metadata["max_calls"], latency_ms=max(0, remaining * 1000)):
+            return _run_orchestration(db, request, plan, execution, durable_run=run)
+    finally:
+        db.rollback()
+        db.query(OrchestrationRun).filter(OrchestrationRun.id == run_id,
+            OrchestrationRun.execution_token == token, OrchestrationRun.status == "running").update({
+                OrchestrationRun.status: "interrupted", OrchestrationRun.stop_reason: "execution_interrupted"},
+                synchronize_session=False)
+        db.query(OrchestrationRun).filter(OrchestrationRun.id == run_id,
+            OrchestrationRun.execution_token == token).update({
+                OrchestrationRun.execution_token: None, OrchestrationRun.execution_lease_until: None},
+                synchronize_session=False)
+        db.commit()
+
+
+def _recovery_binding(metadata):
+    return _recovery_digest({key: metadata[key] for key in (
+        "request_hash", "contract_hash", "deadline", "max_calls", "token_budget", "cost_budget")})
+
+
+def _journal_digest(metadata):
+    observed = metadata.get("embedding_operations", 0)
+    if type(observed) is not int or observed < 0:
+        raise ValueError("Invalid durable observation counter")
+    return _recovery_digest({"attempts": metadata["attempts"], "embedding_operations": observed})
+
+
+
+def _terminal_digest(run):
+    return _recovery_digest({key: getattr(run, key) for key in (
+        "status", "answer", "stages_json", "total_model_calls", "total_tokens_estimate",
+        "cloud_used", "tools_used_json", "task_category", "stage_profile_used",
+        "task_id", "conversation_id", "objective")})

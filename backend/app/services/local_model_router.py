@@ -80,13 +80,25 @@ class LocalModelRouter:
     def call(self, role: ModelRole, system_prompt: str, messages: list[ChatMessage]) -> LocalModelCallResult:
         with execution_scope() as execution:
             try:
-                if time.monotonic() >= execution.deadline or len(execution.attempts) >= execution.max_calls:
+                if time.monotonic() >= execution.deadline:
+                    execution.blocked_reason = "latency_budget_ms exceeded"
+                    raise DispatchBlocked("latency_budget_ms exceeded")
+                ticket = None
+                if execution.recovery is not None:
+                    ticket, cached = execution.recovery.lookup(role, system_prompt, messages, self.model_for_role(role), execution)
+                    if time.monotonic() >= execution.deadline:
+                        execution.blocked_reason = "latency_budget_ms exceeded"
+                        raise DispatchBlocked(execution.blocked_reason)
+                    if cached is not None:
+                        return LocalModelCallResult(**cached)
+                if len(execution.attempts) >= execution.max_calls:
                     execution.blocked_reason = "latency_budget_ms exceeded" if time.monotonic() >= execution.deadline else "max_model_calls reached"
                     raise DispatchBlocked(execution.blocked_reason)
                 result = self._call(role, system_prompt, messages)
                 if time.monotonic() >= execution.deadline:
                     execution.blocked_reason = "latency_budget_ms exceeded"
             except DispatchBlocked as exc:
+                execution.blocked_reason = str(exc)
                 return LocalModelCallResult(False, "", role, self.model_for_role(role), None,
                                             False, "Model dispatch blocked by budget", outcome="stopped_budget", stop_reason=str(exc))
             if execution.blocked_reason:
@@ -94,6 +106,11 @@ class LocalModelRouter:
                 result.stop_reason = execution.blocked_reason
             elif not result.ok:
                 result.outcome = "failed"
+            if execution.recovery is not None and result.ok and result.outcome == "completed":
+                execution.recovery.store(ticket, result, execution)
+                if time.monotonic() >= execution.deadline:
+                    execution.blocked_reason = "latency_budget_ms exceeded"
+                    result.outcome, result.stop_reason = "stopped_budget", execution.blocked_reason
             return result
 
     def _call(self, role: ModelRole, system_prompt: str, messages: list[ChatMessage]) -> LocalModelCallResult:

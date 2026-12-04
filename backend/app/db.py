@@ -80,6 +80,7 @@ def init_db() -> None:
     _ensure_column("code_modification_proposals", "analysis_id", "TEXT")
     _ensure_layer1_memory_columns()
     _ensure_layer2a_cognitive_columns()
+    _ensure_skill_execution_columns()
     _seed_action_reliability_core()
     _seed_cognitive_core()
     _seed_core_identity()
@@ -233,7 +234,26 @@ def _ensure_layer1_memory_columns() -> None:
 # v12 (ECHO Supervised Maintenance Workspace v1, Phase 3): Proposal
 # generation — one additive column, code_modification_proposals.analysis_id
 # (loose reference, no FK, same convention as tasks.goal_id).
-CURRENT_SCHEMA_VERSION = 12
+# v13: additive skill/plan execution checkpoints and verified tool-run hashes.
+CURRENT_SCHEMA_VERSION = 13
+
+
+def _ensure_skill_execution_columns() -> None:
+    for table, column, ddl in (
+        ("skill_patterns", "executable_json", "TEXT DEFAULT '{}'"),
+        ("plans", "execution_json", "TEXT DEFAULT '{}'"),
+        ("plans", "execution_token", "TEXT"),
+        ("plans", "execution_owner", "TEXT"),
+        ("plans", "execution_lease_until", "DATETIME"),
+        ("plan_steps", "execution_json", "TEXT DEFAULT '{}'"),
+        ("tool_runs", "execution_fingerprint", "TEXT"),
+        ("tool_runs", "verified_output_hash", "TEXT"),
+        ("orchestration_runs", "recovery_json", "TEXT DEFAULT '{}'"),
+        ("orchestration_runs", "execution_token", "TEXT"),
+        ("orchestration_runs", "execution_owner", "TEXT"),
+        ("orchestration_runs", "execution_lease_until", "DATETIME"),
+    ):
+        _ensure_column(table, column, ddl)
 
 
 def _ensure_schema_version() -> None:

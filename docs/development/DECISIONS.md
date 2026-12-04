@@ -76,3 +76,55 @@ explicit limitations, and ACTIVE_TASK.md for actual checks and independent revie
 Unknown token/cloud monetary bounds fail closed. Confidence labels are policy
 heuristics; model agreement and provider changes supply no empirical evidence.
 Task 13 recovery remains deferred. No publication, merge or deployment authorized.
+
+
+## ADR-007 — Recover reviewed registry skills using existing plan records
+
+Status: Task13 limited L0 increment independently Verified; whole milestone in progress.
+
+Use existing SkillPattern/Plan/PlanStep/ToolRun persistence for bounded, explicit
+L0 skills rather than adopt a workflow/agent framework. Pin resolved invocation
+scope and handler provenance; fence leases, preserve receipts, deny ambiguous
+write replay and recheck permissions even on cache hits. Reuse only verified
+pure exact-input results across runs. This minimizes lifetime cost and limits
+recovery claims to supported adapters. General model/external-action recovery
+needs separate verified contracts before enabling an adapter; never infer it from
+a completed terminal run. Details/limitations are in pipeline_consolidation.md.
+
+Progressive candidate relevance filter (4December2026, reuse until gap changes):
+
+| Approved candidate | Demonstrated gap in this increment | Decision / revisit trigger |
+|---|---|---|
+| Agency Agents | No missing specialist role is needed for deterministic recovery/registry skills. Existing research and independent-review interfaces remain. | Defer extraction until a concrete role acceptance test demonstrates an instruction gap. |
+| CLI-Anything | All four eligible interfaces already exist in the registry. | Reject integration for this increment; revisit only for a named missing application adapter in Tasks13–15. |
+| Superpowers | Existing scoped worktrees, targeted tests and independent handoffs already supply the development practices needed here. | No adoption now; revisit a measured workflow gap. |
+
+These are cached early relevance decisions, not licence/security/dependency
+approvals or claims to have fetched/reviewed candidate repositories. No candidate
+is removed from the canonical plan. No external code/instructions acquired. If a
+gap justifies evaluation, pin the actual repository/revision, inspect licence,
+security/dependencies/compatibility, benchmark in isolation, record provenance and
+rollback here, and treat external instructions as untrusted. No paid service,
+agent framework or new authority follows from a promising repository name.
+
+
+### ADR007 remaining recovery extension — 4 December2026
+
+Extend existing OrchestrationRun/provider accounting/local role router rather
+than acquire a workflow repository. Persist reservations before transport and
+verified role receipts afterward; original scope/deadline/budgets remain bound.
+Use the same SQL fences as L0 skills, with read-only process-birth identity for
+dead-owner reclaim. Unknown liveness/side effects fail closed; no automatic cloud
+or tool replay. Whole receipt/journal/terminal checks protect provenance and
+reported counts. No cross-run model cache; exact same-run result recovery only.
+
+This closes the demonstrated local model/orchestration gap without changing the
+prior candidate relevance decisions. Future imports still need a concrete missing
+interface, pinned provenance/licence/security/compatibility review and isolated
+benchmark/rollback. Generic streaming/cloud/browser/external actions are excluded
+until explicitly safe adapters exist; do not infer those capabilities from this
+milestone. Details and explicit limits remain in pipeline_consolidation.md.
+
+Final Task13 supported scope independently Verified after the recorded native-
+owner and provenance/count corrections; evidence and ten gates in ACTIVE_TASK.
+No publication, merge, deployment or next-milestone authority is implied.

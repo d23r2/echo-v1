@@ -23,6 +23,7 @@ class ExecutionState:
     embeddings: list[dict] = field(default_factory=list)
     blocked_reason: str | None = None
     lock: object = field(default_factory=threading.Lock, repr=False)
+    recovery: object | None = field(default=None, repr=False)
 
     def reserve(self, provider, model, operation, cloud_text=None):
         from app.config import get_settings
@@ -163,10 +164,29 @@ def model_dispatch(provider, model, *, operation="chat", cloud_text=None):
         if permitted[0].content != cloud_text:
             raise CloudAuthorizationError("Cloud payload no longer matches approved owner text")
     state = _execution.get() or ExecutionState(deadline=time.monotonic() + get_settings().local_model_timeout_seconds)
+    if state.recovery is not None and provider != "ollama":
+        raise DispatchBlocked("Durable recovery only supports local model transports")
     if provider != "ollama" and state.bind is None:
         from app.services.permission_center import disclosure_bind
         state.bind = disclosure_bind()
     event = state.reserve(provider, model, operation, cloud_text)
+    if state.recovery is not None:
+        event["outcome"] = "reserved_unknown"
+        try:
+            state.recovery.persist(state)
+            if time.monotonic() >= state.deadline:
+                raise DispatchBlocked("latency_budget_ms exceeded")
+        except BaseException:
+            event["outcome"] = "not_dispatched"
+            state.attempts.remove(event)
+            state.blocked_reason = "durable dispatch checkpoint unavailable or expired"
+            try:
+                state.recovery.persist(state)
+            except Exception:
+                pass  # transport was never entered; original failure remains fatal
+            # No physical attempt occurred. Failure to store cannot permit transport.
+            raise DispatchBlocked(state.blocked_reason) from None
+        event["outcome"] = "dispatched"
     started = time.monotonic()
     metrics.increment("physical_model_attempts_total", provider=provider)
     try:
@@ -191,6 +211,8 @@ def model_dispatch(provider, model, *, operation="chat", cloud_text=None):
         metrics.record_duration("model_call_duration_ms", event["duration_ms"], provider=provider)
         if time.monotonic() >= state.deadline and not state.blocked_reason:
             state.blocked_reason = "latency_budget_ms exceeded"
+        if state.recovery is not None:
+            state.recovery.persist(state)
 
 
 def observe_embedding_function(function_class, **kwargs):

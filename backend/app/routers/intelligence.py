@@ -547,9 +547,20 @@ def run_orchestration(
     db: Session = Depends(get_db),
     tester_id: str = Depends(get_tester_id),
 ):
-    return oe.run_orchestration(
-        db, payload.model_copy(update={"tester_id": tester_id})
-    )
+    try:
+        return oe.run_orchestration(db, payload.model_copy(update={"tester_id": tester_id}))
+    except ValueError:
+        raise HTTPException(status_code=409, detail="Orchestration recovery conflicts with current request or ownership") from None
+
+
+@router.post("/orchestration/runs/{run_id}/resume", response_model=schemas.OrchestrationRunOut)
+def resume_orchestration(run_id: str, payload: schemas.OrchestrationRequest,
+                         db: Session = Depends(get_db), tester_id: str = Depends(get_tester_id)):
+    try:
+        return oe.run_orchestration(db, payload.model_copy(update={"tester_id": tester_id}), recovery_run_id=run_id)
+    except ValueError:
+        raise HTTPException(status_code=409, detail="Orchestration cannot resume; inspect its checkpoints") from None
+
 
 
 @router.get("/orchestration/runs/{run_id}", response_model=schemas.OrchestrationRunOut)
@@ -703,3 +714,21 @@ def get_overview(db: Session = Depends(get_db)):
         routing_status_summary=routing_status_summary,
         last_evaluation_summary=last_evaluation_summary,
     )
+
+
+@router.get("/plans/{plan_id}/execution")
+def get_skill_execution(plan_id: str, db: Session = Depends(get_db)):
+    from app.services import skill_execution
+    try:
+        return skill_execution.summary(db, plan_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Executable plan not found") from None
+
+
+@router.post("/plans/{plan_id}/resume")
+def resume_skill_execution(plan_id: str, payload: schemas.SkillResumeRequest, db: Session = Depends(get_db)):
+    from app.services import skill_execution
+    try:
+        return skill_execution.resume(db, plan_id, confirm=payload.confirm)
+    except ValueError:
+        raise HTTPException(status_code=409, detail="Execution cannot resume; inspect durable checkpoints") from None

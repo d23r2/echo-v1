@@ -2285,7 +2285,7 @@ class PlanOut(_UtcAssumingModel):
 
 StageProfile = Literal["simple", "standard", "deep"]
 OrchestrationStageName = Literal["understand", "retrieve", "plan", "tool", "reason", "critique", "repair", "style", "final"]
-OrchestrationRunStatus = Literal["completed", "failed", "stopped_budget", "stopped_loop"]
+OrchestrationRunStatus = Literal["completed", "failed", "stopped_budget", "stopped_loop", "running", "interrupted"]
 PrivacyLevel = Literal["local_only", "cloud_ok"]
 FailureCategory = Literal[
     "unavailable", "timeout", "malformed_output", "rate_limited", "quota_exceeded", "billing_required", "model_missing", "tool_failure", "unknown_error"
@@ -2293,6 +2293,7 @@ FailureCategory = Literal[
 
 
 class OrchestrationRequest(BaseModel):
+    idempotency_key: str | None = Field(default=None, min_length=16, max_length=128)
     task_id: str | None = None
     conversation_id: str | None = None
     tester_id: str = Field(default="default", exclude=True)
@@ -2345,6 +2346,7 @@ class OrchestrationStageResult(BaseModel):
     usage: str = "unknown"
     is_physical: bool = False
     embedding_operations: int = 0
+    embedding_usage: str = "observed"
     detail: str | None = None  # short, compact, never raw chain-of-thought
 
 
@@ -2359,6 +2361,8 @@ class OrchestrationRunOut(_UtcAssumingModel):
     stages_json: list[OrchestrationStageResult]
     tools_used_json: list[str]
     total_model_calls: int
+    model_call_count_kind: Literal["observed", "reservations_including_unknown"] = "observed"
+    model_calls_unknown: int = 0
     total_tokens_estimate: int
     cloud_used: bool
     stop_reason: str | None
@@ -3128,3 +3132,32 @@ class MaintenanceHealthOut(BaseModel):
     supervised_maintenance_frontend_enabled: bool
     registered_repository_count: int
     open_analysis_count: int
+
+
+# Task13: declarative bindings into the existing registry, never executable code.
+class SkillStepSpec(BaseModel):
+    model_config = {"extra": "forbid"}
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    tool: str = Field(max_length=80)
+    inputs: dict[str, str | dict[str, str]] = Field(default_factory=dict, max_length=12)
+    depends_on: list[str] = Field(default_factory=list, max_length=12)
+    max_attempts: int = Field(default=1, ge=1, le=3, strict=True)
+
+
+class SkillExecutableSpec(BaseModel):
+    model_config = {"extra": "forbid"}
+    version: int = Field(ge=1, strict=True)
+    steps: list[SkillStepSpec] = Field(min_length=1, max_length=12)
+
+
+class SkillRunRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    idempotency_key: str = Field(min_length=16, max_length=128)
+    parameters: dict[str, str] = Field(default_factory=dict, max_length=24)
+    max_tool_calls: int = Field(default=12, ge=0, le=36, strict=True)
+    deadline_seconds: int = Field(default=300, ge=1, le=3600, strict=True)
+
+
+class SkillResumeRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    confirm: bool = Field(default=False, strict=True)
