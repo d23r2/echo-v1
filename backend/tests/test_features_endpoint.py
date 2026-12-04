@@ -44,8 +44,8 @@ def test_image_generation_false_when_gemini_not_configured(monkeypatch):
 
     assert body["image_generation"] is False
     assert body["vision"]["available"] is False
-    assert body["vision"]["provider"] == "gemini"
-    assert "not set" in body["vision"]["reason"].lower()
+    assert body["vision"]["provider"] == "ollama"
+    assert "unavailable" in body["vision"]["reason"].lower()
     assert body["providers"]["gemini"] == "not_configured"
     assert body["image_generation_detail"]["active_provider"] is None
     # image_generation_detail.providers is per-provider API/log detail, never
@@ -59,7 +59,7 @@ def test_image_generation_false_when_gemini_not_configured(monkeypatch):
     assert "COMFYUI_BASE_URL" not in body["image_generation_detail"]["reason"]
 
 
-def test_image_generation_true_when_gemini_configured(monkeypatch):
+def test_configured_cloud_key_does_not_authorise_image_disclosure(monkeypatch):
     fake_router = ModelRouter(providers=[FakeProvider("gemini", available=True)])
     monkeypatch.setattr("app.routers.features.model_router", fake_router)
     monkeypatch.setattr("app.routers.features.image_router.select_provider", lambda: ("gemini", None))
@@ -71,10 +71,10 @@ def test_image_generation_true_when_gemini_configured(monkeypatch):
     resp = client.get("/api/features")
     body = resp.json()
 
-    assert body["image_generation"] is True
-    assert body["vision"]["available"] is True
+    assert body["image_generation"] is False
+    assert body["vision"]["available"] is False
     assert body["providers"]["gemini"] == "available"
-    assert body["image_generation_detail"]["active_provider"] == "gemini"
+    assert body["image_generation_detail"]["active_provider"] is None
 
 
 def test_chat_false_when_no_providers_available(monkeypatch):

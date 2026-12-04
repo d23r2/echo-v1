@@ -217,7 +217,7 @@ export interface ChatResponse {
 
 export type EnvelopeStatus = "complete" | "partial" | "missing" | "malformed";
 
-export type AttachmentAnalysisStatus = "text_extracted" | "vision_analyzed" | "stored" | "unsupported";
+export type AttachmentAnalysisStatus = "text_extracted" | "vision_analyzed" | "audio_transcribed" | "video_audio_transcribed" | "video_sampled" | "stored" | "unsupported";
 
 export interface AttachmentOut {
   filename: string;
@@ -844,11 +844,13 @@ export const sendChatMessageWithFiles = (
   message: string,
   provider: string,
   files: File[],
-  conversationId?: string
+  conversationId?: string,
+  analyzeMedia = false
 ) => {
   const form = new FormData();
   form.append("message", message);
   form.append("provider", provider);
+  form.append("analyze_media", String(analyzeMedia));
   if (conversationId) form.append("conversation_id", conversationId);
   for (const file of files) form.append("files", file);
   return requestMultipart<SendWithFilesResponse>("/api/chat/send-with-files", form);

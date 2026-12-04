@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
+_LOCAL_INFERENCE = frozenset({"ollama", "local_whisper"})
+
 
 class DispatchBlocked(RuntimeError):
     """Pre-dispatch budget denial; never a provider outage or retry signal."""
@@ -37,14 +39,14 @@ class ExecutionState:
                 reason = "max_model_calls reached"
             if reason is None and self.token_budget is not None:
                 reason = "token_budget cannot be enforced with available tokenizer"
-            if reason is None and self.cost_budget is not None and provider != "ollama":
+            if reason is None and self.cost_budget is not None and provider not in _LOCAL_INFERENCE:
                 reason = "cost_budget cannot be enforced for unknown cloud billing"
             if reason:
                 self.blocked_reason = reason
                 raise DispatchBlocked(reason)
             # Reservation uses the existing SQL usage ledger, atomically. A
             # quota/storage failure prevents transport, rather than failing open.
-            if self.bind is not None and provider != "ollama":
+            if self.bind is not None and provider not in _LOCAL_INFERENCE:
                 limit = get_settings().azure_daily_request_limit if provider == "azure" else None
                 try:
                     reserved = reserve_request(self.bind, provider, limit)
@@ -72,7 +74,7 @@ class ExecutionState:
                     self.blocked_reason = "latency_budget_ms exceeded"
                     raise DispatchBlocked(self.blocked_reason)
             except BaseException:
-                if self.bind is not None and provider != "ollama":
+                if self.bind is not None and provider not in _LOCAL_INFERENCE:
                     release_request(self.bind, provider, reserved)
                 raise
             event = {"attempt": len(self.attempts) + 1, "stage": _execution_stage.get(),
@@ -166,7 +168,7 @@ def model_dispatch(provider, model, *, operation="chat", cloud_text=None):
     state = _execution.get() or ExecutionState(deadline=time.monotonic() + get_settings().local_model_timeout_seconds)
     if state.recovery is not None and provider != "ollama":
         raise DispatchBlocked("Durable recovery only supports local model transports")
-    if provider != "ollama" and state.bind is None:
+    if provider not in _LOCAL_INFERENCE and state.bind is None:
         from app.services.permission_center import disclosure_bind
         state.bind = disclosure_bind()
     event = state.reserve(provider, model, operation, cloud_text)

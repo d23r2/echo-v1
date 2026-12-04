@@ -1,5 +1,107 @@
 # ECHO Mobile Audio — Test Plan
 
+## Physical-device acceptance requirements (pending, no deployment)
+
+These checks require actual named device/browser/OS versions and explicit access;
+synthetic jsdom/model results are not device evidence. Use nonprivate ground-truth
+samples, do not log raw media, and record outcomes/limitations rather than inferred
+passes. Existing source-only tests are reused, not repeated as a substitute.
+
+| Area | Actual-device requirement |
+|---|---|
+| Desktop microphone/TTS | Existing loopback authenticated session; installed local STT pack/localService voice or honest typed fallback. Known utterances in quiet/noise, stop/barge-in/autoplay, OS mic denial/revoke. No remote speech/download fallback. |
+| Phone/PWA/native | Record browser/WebView secure-context/local-speech support, touch/layout/orientation and OS permission indicators. End-to-end phone/backend access needs separately approved secure connectivity; localhost on the phone is not the desktop backend. Keep LAN/Serve/Funnel disabled; don't silently add forwarding or rebuild native packaging. |
+| Camera | Explicit Start only, video-only capture, front/rear orientation and frame limits. Capture stops tracks; Attach only creates draft; Send is authenticated. Background/lock/logout/navigation/late OS grants stop/discard correctly; no ambient media or automatic upload. |
+| Uploaded speech/video audio | Explicit per-send confirmation and file_read ask/deny/allow; English ground-truth speech with accents/noise/digits, silence, unsupported/over30s/over15MiB input. Assess transcription errors; audio processing does not establish sound-event or visual understanding. |
+| Visual semantics, after a local adapter passes synthetic acceptance | Real nonprivate shapes/objects with known colours/spatial positions under lighting/rotation changes; check wrong-object invention/abstention. Model interpretations remain unverified. Do not treat capture/storage or an HTTP200 as visual success. |
+| Video sample semantics | Known timestamped short clips, including events between sampled frames. The accepted source adapter describes at most first/last frames plus optional speech; report actual samples/gaps. Sparse frames do not establish intervening events or whole-video understanding. Real-device checks remain pending. |
+| Privacy/auth/session | Unauthenticated/expired session rejected, permission disabled before dispatch, explicit confirmation reset across files/chats, no media in PWA cache/logs. Document bounded polling/request-level behaviour; do not promise instant cross-device cancellation of native work already running. |
+| Resources | Actual latency, available hostRAM, GPU residency/peak sampling, phone battery/thermal effects and UI responsiveness. Sequential loads and safe failure under pressure; never enable cloud or acquire models to conceal a failure. |
+
+Prerequisites: separate deployment approval before testing the new source live;
+separate connectivity approval before mobile end-to-end access. No purchase,
+application closure, downloads or network-rule changes are authorised by this plan.
+The Moondream diagnosis report specifies the next bounded model probe; do not rerun
+transcription/suites or device checks already valid without an invalidating change.
+
+---
+
+Task14 audio-source acceptance now includes optional explicit uploaded speech
+transcription (English,<=30s). After separate deployment approval, check unchecked
+per-send confirmation, file_read deny/ask/allow, bad/long/silent media, unavailable
+assets, native budget failures and truthful audio-only video labels. Current
+synthetic WAV/MP4 source evidence is in the existing report; do not repeat it
+without a changed adapter. No physical device, remote deployment or semantic
+vision acceptance follows. Original device plan below remains applicable.
+
+Owner deferral (5 December2026): host service changes and Ollama restart/effective
+runtime validation are deferred until convenient. Do not repeat those checks.
+All physical-device matrix rows remain pending; supported source verification and
+source publication assessment do not establish device/deployment readiness.
+
+## Current physical-acceptance prerequisites — 5 December2026
+
+Owner requested user-participatory acceptance without deployment, downloads, cloud
+or remote exposure. Before counting device passes, record actual device/OS/browser,
+the reviewed source version being exercised and an already approved access path.
+Task14 source is currently undeployed. The older live UI is only a baseline; do
+not infer new-source acceptance from its behaviour. A phone's localhost is the
+phone itself. Do not open LAN/Tailscale/Funnel or add forwarding to force a pass.
+Ask for existing device/access details first; no physical-device result yet.
+
+Participation sequence once prerequisites are satisfied (use nonprivate samples):
+1. Runtime prerequisites: use an approved reviewed local test client; record
+   separately deferred operator checks privately rather than inferring a pass.
+2. Local speech: check installed local support before using the mic. Do not download
+   missing packs or permit a remote recognizer. Known phrase should create only an
+   editable draft; unsupported support must show an honest typing fallback.
+3. TTS: installed local voice only; verify audible user-gesture playback, Stop,
+   interruption and navigation cancellation. Record lack of local voices honestly.
+4. Camera: explicit Start, local preview, Capture stops tracks, Attach remains a
+   draft. Discard/navigation/background/OS revoke must stop capture and prevent
+   late grants/uploads. Do not send private surroundings or people.
+5. Auth/policy: user-participatory logout/revocation checks only in a safe test
+   session. Keep OS media indicators and actual permission results in the record.
+6. Device layout/orientation/PWA/native: record exact supported route and failures;
+   lack of a deployed/connected supported client remains blocked, not a pass.
+Reuse saved semantic image/Whisper/two-frame-video evidence instead of repeating
+model benchmarks. Record user-observed results with provenance and limitations;
+no screenshots/raw audio/video are required in documentation.
+
+## Task14 remaining device acceptance — source only
+
+Task14 reuses the existing speech/PWA/chat surface. Historical audit below is
+superseded where code differs; do not rerun that audit. See the source checkpoint
+in [the report](mobile_audio_test_report.md) for local API restrictions and evidence.
+
+After separate deployment/device-access approval, use synthetic nonprivate input
+and the existing authenticated interface on a supported secure context. Verify:
+
+- Unsupported local STT API/installed pack fails closed with typing fallback;
+  supported installed en-US pack creates an editable draft, never auto-sends.
+- Only an installed local TTS voice speaks; absent local voice remains text.
+  Check user-gesture replay, queued playback cancellation, barge-in and stop.
+- Revoke input/output/camera permission, background/close/navigate/logout and
+  check stopped media; include late OS grants. Policy polling is bounded, not
+  instantaneous cross-device revocation. Never log raw speech/camera data.
+- Camera Start alone gives a local silent preview. Capture stops tracks; Attach
+  creates only a draft; Send uses authenticated same-origin API. Auth failure
+  must reject access. Stop/discard/navigation removes pending frames.
+- Check desktop/mobile layout, native secure-context/WebView compatibility,
+  OS privacy controls and battery/latency with existing hardware. Record actual
+  device/browser versions and failures, not desktop emulation as mobile evidence.
+- Test public-shell update/offline navigation and unchanged protected API access.
+  Offline UI is not a running backend. Keep remote access disabled unless the
+  owner separately approves secure access/policy validation.
+
+Do not download packs/models or enable cloud to make a device pass. No semantic
+vision/audio/video quality claim is possible without an approved local adapter;
+preserve that canonical requirement and record the demonstrated gap first.
+Current automated evidence uses synthetic jsdom streams/voices and disposable
+backend databases, not actual devices or live data. No new device tests occurred.
+
+---
+
 Read-only audit findings and the fix/verification plan for the mobile voice input/output diagnosis
 task. Written before any functional code change, per the task's own mandate.
 
@@ -106,3 +208,24 @@ verification that didn't happen.
 Per the task's own list: do not auto-enable the microphone, do not weaken CSP/Permissions-Policy
 (none exist to weaken), do not add a paid speech API, do not add a billing dependency, do not bypass
 HTTPS by hacking around the secure-context check.
+
+### Qwen source experiment checkpoint — 5 December2026
+
+Three saved synthetic candidate fixtures accepted independently, but new real
+normalized-image source probe failed; stop condition active. Do not run further
+inference/device tests until owner resumes diagnosis. Physical capture, local
+permissions, hardware/general accuracy and temporal-video tests remain pending.
+Keep opt-in vision disabled in live configuration; existing audio evidence retained.
+
+### Corrected Qwen / resource-admission checkpoint — 5 December2026
+
+Owner resumed diagnosis after stop. Same normalized image confirmed prompt-dependent
+128token exhaustion; general brief colour/shape prompt fixed without raising cap.
+Image and first/last video-frame synthetic source checks passed; independent source
+review accepted. Prior stopped statuses are history. No broad/device accuracy inferred.
+Confirm on later approved physical-device validation: explicit Send/permission,
+low-memory denial before codec/model, fresh authorization across video frames,
+no partial-success label, clean unload and no cloud/native durable visual replay.
+Owner-approved user startup/Ollama values persisted; service admin/thermal check
+and effective Ollama restart verification remain pending. No permanent RAM remedy
+or completed physical-device acceptance claimed.

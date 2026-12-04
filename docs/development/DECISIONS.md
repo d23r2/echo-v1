@@ -128,3 +128,133 @@ milestone. Details and explicit limits remain in pipeline_consolidation.md.
 Final Task13 supported scope independently Verified after the recorded native-
 owner and provenance/count corrections; evidence and ten gates in ACTIVE_TASK.
 No publication, merge, deployment or next-milestone authority is implied.
+
+## Task14 local media decision — 4 December 2026
+
+Reuse browser speech, existing authenticated permissions, chat attachments and PWA;
+no new ASR/TTS/vision framework or parallel capability/memory system. Only installed
+on-device recognizers and explicit localService voices are eligible; fail closed
+to typed text when unsupported. Camera is bounded local preview/still capture with
+separate Attach/Send, not semantic perception. Existing cloud image capability must
+not be inferred from configured keys; attachment requests stay local and no image
+bytes reach text-only models. Public PWA cache excludes private/authenticated data.
+
+Reuse Task10 hardware findings and deterministic API guards before repository/model
+acquisition. Whisper/Piper/Kokoro/Silero/openWakeWord remain deferred candidates,
+not rejected requirements or approved downloads. Actual device compatibility and
+local semantic perception remain acceptance gaps, documented in existing audio
+report/test plan. No live deployment or remote access approval follows. Preserve
+12R cloud/accounting/budget/confidence and Task13 replay/idempotency infrastructure.
+Rollback is an isolated reviewed source revert; no data/configuration migration.
+
+### Task14 approved asset experiment — 4 December2026
+
+Owner explicitly approved bounded Moondream1.8B/Whisper tiny.en and essential
+pinned codecs. Three missing wheels isolated onD; no base/live environment change.
+Full hashes/licences/size/compatibility, offline synthetic benchmarks and native
+licence caveat are recorded in existing audio report and protected Task14 evidence.
+Moondream fails basic image/video targets on installed Ollama; do not integrate
+or expose semantic availability from mere successful loading. Whisper passes one
+synthetic sentence only, with native encode/generate accounted separately.
+No replacement acquisition, extra framework, deployment or remote/cloud follows.
+PyAV bundled FFmpeg/x264/x265 redistribution licence implications remain open.
+Preserve earlier accepted app source and12R13; next step diagnoses demonstrated
+compatibility/quality gap rather than broad benchmarks or speculative downloads.
+
+### Task14 source integration scope — 5 December2026
+
+Keep failed Moondream semantic vision disabled after the final bounded descriptive
+probe. Reuse successful approved tiny.en for optional explicit upload transcription,
+with OS-limited codec worker, existing file_read confirmation/auth, shared12R native
+budgets and existing chat/attachment records. No new store/registry/framework;
+no cloud/local-recovery authority expansion. Whisper native calls are local for
+cost accounting but remain unsupported by13 durable replay. Existing user speech
+preferences are unchanged; upload confirmation is separate from browser capture.
+Defaults off, no live settings/deployment. Source/real synthetic evidence and
+remaining physical-device/visual/general acoustic gaps live in existing audio
+report/ACTIVE. Codec licensing still bars unreviewed binary redistribution.
+
+### Task14 visual diagnosis — 5 December2026
+
+Preserve failed-Q4_0 evidence and successful Whisper source. Cached Moondream GGUF
+lacks explicit pre-tokenizer metadata; upstream warns degraded fallback and has
+separate phi-2 handling. Quantized-Moondream failures versus FP16 are also reported
+upstream. Neither is confirmed local causality, so no speculative blob rewrite,
+blanket runtime upgrade or extra model acquisition. Current runtime differs from
+saved benchmark; current~262MiBfreeRAM prevents a safe native probe. First remedy
+candidate is a bounded cached-model CPU-path diagnostic after memory recovery.
+If needed, same-familyFP16 reuses projector/tooling but needs2.84GBadditionaldownload,
+separate approval and measured memory/quality acceptance; Q8notautomaticallytried.
+Sources/manifests/limits and actualdevice checklist are in existing audio docs.
+This diagnostic is documentation-only for application source; prior tests valid,
+visual availability staysfalse, no paid/cloud/deployment/Task15 or12R13change.
+
+### Task14 cached CPU counterexample — 5 December2026
+
+After owner-approved single-process RAM release, one accounted CPU-only cached
+Moondream call returnedurn for a knownred square.20.234sdispatch; minimumavailable
+RAM5315.5MiB, modelVRAM0, cleanupzero loadedmodels. CPUfallback/ampleRAM/current
+runtime do not resolve visual acceptance, so stop repeatedcachedprompt runs.
+Rootcause remains unproven (artifactmetadata/Q4 remain candidates); no blobpatch.
+FP16 is the best-evidenced same-family next candidate, requiring2.84GBadditional
+approveddownload and fresh boundedresource/quality acceptance, not automatic
+substitution. Q8smaller but unproven; no variant sweep/framework/deployment.
+Detailed comparison/measurements in existing audio report, private evidence onD.
+
+### Task14 alternatives decision — 5 December2026
+
+FP16 has no local benchmark and its languageweights are not cached (projector is);
+owner confirmed no separate results. No repeat or acquisition. Compare constrained
+capability and lifetime cost, not parameter labels: SmolVLM2-500M's actualweights
+are2.03GB, installedPyTorch isCPU-only, and it needs a native adapter/processor.
+Florence2-base's463MBweights are the smallest transfer but cover structured image
+caption/OCR/detection, not the entire video/VQA gap. NativeTransformers support exists
+for both; never auto-enable remote custom code or acquire anotherCUDAstack.
+Qwen3-VL2B's1.89GBpinnedOllama artifact reuses the existing GPU runtime and general
+visual interface, so it is the preferred first isolated evaluation pending separate
+approval, not a proven solution. Granite2B is document-oriented secondary; retain
+FP16 as diagnostic candidate, don't sweep variants or load oversizedcached36B.
+Modelcard claims remain distinct from Echo evidence. Existing audio report caches
+full comparison/provenance and bounded acceptance proposal; source stays unchanged,
+A$0target and12R13/Constitution/oneinfrastructure remain. WholeTask14 notcomplete.
+
+### Task14 approved Qwen-only evaluation and stop boundary — 5 December2026
+
+Owner superseded FP16 acquisition approval with Qwen3-VL2B only. Pinned Apache2
+existing-Ollama candidate passed three independently reviewed synthetic visual
+fixtures within recorded memory/latency limits. No additional acquisition justified.
+Conditional adapter source work then failed the first actual normalized-image
+probe. Follow owner stop condition: preserve defaults-off partial work, do not
+retry inference, claim integration acceptance or substitute another model. New
+source review/integration acceptance remains open; prior audio/browser and12R13
+invariants retained. Exact evidence, limitations and resumption in ACTIVE_TASK and
+existing audio report. No live settings/deployment or Task15.
+
+### Task14 prompt-budget diagnosis and resource admission — 5 December2026
+
+Compare controlled requests before changing models/code. Same normalized image
+proved generic prompt used128tokens without final; brief visible-object/colour/
+shape prompt completed with original untrusted-data warning. Keep128cap and
+truthful terminal checks; do not salvage partial answers or expose thinking.
+Reuse existing local-media benchmark telemetry for4096MiBpreflight before codec/
+vision dispatch, existing Task10keep_alive=0 and Task12R atomic accounting. Do not
+add a resource daemon/scheduler/recovery store, kill apps or unload other workloads.
+Task13 text recovery remains unchanged; visual/native durable replay unsupported.
+
+Actual source synthetic image/two-frame video now pass. Admission is a snapshot,
+not hard inference RAM isolation; short captions can still fail on other images.
+A host memory burst was observed; its root cause remains unproven. Reversible service/startup/
+Ollama server-limit proposals require owner approval and controlled application;
+no OS/live changes made. Preserve per-request Task10 context8192/keepalive120,
+which overrides server default residency; vision0 remains separate. Existing audio
+report/ACTIVE hold exact evidence/rollback; future hardware/physical/device/general
+acceptance not implied. Colibri remains deferred read-only evaluation, no acquisition.
+
+### Approved operational RAM settings — 5 December2026
+
+Owner approved reversible scoped startup/Ollama changes. Preserve originals privately;
+user startup/env changes applied, but runningserver settings require separate safe
+restart. Echo120sclientresidency preserved. Host-support service changes require manual
+thermal/fan functionality checks; absence of SCMdependents is insufficient proof.
+No silent serverrestart, servicekill or claim of permanent stability. Retain already
+accepted Task14source/checks and physicaldevicegates; details inexistingreport/ACTIVE.

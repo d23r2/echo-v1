@@ -1,5 +1,100 @@
 # Mobile Audio Diagnosis — Test Report
 
+## Task 14 source handoff — 5 December 2026
+
+Status: independently accepted supported source; owner approved draft publication.
+This is not deployment or whole-task completion. Physical-device acceptance and
+operator-deferred runtime validation remain pending. Private device inventories,
+security telemetry, OS changes, rollback snapshots and raw evidence stay outside
+the repository. Earlier audit material below is historical where source differs.
+
+### Implemented scope and safeguards
+
+- Installed on-device browser STT only; unsupported/missing local packs fall back
+  to typing without downloading. Installed local-service TTS voices only.
+- Explicit camera Start, bounded silent preview/capture, separate Attach/Send,
+  and lifecycle/permission cleanup. PWA caches public shell assets only.
+- Optional, defaults-off Whisper tiny.en speech transcription for confirmed audio
+  or video-audio uploads. Four local assets are size/hash pinned; no runtime pull.
+- Optional, defaults-off Qwen3-VL2B image captions and at most first/last video-frame
+  interpretations, using the existing local Ollama transport and pinned manifest
+  0635d9d857d497aeadba3d7d27485746c50554446f9f6ec01ef39788221adbe8.
+- Existing authentication, fresh file_read checks, explicit per-send confirmation,
+  shared physical-call budgets/deadlines and minimum local-memory admission.
+  Cloud pins are rejected; raw pixels never reach the final text-only model.
+- Isolated in-memory decoding:15MiB/30s limits, allowlisted formats/protocols,
+  metadata-free bounded JPEGs and OS memory/CPU limits before codec imports.
+  A process-local slot serializes media work; it is not a global scheduler.
+- Only complete final model answers escape. Thinking fields are discarded, and
+  partial/length/empty results fail. Interpretations remain unverified data.
+- Task12R consent/accounting invariants and Task13 text recovery remain intact;
+  visual/native durable replay is explicitly unsupported. No new recovery store.
+
+### Actual synthetic semantic/source evidence
+
+These measurements use known synthetic fixtures and existing local hardware.
+They establish the named cases, not broad quality or physical-device support.
+
+| Check | Observed result |
+|---|---|
+| Whisper WAV / MP4 audio | Exact nine-word ground-truth sentence;2.750s/1.422s, encode+generate individually accounted. |
+| Qwen candidate image / two video frames | Three correct colour/shape answers;47.688s/5.312s/4.922s, three calls, no retry. |
+| Final normalized-image source | Correct red square left/blue circle right;7.61s, one physical call. |
+| Final bounded-video source | Red square at0s, blue circle at1.5s;13.844s, two calls; intervening events unknown. |
+| Final source resource observations | Minimum available RAM5794.2MiB(image)/5981.0MiB(video), sampled GPU2928/2932MiB, clean unload. |
+
+Earlier cached Moondream Q4 checks failed these visual targets, including a CPU-only
+counterexample with ample RAM. FP16 language weights were not acquired/benchmarked;
+owner superseded that acquisition approval with Qwen only. No model sweep or extra
+framework was used. Candidate comparison/provenance and original failures are retained
+in private evidence; these failures are not silently counted as passes.
+
+The first Qwen integration prompt exhausted128 generated tokens with no final.
+Before code edits, a controlled same-normalized-JPEG comparison changed only the
+prompt and completed correctly. The generalized brief colour/shape prompt retains
+the untrusted-image-text warning and the original128-token cap; truncation remains
+a failure. No hidden reasoning text was retained as evidence.
+
+### Local verification and independent review
+
+Commands ran with the existing toolchain and disposable test data; backend tests
+use the repository's offline/network guard. Counts below overlap and are not summed.
+No repeated full suite or hosted result is implied.
+
+| Scope | Evidence |
+|---|---|
+| Backend media/native/security |89 targeted cases passed; later73 relevant reliability/cloud/features cases passed. |
+| Vision/resource/benchmark |34 cases plus2 subsequent new admission tests passed;23 vision cases independently passed. |
+| Browser/media source | Earlier44 affected frontend cases and later16 ChatView/camera cases passed. |
+| Final warning regression | `npm test -- src/components/chat/ChatViewMedia.test.tsx`:10 passed. |
+| Final frontend gate | `npm run build`:passed,332 modules; existing>500kB chunk warning. Typecheck also passed. |
+| Static/dependencies | Backend CI-scoped Ruff and pip check passed; secret scan included14 new source files. |
+| Review | Separate worktree reviews accepted browser/audio/vision/privacy/resource scope; final three-file wording/comment delta statically accepted. |
+
+A missing local esbuild executable blocked the first final frontend attempt before
+tests started. Exact0.25.12 was restored from the cached tarball after locked SHA512
+verification; package/lockfiles were unchanged, with no download or security bypass.
+The final test/build above then ran successfully. Cause of disappearance is unproven.
+An unrelated pre-existing unused import in the icon generator remains outside the
+backend CI lint scope; it was not changed to broaden this task.
+
+### Remaining acceptance and operational limits
+
+- Real desktop/phone microphone, local speech packs/voices, camera, OS indicators,
+  permission revocation, background/navigation and native packaging remain pending.
+  Phone connectivity is not established; do not enable LAN/Tailscale/Funnel to test.
+- Broad accents/noise/OCR/object quality and events between sampled frames are not
+  proved. Captions/transcripts remain interpretations; no full-video claim.
+- Memory admission is a snapshot, not a reservation or hard inference sandbox.
+  Native inference may continue after a client timeout; multiworker sizing is open.
+- Host support functionality, effective Ollama-server restart settings and longer
+  resource stability observation are operator-deferred. Saved settings do not prove
+  activation. Existing client context/residency and containment were preserved.
+- Optional PyAV/FFmpeg redistribution requires review: the observed build reports
+  LGPLv3+ and enables x264/x265. No native binaries or model weights are published.
+- Hosted CI is verified separately against the actual PR commit. Source publication
+  does not authorise merge, deployment, cloud activation or Task15.
+
 ## Overall Status: YELLOW
 
 Root causes identified and the two "smallest necessary" fixes within current voice-feature scope are implemented, unit-tested, and verified live in emulation. Status is YELLOW rather than GREEN because **no physical mobile device or real mobile browser was used** — see [Environment](#environment) and [Real-Device Results](#real-device-results). The fixes address the two most likely causes of "can't speak to ECHO" / "ECHO won't speak back" on mobile, but that cannot be called fully resolved without a real-device pass.
