@@ -295,6 +295,42 @@ benchmarking demonstrates memory pressure limiting useful work.
 | 15 | Engineering and practical capabilities | Validated calculations, existing Inventor/CAD tools, documentation, research, spreadsheets and useful workflows. Approved income-generating projects remain subordinate to Echo's purpose. Include reproducible mathematics/simulation/optimisation/visualisation, editable document production with verified citations and quality checks, engineering/software workflows, creative alternatives/experiments and independent evaluation. Secure application control uses permissioned adapters, sandboxing, previews and rollback where possible. |
 | 16 | Controlled adaptive optimisation | Supervised improvement proposals, efficiency measurements, behavioural evaluation, bounded scientific curiosity and long-term personality development. Reuse existing maintenance/approval systems; Echo cannot independently expand its authority. Include a feedback ledger, evaluation history, controlled experiments and approval-gated improvement/curiosity. |
 
+Task14 supported-source checkpoint (5 December2026): browser local speech/camera,
+optional Whisper transcription and pinned Qwen image/two-frame processing have
+independent scoped acceptance; final affected frontend tests/build passed after
+exact-lock cache-only toolchain repair. Source is suitable for separately approved
+draft publication, not deployment or whole-task completion. Physical-device and
+broad-quality/binary-packaging acceptance remain open; owner deferred host/Ollama
+runtime validation. No remote access or Task15 is authorised by this checkpoint.
+
+Task14 resumed Qwen checkpoint (5 December2026): controlled same-image comparison
+proved prompt-dependent128token exhaustion; verified brief colour/shape correction
+retains hard cap/privacy. Actual image and two-frame video source checks pass;
+shared resource preflight denies low/unknown RAM before work. Existing12R13 and
+text-only durable replay scope remain. OS startup/resource proposals await approval;
+no deployment or complete/general/device acceptance. Prior stopped checkpoint below
+is history; independent source review and physical targets remain required.
+
+Task14 Qwen checkpoint (5 December2026): owner approved only Qwen3-VL2B acquisition,
+superseding FP16. Three synthetic visual fixtures accepted independently; partial
+opt-in adapter failed its first real normalized-image probe and was stopped per
+owner. No retry, further acquisition or accepted/deployed integration. Existing
+Task14/audio/browser safeguards and12R13 remain; physical/general/video-event
+acceptance and new source review open. See ACTIVE_TASK/existing audio report.
+
+Task14 implementation checkpoint (4 December2026): isolated local-only speech,
+bounded camera preview/still attachment and public-shell cache hardening reuse
+existing interfaces/permissions; no downloads, cloud or deployment. Installed
+browser local STT/TTS support is required; otherwise typed text remains usable.
+Capture/storage are not semantic vision/audio/video understanding. Physical phone,
+OS service compatibility and semantic-adapter acceptance remain open; preserve
+all Task14 requirements and candidates. Existing audio report/test plan and
+ACTIVE_TASK hold evidence, limits and rollback. No Task15 authority.
+5 December source increment adds optional explicitly confirmed local uploaded
+speech transcription, including video audio only. Moondream visual targets failed;
+keep vision unavailable and preserve all remaining semantic/device acceptance.
+
+
 Review daily use, latency, availability, memory pressure, battery use and reliability.
 A dedicated AI workstation remains optional and deferred until justified.
 
@@ -324,6 +360,7 @@ No candidate below is approved for installation or replacement of existing syste
 | Candidate or approach | Assigned milestone | Boundary |
 |---|---|---|
 | Ollama optimisation | 10 | Optimise the existing installation |
+| [JustVugg/colibri](https://github.com/JustVugg/colibri) | Deferred: next resource-optimisation checkpoint | Read-only LEIA/selective-integration evaluation first: compatibility with existing cached weights, Windows, RTX3060 and16GBRAM; compare quality, latency, memory and lifetime integration cost against existing Ollama. No installation/downloads or Task14 interruption authorised. |
 | OpenJarvis | 10–12 | Study efficiency/architecture; no replacement |
 | Intelligent context selection | 12 | Extend Atlas |
 | RouteLLM principles | 12 | Adapt existing provider routing |

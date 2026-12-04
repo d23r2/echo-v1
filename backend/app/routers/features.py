@@ -9,10 +9,6 @@ from app.router import router as model_router
 
 router = APIRouter(prefix="/api", tags=["features"])
 
-# Providers currently know the same thing vision needs (Gemini's inline_data
-# wiring is the only real vision path — see providers/gemini_provider.py).
-_VISION_PROVIDER = "gemini"
-
 # Cooldown categories that map onto their own exact status label — the
 # frontend can show "quota_exceeded" instead of a generic "unavailable" so the
 # user knows this is transient and roughly why. auth_failed/invalid_request
@@ -47,17 +43,16 @@ def get_feature_availability(db: Session = Depends(get_db)):
     disable/clearly-label things instead of letting the user hit a failure.
     No secrets in here — just availability booleans and short reasons."""
     statuses = model_router.statuses()
-    by_name = {s["name"]: s for s in statuses}
     provider_labels = {
         s["name"]: _provider_status_label(db, s["name"], s["available"], s.get("reason")) for s in statuses
     }
     any_chat_provider = any(label in ("available", "available_local") for label in provider_labels.values())
 
-    vision_status = by_name.get(_VISION_PROVIDER, {"available": False, "reason": f"{_VISION_PROVIDER} not configured"})
-    vision_cooldown = usage.get_active_cooldown(db, _VISION_PROVIDER)
-    vision_available = bool(vision_status["available"]) and vision_cooldown is None
-
-    image_gen_active, image_gen_reason = image_router.select_provider()
+    # Opt-in, pinned local model only; configured cloud keys never authorise pixels.
+    from app.providers.ollama_provider import local_vision_available
+    vision_available = local_vision_available()
+    image_gen_active = None
+    image_gen_reason = "Image generation is unavailable in local-only mode"
     image_gen_statuses = image_router.statuses()
 
     settings = get_settings()
@@ -82,10 +77,8 @@ def get_feature_availability(db: Session = Depends(get_db)):
         schedule=True,
         vision=schemas.VisionAvailability(
             available=vision_available,
-            provider=_VISION_PROVIDER,
-            reason=None
-            if vision_available
-            else (f"recent {vision_cooldown.category.replace('_', ' ')} error" if vision_cooldown else vision_status.get("reason")),
+            provider="ollama",
+            reason=None if vision_available else "Local vision is disabled or its approved model is unavailable. Preview and storage alone do not analyse images.",
         ),
         image_generation_detail=schemas.ImageGenerationAvailability(
             available=image_gen_active is not None,

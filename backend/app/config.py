@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     scientific_research_enabled: bool = False  # Explicit, local-only opt-in; no model calls.
     max_attachment_bytes: int = 15 * 1024 * 1024  # 15MB total per request, enforced server-side too
 
+    # Optional explicit local file transcription; never downloads at runtime.
+    local_media_enabled: bool = False
+    local_whisper_dir: str | None = None
+    local_vision_enabled: bool = False  # Explicit upload consent still required.
+
     # Model providers
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5"

@@ -4,6 +4,7 @@ interface ChatActionMenuProps {
   onAttachFile: () => void;
   onToggleVoice: () => void;
   onGenerateImage: () => void;
+  onOpenCamera?: () => void;
   voiceUnavailableReason: string | null;
   listening: boolean;
   canGenerateImage: boolean;
@@ -23,6 +24,7 @@ export default function ChatActionMenu({
   listening,
   canGenerateImage,
   imageGenerationUnavailableReason,
+  onOpenCamera,
 }: ChatActionMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,11 +105,12 @@ export default function ChatActionMenu({
 
           <button
             role="menuitem"
-            disabled
-            title="Camera/visual analysis is not configured yet."
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-600 disabled:cursor-not-allowed"
+            disabled={!onOpenCamera}
+            onClick={() => onOpenCamera && choose(onOpenCamera)}
+            title="Local preview; capture and sending are separate choices."
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 hover:bg-zinc-800 disabled:text-zinc-600"
           >
-            📷 Camera (not configured yet)
+            📷 Local camera
           </button>
 
           <button

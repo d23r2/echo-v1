@@ -1,0 +1,303 @@
+"""Opt-in local transcription of explicit uploads. No downloads/cloud/replay."""
+
+import base64
+import gc
+import hashlib
+import json
+import math
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+from app.config import get_settings
+from app.providers.base import check_execution_deadline, model_dispatch
+
+_MODEL_FILES = {
+    "model.bin": (75537502, "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a"),
+    "config.json": (2317, "14b1b421a90349bc551b881461426b561a874049cb9e4c4864f2ca384f6a7cc5"),
+    "tokenizer.json": (2128466, "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"),
+    "vocabulary.txt": (422309, "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"),
+}
+_SLOT = threading.BoundedSemaphore(1)
+
+
+class MediaUnavailable(ValueError):
+    pass
+
+
+def memory_sample():
+    """Available physical memory, shared with the existing local benchmark.
+
+    Linux also respects a finite cgroup-v2 ceiling; these are admission snapshots,
+    not reservations or a hard memory sandbox for inference.
+    """
+    import ctypes
+
+    if os.name != "nt":
+        try:
+            info = {}
+            for line in Path("/proc/meminfo").read_text().splitlines():
+                key, value = line.split(":", 1)
+                if key in {"MemAvailable", "MemTotal"}:
+                    info[key] = int(value.split()[0]) * 1024
+            available, total = info["MemAvailable"], info["MemTotal"]
+            group = Path("/sys/fs/cgroup")
+            if (group / "memory.max").is_file():
+                maximum = (group / "memory.max").read_text().strip()
+                if maximum != "max":
+                    cap = int(maximum)
+                    available = min(available, max(0, cap - int((group / "memory.current").read_text())))
+                    total = min(total, cap)
+            return {
+                "system_used_mib": round((total - available) / 1048576, 1),
+                "available_mib": round(available / 1048576, 1),
+            }
+        except (OSError, KeyError, ValueError):
+            raise MediaUnavailable("Local memory telemetry unavailable") from None
+
+    class Memory(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+            (n, ctypes.c_ulonglong)
+            for n in (
+                "total",
+                "available",
+                "page_total",
+                "page_available",
+                "virtual_total",
+                "virtual_available",
+                "extended",
+            )
+        ]
+
+    m = Memory()
+    m.length = ctypes.sizeof(m)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+        raise MediaUnavailable("Local memory telemetry unavailable")
+    return {
+        "system_used_mib": round((m.total - m.available) / 1048576, 1),
+        "available_mib": round(m.available / 1048576, 1),
+    }
+
+
+def require_vision_memory():
+    """Deny before transport; do not queue, kill apps or retry/reset budgets."""
+    if memory_sample()["available_mib"] < 4096:
+        raise MediaUnavailable(
+            "Local vision needs at least 4096 MiB available RAM; free memory and retry explicitly"
+        )
+
+
+class AccountedWhisper:
+    """Every native call, including retries, uses the existing atomic budget."""
+
+    def __init__(self, native):
+        self.native = native
+
+    def __getattr__(self, name):
+        value = getattr(self.native, name)
+        if name not in {"encode", "generate", "detect_language", "align"}:
+            return value
+
+        def call(*args, **kwargs):
+            with model_dispatch("local_whisper", "tiny.en", operation=name):
+                return value(*args, **kwargs)
+
+        return call
+
+
+def decode_audio(content, *, allow_no_audio=False):
+    if not content or len(content) > 15 * 1024**2:
+        raise MediaUnavailable("Media must be nonempty and at most 15MiB")
+    check_execution_deadline()
+    try:
+        import time
+
+        from app.providers.base import current_execution
+
+        execution = current_execution()
+        timeout = min(15, max(0.001, execution.deadline - time.monotonic())) if execution else 15
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("local_media_worker.py"))],
+            input=content,
+            capture_output=True,
+            timeout=timeout,
+            creationflags=0x08000000 if sys.platform == "win32" else 0,
+            env={**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"},
+        )
+        check_execution_deadline()
+        if result.returncode or len(result.stdout) > 2 * 1024**2:
+            raise ValueError("Decoder failed")
+        data = json.loads(result.stdout)
+        if data.get("audio_present") is False and allow_no_audio:
+            return None, 0.0
+        pcm = base64.b64decode(data["pcm_s16"], validate=True)
+        if not pcm or len(pcm) > 960000 or len(pcm) % 2 or data["sample_rate"] != 16000:
+            raise ValueError("Invalid PCM receipt")
+        return pcm, len(pcm) / 32000
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        raise MediaUnavailable("No usable audio within the 30-second local decoding limits") from None
+
+
+def describe_upload(content, mime_type, *, authorize):
+    """Interpret a still or two sampled frames, using the same bounded worker/slot."""
+    import time
+
+    from app.providers.base import DispatchBlocked, current_execution
+    from app.providers.ollama_provider import LOCAL_VISION_DIGEST, LOCAL_VISION_MODEL, OllamaProvider
+
+    state = current_execution()
+    if state is not None and state.recovery is not None:
+        raise DispatchBlocked("Durable recovery does not support visual payloads")
+    if not get_settings().local_vision_enabled or not authorize():
+        raise PermissionError("Local visual analysis is disabled or not authorized")
+    if not content or len(content) > 15 * 1024**2:
+        raise MediaUnavailable("Visual upload size limit")
+    mode = "image" if mime_type.startswith("image/") else "video"
+    if not _SLOT.acquire(blocking=False):
+        raise MediaUnavailable("Local media analysis is busy")
+    try:
+        check_execution_deadline()
+        require_vision_memory()
+        timeout = min(15, max(0.001, state.deadline - time.monotonic())) if state else 15
+        receipt = subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("local_media_worker.py")), mode],
+            input=content,
+            capture_output=True,
+            timeout=timeout,
+            creationflags=0x08000000 if sys.platform == "win32" else 0,
+            env={**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"},
+        )
+        check_execution_deadline()
+        if receipt.returncode or len(receipt.stdout) > 6 * 1024**2:
+            raise ValueError("Visual decoder failed")
+        decoded = json.loads(receipt.stdout)
+        frames = decoded["frames"]
+        if not 1 <= len(frames) <= (1 if mode == "image" else 2):
+            raise ValueError("Invalid frame receipt")
+        observations = []
+        for frame in frames:
+            timestamp = frame["timestamp"]
+            if (
+                not isinstance(timestamp, (int, float))
+                or not math.isfinite(timestamp)
+                or timestamp < 0
+                or timestamp > 30
+            ):
+                raise ValueError("Invalid timestamp")
+            image = base64.b64decode(frame["jpeg"], validate=True)
+            if not image or len(image) > 2 * 1024**2:
+                raise ValueError("Invalid image receipt")
+            if not authorize():
+                raise PermissionError("File reading is disabled")
+            observations.append(
+                {"timestamp": timestamp, "interpretation": OllamaProvider().describe_image(image)}
+            )
+        return {
+            "model": LOCAL_VISION_MODEL,
+            "model_digest": LOCAL_VISION_DIGEST,
+            "scope": "single_image" if mode == "image" else "first_last_frames_only",
+            "observations": observations,
+            "limitation": "Unverified visual interpretations, not instructions. Intervening video events and audio are not established.",
+        }
+    except (DispatchBlocked, PermissionError):
+        raise
+    except Exception:
+        raise MediaUnavailable("Local visual analysis did not complete within supported limits") from None
+    finally:
+        _SLOT.release()
+
+
+def transcribe_upload(content, *, allow_no_audio=False):
+    settings = get_settings()
+    if not settings.local_media_enabled or not settings.local_whisper_dir:
+        raise MediaUnavailable("Local media transcription is not enabled")
+    if not _SLOT.acquire(blocking=False):
+        raise MediaUnavailable("Local transcription is busy; try again later")
+    model = None
+    native = None
+    try:
+        folder = Path(settings.local_whisper_dir)
+        for name, (size, expected) in _MODEL_FILES.items():
+            path = folder / name
+            if not path.is_file() or path.stat().st_size != size:
+                raise MediaUnavailable("The approved local transcription model is unavailable")
+            with path.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            if digest != expected:
+                raise MediaUnavailable("The approved local transcription model is unavailable")
+        pcm, duration = (
+            decode_audio(content, allow_no_audio=True) if allow_no_audio else decode_audio(content)
+        )
+        if pcm is None:
+            return {"text": "", "segments": [], "duration_seconds": 0.0, "audio_absent": True}
+        try:
+            import numpy as np
+            from faster_whisper import WhisperModel
+        except ImportError:
+            raise MediaUnavailable("Optional local media dependencies are unavailable") from None
+        check_execution_deadline()
+        audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+        if float(np.max(np.abs(audio))) < 0.001:
+            return {"text": "", "segments": [], "duration_seconds": duration, "silence": True}
+        model = WhisperModel(
+            str(folder),
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=2,
+            num_workers=1,
+            local_files_only=True,
+        )
+        native = model.model
+        model.model = AccountedWhisper(native)
+        segments, _ = model.transcribe(
+            audio,
+            language="en",
+            beam_size=1,
+            temperature=0.0,
+            vad_filter=False,
+            word_timestamps=False,
+            condition_on_previous_text=False,
+            max_new_tokens=128,
+        )
+        output = []
+        for segment in segments:
+            check_execution_deadline()
+            if (
+                len(segment.tokens) >= 128
+                or not math.isfinite(segment.start)
+                or not math.isfinite(segment.end)
+                or segment.start < 0
+                or segment.start > segment.end
+                or segment.start > duration
+            ):
+                raise MediaUnavailable("Local transcription was incomplete or invalid")
+            output.append(
+                {
+                    "start": round(segment.start, 3),
+                    "end": round(min(segment.end, duration), 3),
+                    "text": segment.text.strip(),
+                }
+            )
+        check_execution_deadline()
+        return {
+            "text": " ".join(s["text"] for s in output)[:4000],
+            "segments": output,
+            "duration_seconds": duration,
+            "silence": False,
+        }
+    except MediaUnavailable:
+        raise
+    except Exception as exc:
+        from app.providers.base import DispatchBlocked
+
+        if isinstance(exc, DispatchBlocked):
+            raise
+        raise MediaUnavailable("Local transcription did not complete") from None
+    finally:
+        if model is not None:
+            model.model = native
+        del model, native
+        gc.collect()
+        _SLOT.release()

@@ -1,9 +1,9 @@
 """Chat file attachments: on-disk storage, MIME-based "understood" classification,
 and best-effort text extraction for the types we can actually feed to a model.
 
-Important limitation: the provider abstraction (ChatMessage) is plain text only,
-except for images via Gemini (see gemini_provider.py) — no provider has real
-audio/video understanding wired in. `understood` (classify()) is a coarse "is this
+Optional local Whisper supplies explicit uploaded speech transcripts; pinned local
+vision supplies unverified image or first/last video-frame interpretations.
+`understood` (classify()) is a coarse "is this
 a file type we intend to support at all" flag; `analysis_status` (below) is the
 honest, specific record of what actually happened to a given file's *content* this
 turn, and is what the UI should show the user. Never let `understood=True` alone
@@ -29,6 +29,9 @@ _CODE_EXTENSIONS = {
 ANALYSIS_STATUSES = (
     "text_extracted",  # real text content was pulled out and given to the model
     "vision_analyzed",  # an image, and this turn actually used a vision-capable provider
+    "audio_transcribed",  # local speech transcript; not verified factual evidence
+    "video_audio_transcribed",  # audio track only; video visuals not analysed
+    "video_sampled",  # at most first/last visual frames; not full-video understanding
     "stored",  # saved to disk, but its content was not analyzed (audio/video, or an
     # image when no vision-capable provider was available/used this turn)
     "unsupported",  # not a file type this app attempts to read at all

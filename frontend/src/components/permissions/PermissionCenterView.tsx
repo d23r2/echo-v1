@@ -107,9 +107,10 @@ export default function PermissionCenterView() {
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
         <h3 className="text-sm font-medium text-zinc-200">Voice & Camera</h3>
         <p className="mt-1 text-xs text-zinc-500">
-          Voice input/output run entirely in your browser (Web Speech API) — no audio is ever sent to
-          ECHO's backend. Camera capture is a v1 foundation only; see the + menu in chat for its current
-          status.
+          Voice requires an installed on-device speech service and local voice; unsupported browsers
+          use typing. Echo never falls back to remote speech or downloads a language pack. Local camera
+          preview sends nothing until you explicitly attach a frame and choose Send. Image content
+          understanding requires an enabled local vision model. Optional local analysis requires explicit confirmation when sending files. Video analysis uses at most two visual samples; intervening events remain unknown.
         </p>
         {persona && (
           <div className="mt-3 flex flex-wrap items-center gap-4">

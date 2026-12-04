@@ -68,6 +68,9 @@ function GeneratedImages({ message }: { message: DisplayMessage }) {
 const ANALYSIS_STATUS_LABELS: Record<string, string> = {
   text_extracted: "text read",
   vision_analyzed: "image analyzed",
+  audio_transcribed: "speech transcribed locally",
+  video_audio_transcribed: "audio transcribed; video not analyzed",
+  video_sampled: "visual frames sampled; intervening events unknown",
   stored: "stored, not analyzed",
   unsupported: "unsupported format",
 };
@@ -83,7 +86,7 @@ function AttachmentChips({ message }: { message: DisplayMessage }) {
   return (
     <div className="mt-1.5 flex flex-wrap gap-1.5">
       {chips.map((a, i) => {
-        const wasAnalyzed = a.analysis_status === "text_extracted" || a.analysis_status === "vision_analyzed";
+        const wasAnalyzed = a.analysis_status === "text_extracted" || a.analysis_status === "vision_analyzed" || a.analysis_status === "audio_transcribed" || a.analysis_status === "video_audio_transcribed" || a.analysis_status === "video_sampled";
         return (
           <div
             key={i}
