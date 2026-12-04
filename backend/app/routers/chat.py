@@ -29,10 +29,10 @@ from app.envelope_stream import EnvelopeStreamParser
 from app.image_router import clean_unavailable_reason, image_router
 from app.models import Attachment, Conversation, MemoryCandidate, MemoryExtractionLog, Message
 from app.providers import gemini_provider
-from app.providers.base import ChatMessage, ChatResult
+from app.providers.base import ChatMessage, ChatResult, DispatchBlocked
 from app.router import NoProviderAvailableError, ProviderUnavailableError
 from app.router import router as model_router
-from app.services import memory_privacy, persona_service
+from app.services import memory_privacy, permission_center, persona_service
 from app.services.turn_context import TurnContext, prepare_turn_context
 from app.tester import get_tester_id
 from app.web_search import GatherResult
@@ -222,6 +222,8 @@ def _try_local_intelligence_engine(
         conversation_id=conversation.id,
         message_id=echo_msg.id,
         content=result.answer,
+        execution_status=result.execution_status,
+        execution_stop_reason=result.execution_stop_reason,
         provider_used=result.provider,
         atlas_citations=citations,
         fallback_note=fallback_note,
@@ -491,6 +493,14 @@ def _extract_memory(
 def send_chat_message(
     payload: schemas.ChatRequest, db: Session = Depends(get_db), tester_id: str = Depends(get_tester_id)
 ):
+    consent = permission_center.disclosure_for(db, payload.message,
+        confirmed=payload.cloud_confirmed, providers=payload.cloud_providers,
+        privacy_level=payload.privacy_level)
+    with permission_center.disclosure_scope(consent):
+        return _send_chat_message(payload, db, tester_id)
+
+
+def _send_chat_message(payload, db, tester_id):
     tester_id = payload.tester_id or tester_id
     if payload.conversation_id:
         conversation = db.get(Conversation, payload.conversation_id)
@@ -547,6 +557,10 @@ def send_chat_message(
         result, provider_used, fallback_note = model_router.chat(
             payload.provider, system_prompt, history, db=db
         )
+    except DispatchBlocked:
+        raise HTTPException(status_code=409, detail="Model execution stopped by local budget") from None
+    except permission_center.CloudAuthorizationError:
+        raise HTTPException(status_code=403, detail="Cloud disclosure is not authorized") from None
     except (NoProviderAvailableError, ProviderUnavailableError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ValueError as exc:
@@ -687,8 +701,11 @@ def send_chat_message_stream(
         fallback_note: str | None = None
 
         try:
-            for raw_chunk, provider, fb_note in model_router.stream_chat(
-                payload.provider, system_prompt, history, db=db
+            consent = permission_center.disclosure_for(db, payload.message,
+                confirmed=payload.cloud_confirmed, providers=payload.cloud_providers,
+                privacy_level=payload.privacy_level)
+            for raw_chunk, provider, fb_note in permission_center.scoped_stream(
+                consent, model_router.stream_chat(payload.provider, system_prompt, history, db=db)
             ):
                 if provider_used is None:
                     provider_used = provider.name
@@ -696,14 +713,13 @@ def send_chat_message_stream(
                 answer_piece = parser.feed(raw_chunk)
                 if answer_piece:
                     yield _sse("token", {"text": answer_piece})
-        except (NoProviderAvailableError, ProviderUnavailableError, ValueError) as exc:
-            yield _sse("error", {"detail": str(exc)})
+        except (NoProviderAvailableError, ProviderUnavailableError, ValueError, permission_center.CloudAuthorizationError) as exc:
+            detail = "Model stream returned invalid output" if isinstance(exc, ValueError) else str(exc)
+            yield _sse("error", {"detail": detail})
             return
-        except Exception:
-            # Full technical detail stays server-side only — see this module's
-            # other error branches (e.g. the non-streaming /api/chat's
-            # NoProviderAvailableError handling) for the same policy.
-            logger.exception("Streaming chat turn failed mid-stream")
+        except Exception as exc:
+            # Provider bodies/tracebacks can echo private inputs or credentials.
+            logger.warning("Streaming chat turn failed mid-stream: %s", type(exc).__name__)
             yield _sse("error", {"detail": "Streaming failed. Please try again."})
             return
 
@@ -916,6 +932,10 @@ async def send_chat_message_with_files(
         result, provider_used, fallback_note = model_router.chat(
             effective_provider, system_prompt, history, db=db
         )
+    except DispatchBlocked:
+        raise HTTPException(status_code=409, detail="Model execution stopped by local budget") from None
+    except permission_center.CloudAuthorizationError:
+        raise HTTPException(status_code=403, detail="Cloud disclosure is not authorized") from None
     except (NoProviderAvailableError, ProviderUnavailableError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ValueError as exc:
@@ -1013,6 +1033,10 @@ async def generate_image(
 
     try:
         image_bytes = gemini_provider.generate_image(prompt)
+    except DispatchBlocked:
+        raise HTTPException(status_code=409, detail="Model execution stopped by local budget") from None
+    except permission_center.CloudAuthorizationError:
+        raise HTTPException(status_code=403, detail="Cloud image disclosure is not authorized") from None
     except Exception as exc:
         # Full technical detail (including any raw Imagen API response text) stays
         # server-side only — the chat UI never shows raw provider/API error text.
@@ -1145,6 +1169,10 @@ def get_welcome_greeting(
         result, _provider_used, _fallback_note = model_router.chat(
             "auto", system_prompt, [ChatMessage(role="user", content="Greet me.")], db=db
         )
+    except DispatchBlocked:
+        raise HTTPException(status_code=409, detail="Model execution stopped by local budget") from None
+    except permission_center.CloudAuthorizationError:
+        raise HTTPException(status_code=403, detail="Cloud disclosure is not authorized") from None
     except (NoProviderAvailableError, ProviderUnavailableError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

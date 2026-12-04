@@ -202,10 +202,10 @@ resumable execution exists.
 
 Task 12 is independently Verified within its recorded incremental scope: five
 original papers, six traceable evidence records, independent skeptical review and
-isolated fresh-process Atlas retrieval passed. Owner approved publication on the
-isolated branch; merge and deployment remain separately gated. Task 12R is the
-mandatory intermediate milestone before Task 13; its directive is approved, but
-implementation requires separate approval.
+isolated fresh-process Atlas retrieval passed. Owner-approved PR #9 merged at
+`64cb8bc8`; deployment remains gated. Task 12R is the mandatory intermediate
+milestone before Task 13; its isolated phased implementation is owner-approved.
+Task 12R publication, merge and deployment remain separately gated.
 
 ## Canonical sequence: Tasks 09–21
 
@@ -229,7 +229,7 @@ its need does not itself authorise purchase.
 | Task | Milestone | Scope and reuse boundary |
 |---|---|---|
 | 12 | Intelligence optimisation | Extend Atlas with the Knowledge Ledger, evidence evaluation, independent judgement, uncertainty, selective context and personality continuity. Use deterministic tools before larger models; do not create a second memory store. Include versioned knowledge/provenance/corrections/preferences, ATLAS research, the Scientific Judgment Engine, independent verification and the ATLAS acceptance benchmark defined above. |
-| 12R | Echo Reliability Hardening — mandatory before Task 13 | Implement the approved reliability directive below using existing infrastructure: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. Planning approved; implementation separately gated. Preserve Task 13 durable recovery responsibilities. |
+| 12R | Echo Reliability Hardening — mandatory before Task 13 | Owner-approved isolated implementation of the reliability directive below: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. Independent review required; publication, merge and deployment remain gated. Preserve Task 13 durable recovery responsibilities. |
 | 13 | Capability and skill integration | On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
 
 ### Mandatory Task 12R — Echo Reliability Hardening
@@ -387,10 +387,10 @@ These priorities do not reorder Tasks 09–21 or reopen completed milestones.
 - This plan is the forward sequence; [ROADMAP.md](../ROADMAP.md) retains the dated
   historical six-priority record. Preserve its completed work, not its stale
   “in flight” statements as current instructions.
-- Tasks 01–11 are complete according to existing records and the owner-approved
-  Task 11 merge. Task 12 is independently Verified and approved for branch
-  publication, not merged/deployed. Task 12R is mandatory before Task 13;
-  **no Task 12R implementation is authorised by this documentation update**. Preserve Task 09's verified scope and carry unfinished
+- Tasks 01–12 are complete according to existing records; Task 12 merged through
+  owner-approved PR #9 at `64cb8bc8`, without deployment. Task 12R is mandatory
+  before Task 13 and its isolated phased implementation is now owner-approved.
+  Commit/push, merge and deployment remain separately gated. Preserve Task 09's verified scope and carry unfinished
   workflow recovery requirements forward through Tasks 11 and 13 as mapped above.
 - Task 11's constitutional protection means preserving existing invariants, not
   replacing the constitution or changing approval thresholds. Flag any future

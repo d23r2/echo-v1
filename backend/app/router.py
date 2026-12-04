@@ -6,15 +6,24 @@ from sqlalchemy.orm import Session
 
 from app import usage
 from app.config import get_settings
-from app.core import metrics
 from app.provider_errors import COOLDOWN_CATEGORIES, classify_provider_error
 from app.providers.anthropic_provider import AnthropicProvider
 from app.providers.azure_openai_provider import AzureOpenAIProvider
-from app.providers.base import ChatMessage, ChatResult, ModelProvider
+from app.providers.base import (
+    ChatMessage,
+    ChatResult,
+    DispatchBlocked,
+    ExecutionState,
+    ModelProvider,
+    current_execution,
+    execution_scope,
+    execution_stream,
+)
 from app.providers.gemini_provider import GeminiProvider
 from app.providers.grok_provider import GrokProvider
 from app.providers.ollama_provider import OllamaProvider
 from app.providers.openai_provider import OpenAIProvider
+from app.services.permission_center import CloudAuthorizationError
 
 logger = logging.getLogger(__name__)
 
@@ -76,17 +85,11 @@ _OLLAMA_FALLBACK_NOTE = "Cloud providers were unavailable or quota-limited, so E
 
 
 def _track_success(db: Session | None, provider: ModelProvider, elapsed_ms: float | None = None) -> None:
-    metrics.increment("model_calls_total", provider=provider.name, outcome="success")
-    if elapsed_ms is not None:
-        # ECHO Layer 2D — feeds providers/registry.py's measured_avg_latency_ms;
-        # a plain read of this counter, no new instrumentation path.
-        metrics.record_duration("model_call_duration_ms", elapsed_ms, provider=provider.name)
-    if db is not None and provider.name in _USAGE_TRACKED_PROVIDERS:
-        usage.record_request(db, provider.name)
+    # Transport boundary owns attempt/usage/success metrics, including streams.
+    return None
 
 
 def _track_failure(db: Session | None, provider: ModelProvider, exc: Exception) -> None:
-    metrics.increment("model_calls_total", provider=provider.name, outcome="failure")
     if db is not None and provider.name in _USAGE_TRACKED_PROVIDERS and usage.is_rate_limit_error(exc):
         usage.record_429(db, provider.name)
 
@@ -175,6 +178,21 @@ class ModelRouter:
         messages: list[ChatMessage],
         db: Session | None = None,
     ) -> tuple[ChatResult, str, str | None]:
+        with execution_scope(db=db) as execution:
+            result = self._chat(preferred, system_prompt, messages, db=db)
+            if time.monotonic() >= execution.deadline:
+                execution.blocked_reason = "latency_budget_ms exceeded"
+            if execution.blocked_reason:
+                raise DispatchBlocked(execution.blocked_reason)
+            return result
+
+    def _chat(
+        self,
+        preferred: str,
+        system_prompt: str,
+        messages: list[ChatMessage],
+        db: Session | None = None,
+    ) -> tuple[ChatResult, str, str | None]:
         """Returns (result, provider_used, fallback_note). fallback_note is set only
         in auto mode, only when a higher-priority provider was skipped this turn
         because it failed (rate limit, quota, credit, billing, etc.) — so the
@@ -198,12 +216,14 @@ class ModelRouter:
                     _track_success(db, provider, elapsed_ms=(time.monotonic() - call_start) * 1000)
                     fallback_note = _build_fallback_note(provider, rate_limited_this_turn, cloud_failed_this_turn)
                     return result, provider.name, fallback_note
+                except (CloudAuthorizationError, DispatchBlocked):
+                    raise
                 except Exception as exc:
                     # Previously silent — a provider failing (e.g. a rate limit) and
                     # auto mode quietly falling back to a weaker provider (like one
                     # with no vision support) was completely invisible in the logs.
                     logger.warning(
-                        "auto mode: %s failed, trying next provider: %s", provider.name, exc
+                        "auto mode: %s failed, trying next provider: %s", provider.name, type(exc).__name__
                     )
                     _track_failure(db, provider, exc)
                     category = _classify_and_maybe_cooldown(db, provider, exc)
@@ -236,8 +256,10 @@ class ModelRouter:
             result = provider.chat(system_prompt, messages)
             _track_success(db, provider, elapsed_ms=(time.monotonic() - call_start) * 1000)
             return result, provider.name, None
+        except (CloudAuthorizationError, DispatchBlocked):
+            raise
         except Exception as exc:
-            logger.warning("pinned provider %s failed: %s", provider.name, exc)
+            logger.warning("pinned provider %s failed: %s", provider.name, type(exc).__name__)
             _track_failure(db, provider, exc)
             _classify_and_maybe_cooldown(db, provider, exc)
             raise ProviderUnavailableError(
@@ -245,6 +267,16 @@ class ModelRouter:
             ) from exc
 
     def stream_chat(
+        self,
+        preferred: str,
+        system_prompt: str,
+        messages: list[ChatMessage],
+        db: Session | None = None,
+    ) -> Iterator[tuple[str, ModelProvider, str | None]]:
+        state = current_execution() or ExecutionState(bind=db.get_bind() if db is not None else None)
+        return execution_stream(state, self._stream_chat(preferred, system_prompt, messages, db=db))
+
+    def _stream_chat(
         self,
         preferred: str,
         system_prompt: str,
@@ -300,9 +332,11 @@ class ModelRouter:
                 first_chunk = next(gen)
             except StopIteration:
                 first_chunk = None
+            except (CloudAuthorizationError, DispatchBlocked):
+                raise
             except Exception as exc:
                 logger.warning(
-                    "stream: %s failed before yielding, trying next provider: %s", provider.name, exc
+                    "stream: %s failed before yielding, trying next provider: %s", provider.name, type(exc).__name__
                 )
                 _track_failure(db, provider, exc)
                 category = _classify_and_maybe_cooldown(db, provider, exc)

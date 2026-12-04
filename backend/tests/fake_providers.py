@@ -5,7 +5,13 @@ that needs a controllable provider.
 
 from collections.abc import Iterator
 
-from app.providers.base import ChatMessage, ChatResult, ModelProvider, split_reasoning_and_answer
+from app.providers.base import (
+    ChatMessage,
+    ChatResult,
+    ModelProvider,
+    model_dispatch,
+    split_reasoning_and_answer,
+)
 
 
 class FakeRateLimitError(Exception):
@@ -64,20 +70,21 @@ class FakeProvider(ModelProvider):
         return self._available, self._unavailable_reason
 
     def chat(self, system_prompt: str, messages: list[ChatMessage], model: str | None = None) -> ChatResult:
-        self.chat_call_count += 1
-        self.last_model_requested = model
-        self.system_prompts.append(system_prompt)
-        if self._raises is not None:
-            raise self._raises
-        if self._chat_result is not None:
-            return self._chat_result
-        # Route through the real parser, same as every actual provider's chat()
-        # does — so envelope_status/envelope_degradation_reason are computed
-        # faithfully instead of silently defaulting to "missing reason: None".
-        # `response_text` without any REASONING:/ANSWER:/MEMORY: markers parses
-        # to the exact same .text unchanged, so this doesn't affect existing
-        # tests that only check .text.
-        return split_reasoning_and_answer(self._response_text)
+        with model_dispatch(self.name, model or "synthetic"):
+            self.chat_call_count += 1
+            self.last_model_requested = model
+            self.system_prompts.append(system_prompt)
+            if self._raises is not None:
+                raise self._raises
+            if self._chat_result is not None:
+                return self._chat_result
+            # Route through the real parser, same as every actual provider's chat()
+            # does — so envelope_status/envelope_degradation_reason are computed
+            # faithfully instead of silently defaulting to "missing reason: None".
+            # `response_text` without any REASONING:/ANSWER:/MEMORY: markers parses
+            # to the exact same .text unchanged, so this doesn't affect existing
+            # tests that only check .text.
+            return split_reasoning_and_answer(self._response_text(system_prompt, messages) if callable(self._response_text) else self._response_text)
 
     def stream_chat(self, system_prompt: str, messages: list[ChatMessage], model: str | None = None) -> Iterator[str]:
         self.stream_call_count += 1
@@ -85,9 +92,10 @@ class FakeProvider(ModelProvider):
         if self._stream_chunks is None:
             yield from super().stream_chat(system_prompt, messages, model=model)
             return
-        for i, piece in enumerate(self._stream_chunks):
-            if self._stream_raises_after is not None and i == self._stream_raises_after:
+        with model_dispatch(self.name, model or "synthetic", operation="stream"):
+            for i, piece in enumerate(self._stream_chunks):
+                if self._stream_raises_after is not None and i == self._stream_raises_after:
+                    raise self._raises
+                yield piece
+            if self._stream_raises_after is not None and self._stream_raises_after >= len(self._stream_chunks):
                 raise self._raises
-            yield piece
-        if self._stream_raises_after is not None and self._stream_raises_after >= len(self._stream_chunks):
-            raise self._raises

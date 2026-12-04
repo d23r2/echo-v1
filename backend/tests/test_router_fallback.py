@@ -181,7 +181,7 @@ def test_usage_tracks_a_real_429_without_any_hardcoded_limit(db_session):
 
     gemini_row = db_session.query(ProviderUsageDaily).filter_by(provider="gemini").one()
     assert gemini_row.last_429_at is not None
-    assert gemini_row.request_count == 0  # it failed, never succeeded
+    assert gemini_row.request_count == 1  # physical dispatch counts even when the provider returned429
 
 
 def test_local_ollama_usage_is_never_tracked(db_session):

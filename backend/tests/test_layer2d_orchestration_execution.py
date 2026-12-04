@@ -48,7 +48,11 @@ def test_simple_task_uses_exactly_one_local_model_call(db_session, monkeypatch):
 
 
 def test_complex_coding_task_runs_staged_pipeline_via_engine(db_session, monkeypatch):
-    fake = FakeProvider("ollama", available=True, response_text="def add(a, b):\n    return a + b")
+    # The staged success case needs a valid critic response, not draft code
+    # mis-parsed as criticism. Keep the success assertion and verify both calls.
+    fake = FakeProvider("ollama", available=True, response_text=lambda system, messages:
+        '{"passed":true,"needs_repair":false,"confidence":"low"}'
+        if messages[-1].content == "Evaluate the draft." else "def add(a, b):\n    return a + b")
     _patch_engine_router(monkeypatch, fake)
 
     request = _simple_request("Fix the failing backend test for the login flow", task_type="debugging")
@@ -56,7 +60,7 @@ def test_complex_coding_task_runs_staged_pipeline_via_engine(db_session, monkeyp
     assert run.stage_profile_used == "deep"
     assert run.status == "completed"
     assert run.answer
-    assert fake.chat_call_count >= 1  # delegated to the engine's own draft (at minimum) call
+    assert fake.chat_call_count == 2  # actual draft and successful critic dispatch
 
 
 # ---- Missing role model falls back locally (LocalModelRouter's own tested retry) ----
@@ -75,12 +79,12 @@ class _FlakyRoleProvider:
         return True, None
 
     def chat(self, system_prompt, messages, model=None):
-        from app.providers.base import split_reasoning_and_answer
-
-        self.calls.append(model)
-        if model != self.default_model:
-            raise RuntimeError("model not installed")
-        return split_reasoning_and_answer("fallback answer from the default model")
+        from app.providers.base import model_dispatch, split_reasoning_and_answer
+        with model_dispatch("ollama", model):
+            self.calls.append(model)
+            if model != self.default_model:
+                raise RuntimeError("model not installed")
+            return split_reasoning_and_answer("fallback answer from the default model")
 
 
 def test_missing_role_model_falls_back_to_default_locally(db_session, monkeypatch):
@@ -93,11 +97,16 @@ def test_missing_role_model_falls_back_to_default_locally(db_session, monkeypatc
         fake = _FlakyRoleProvider(default_model=settings.ollama_model)
         _patch_simple_router(monkeypatch, fake)
 
-        request = _simple_request("Fix the failing backend test for the login flow", task_type="debugging", max_model_calls=1)
+        # A fallback is a second physical invocation. Explicitly allow two
+        # under a simple profile; the strict one-call case is tested separately.
+        policy = oe.get_policy(db_session, "debugging")
+        oe.update_policy(db_session, policy.id, schemas.OrchestrationPolicyUpdate(stage_profile="simple", max_model_calls=2))
+        request = _simple_request("Fix the failing backend test for the login flow", task_type="debugging", max_model_calls=2)
         run = run_orchestration(db_session, request)
         assert run.status == "completed"
         assert run.answer == "fallback answer from the default model"
         assert fake.calls == ["coder-7b", settings.ollama_model]
+        assert run.total_model_calls == 2
     finally:
         get_settings.cache_clear()
 

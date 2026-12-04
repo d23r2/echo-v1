@@ -28,7 +28,8 @@ def test_resource_options_preserve_both_request_paths(monkeypatch, streaming, bo
             return {"message": {"content": "REASONING: synthetic check\nANSWER: preserved"}}
 
         def iter_lines(self):
-            yield json.dumps({"message": {"content": "preserved"}})
+            yield json.dumps({"message": {"content": "preserved"}, "done": False})
+            yield json.dumps({"done": True})
 
     def post(url, **kwargs):
         requests.append((url, kwargs))
@@ -54,7 +55,8 @@ def test_resource_options_preserve_both_request_paths(monkeypatch, streaming, bo
     assert payload["messages"] == [{"role": "system", "content": "constitution and identity"},
                                    {"role": "user", "content": messages[0].content}]
     assert payload["stream"] is streaming
-    assert kwargs["timeout"] == settings.local_model_timeout_seconds
+    assert 0 < kwargs["timeout"] <= settings.local_model_timeout_seconds
+    assert kwargs["trust_env"] is False and kwargs["follow_redirects"] is False
     if bounded:
         assert payload["options"] == {"num_ctx": 4096}
         assert payload["keep_alive"] == "120s"

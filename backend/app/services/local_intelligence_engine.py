@@ -17,12 +17,13 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
 from app import human_persona, schemas
 from app.config import get_settings
-from app.providers.base import ChatMessage
+from app.providers.base import ChatMessage, execution_scope, execution_stage
 from app.services import cognitive_core, context_selector, persona_service
 from app.services import identity_context as identity_context_builder
 from app.services.context_gatherer import GatheredContext, gather_context
@@ -59,6 +60,8 @@ class EngineResult:
     atlas_citations: list = field(default_factory=list)
     current_info_intent: str | None = None
     search_failure_reason: str | None = None
+    execution_status: str = "completed"
+    execution_stop_reason: str | None = None
     confidence: str = "low"  # high | medium | low | unverified
     pipeline_steps: list[str] = field(default_factory=list)
     fallback_used: bool = False  # true only when a cloud provider actually answered
@@ -270,7 +273,7 @@ def _parse_critic_json(raw: str) -> dict | None:
     is common — extract the first {...} block rather than requiring an exact
     match. Returns None (not a fabricated default) if nothing parseable is
     found, so the caller can degrade cleanly instead of trusting a guess."""
-    if not raw:
+    if not raw or len(raw) > 20_000:
         return None
     match = _JSON_BLOCK_RE.search(raw)
     if not match:
@@ -279,9 +282,41 @@ def _parse_critic_json(raw: str) -> dict | None:
         parsed = json.loads(match.group(0))
     except (json.JSONDecodeError, ValueError):
         return None
-    if not isinstance(parsed, dict) or "passed" not in parsed:
+    if not isinstance(parsed, dict):
         return None
-    return parsed
+    try:
+        return schemas.CriticAssessment.model_validate(parsed).model_dump()
+    except ValueError:
+        return None
+
+
+def _bound_confidence(current: str, proposed: str | None, ceiling: str) -> str:
+    """Criticism can lower confidence, never manufacture supporting evidence."""
+    rank = {"unverified": 0, "low": 1, "medium": 2, "high": 3}
+    values = [current, ceiling] + ([proposed] if proposed is not None else [])
+    return min(values, key=lambda value: rank.get(value, 0)) if all(isinstance(v, str) and v in rank for v in values) else "unverified"
+
+
+def _current_verified_memory(entry) -> bool:
+    score = getattr(entry, "confidence", None)
+    if (getattr(entry, "epistemic_status", None) != "Verified"
+            or getattr(entry, "verification_status", None) != "verified"
+            or not isinstance(score, (int, float)) or not 0.8 <= score <= 1
+            or getattr(entry, "status", None) != "active" or getattr(entry, "outdated", True)
+            or getattr(entry, "review_state", None) == "pending_review"
+            or getattr(entry, "contradiction_group_id", None)
+            or getattr(entry, "contradiction_group", None)):
+        return False
+    for field_name in ("expires_at", "valid_until"):
+        deadline = getattr(entry, field_name, None)
+        if deadline is not None:
+            if not isinstance(deadline, datetime):
+                return False
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=UTC)
+            if deadline <= datetime.now(UTC):
+                return False
+    return True
 
 
 # ============================================================================
@@ -343,7 +378,12 @@ def _initial_confidence(intent: IntentClassification, context: GatheredContext, 
         has_source = bool(context.gather_result and context.gather_result.sources)
         confidence = "medium" if has_source else "unverified"
     elif intent.source_need == "memory" and (context.memory_context or context.conversation_context):
-        confidence = "high"
+        # Presence of a snippet/narrative is not verification of its truth.
+        # High is reserved for explicit current verified Atlas provenance with
+        # high stored confidence; this is a conservative label, not calibration.
+        verified = bool(context.atlas_citations) and not context.conversation_context and all(
+            _current_verified_memory(entry) for entry in context.atlas_citations)
+        confidence = "high" if verified else "medium"
     elif intent.source_need == "wiki" and context.wiki_context:
         confidence = "medium"
     elif intent.source_need == "file" and context.library_context:
@@ -384,7 +424,8 @@ class LocalIntelligenceEngine:
         trusted = _trusted_persona_context(context)
         if trusted:
             prompt = f"{trusted}\n\n{prompt}"
-        result = self.model_router.call("critic", prompt, [ChatMessage(role="user", content="Evaluate the draft.")])
+        with execution_stage("critic"):
+            result = self.model_router.call("critic", prompt, [ChatMessage(role="user", content="Evaluate the draft.")])
         if not result.ok:
             return None
         return _parse_critic_json(result.text)
@@ -402,7 +443,8 @@ class LocalIntelligenceEngine:
         trusted = _trusted_persona_context(context)
         if trusted:
             prompt = f"{trusted}\n\n{prompt}"
-        result = self.model_router.call("reasoning", prompt, [ChatMessage(role="user", content=message)])
+        with execution_stage("repair"):
+            result = self.model_router.call("reasoning", prompt, [ChatMessage(role="user", content=message)])
         if not result.ok or not result.text.strip():
             return None
         return result.text.strip()
@@ -417,7 +459,8 @@ class LocalIntelligenceEngine:
         trusted = "\n\n".join(part for part in (identity_section, persona_section) if part)
         if trusted:
             prompt = f"{trusted}\n\n{prompt}"
-        result = self.model_router.call("writing", prompt, [ChatMessage(role="user", content="Shorten this.")])
+        with execution_stage("style"):
+            result = self.model_router.call("writing", prompt, [ChatMessage(role="user", content="Shorten this.")])
         if not result.ok or not result.text.strip():
             return None
         return result.text.strip()
@@ -463,10 +506,38 @@ class LocalIntelligenceEngine:
             )
             return result.text, provider_used
         except (NoProviderAvailableError, ProviderUnavailableError, Exception) as exc:
-            logger.info("cloud fallback attempt failed, keeping local answer: %s", exc)
+            logger.info("cloud fallback attempt failed, keeping local answer: %s", type(exc).__name__)
             return None, None
 
     def generate_response(
+        self,
+        user_message: str,
+        conversation_id: str | None = None,
+        tester_id: str = "default",
+        active_project_id: str | None = None,
+        goal_id: str | None = None,
+        identity_context_type: str | None = None,
+        mode: str | None = None,
+        allow_cloud_fallback: bool = False,
+        history: list[ChatMessage] | None = None,
+        intent: IntentClassification | None = None,
+    ) -> EngineResult:
+        with execution_scope(db=self.db) as execution:
+            result = self._generate_response(user_message, conversation_id, tester_id,
+                active_project_id, goal_id, identity_context_type, mode,
+                allow_cloud_fallback, history, intent)
+            if execution.blocked_reason:
+                result.execution_status = "stopped_budget"
+                result.execution_stop_reason = execution.blocked_reason
+            elif result.model_used == "none" or not result.answer.strip():
+                result.execution_status = "failed"
+                result.execution_stop_reason = "unavailable"
+            elif result.critic_status == "failed":
+                result.execution_status = "failed"
+                result.execution_stop_reason = "critic_failed"
+            return result
+
+    def _generate_response(
         self,
         user_message: str,
         conversation_id: str | None = None,
@@ -548,7 +619,8 @@ class LocalIntelligenceEngine:
 
         # Step 4: draft
         draft_prompt = _build_draft_system_prompt(self.db, intent, context, tester_id, cognitive_brief_text)
-        draft = self.model_router.call(role, draft_prompt, [*history, ChatMessage(role="user", content=user_message)])
+        with execution_stage("draft"):
+            draft = self.model_router.call(role, draft_prompt, [*history, ChatMessage(role="user", content=user_message)])
         pipeline_steps.append("draft:" + ("ok" if draft.ok else "failed"))
 
         if not draft.ok:
@@ -567,6 +639,7 @@ class LocalIntelligenceEngine:
         model_used = draft.model_used or "unknown"
         provider_name = "ollama"
         confidence = _initial_confidence(intent, context, has_missing_knowledge)
+        confidence_ceiling = confidence
         critic_status = "skipped"
         critic_diag: dict = {}
 
@@ -574,12 +647,15 @@ class LocalIntelligenceEngine:
         if _should_run_critic(intent, quality_mode, settings):
             critic = self._run_critic(user_message, answer, intent, context, success_criteria)
             if critic is None:
+                confidence = _CONFIDENCE_DOWNGRADE[confidence]
                 critic_status = "failed"
                 pipeline_steps.append("critic:failed")
             else:
                 critic_diag = critic
                 pipeline_steps.append("critic:" + ("passed" if critic.get("passed") else "flagged"))
-                confidence = critic.get("confidence") or confidence
+                confidence = _bound_confidence(confidence, critic.get("confidence"), confidence_ceiling)
+                if critic.get("missing_sources"):
+                    confidence = _bound_confidence(confidence, "unverified" if intent.freshness_need in ("current", "live") else "low", confidence_ceiling)
                 repair_loops = 0
                 while (
                     critic.get("needs_repair")
@@ -603,7 +679,9 @@ class LocalIntelligenceEngine:
                             # requirement: another repair may change verbosity.
                             if not recheck.get("needs_repair"):
                                 critic_diag = recheck
-                            confidence = recheck.get("confidence") or confidence
+                            confidence = _bound_confidence(confidence, recheck.get("confidence"), confidence_ceiling)
+                            if recheck.get("missing_sources"):
+                                confidence = _bound_confidence(confidence, "unverified" if intent.freshness_need in ("current", "live") else "low", confidence_ceiling)
                     else:
                         break
                 if critic_status == "skipped":
@@ -648,7 +726,9 @@ class LocalIntelligenceEngine:
                     model_used = cloud_provider or model_used
                     provider_name = cloud_provider or provider_name
                     fallback_used = True
-                    confidence = "medium"
+                    # A different model and a fresh reply are not new evidence.
+                    # The safe cloud payload excludes private local evidence.
+                    confidence = _bound_confidence(confidence, "low", confidence_ceiling)
                     pipeline_steps.append(f"cloud_fallback:{cloud_provider}")
                 else:
                     gate_reason = "cloud_attempt_failed"
@@ -683,6 +763,8 @@ class LocalIntelligenceEngine:
                 "critic": critic_diag,
                 "cloud_gate_reason": gate_reason,
                 "local_model_fallback_used": draft.fallback_used,
+                "confidence_ceiling": confidence_ceiling,
+                "confidence_basis": "existing provenance; critic/model agreement cannot increase confidence",
                 "persona_style_validation": style_validation_codes,
             },
         )

@@ -1,5 +1,14 @@
+import httpx
+
 from app.config import get_settings
-from app.providers.base import ChatMessage, ChatResult, ModelProvider, split_reasoning_and_answer
+from app.providers.base import (
+    ChatMessage,
+    ChatResult,
+    ModelProvider,
+    model_dispatch,
+    split_reasoning_and_answer,
+)
+from app.services.permission_center import cloud_payload
 
 
 class AzureOpenAIProvider(ModelProvider):
@@ -27,18 +36,27 @@ class AzureOpenAIProvider(ModelProvider):
         return True, None
 
     def chat(self, system_prompt: str, messages: list[ChatMessage], model: str | None = None) -> ChatResult:
+        system_prompt, messages = cloud_payload("azure", system_prompt, messages)
         from openai import AzureOpenAI
 
         settings = get_settings()
-        client = AzureOpenAI(
-            azure_endpoint=settings.azure_openai_endpoint,
-            api_key=settings.azure_openai_api_key,
-            api_version=settings.azure_openai_api_version,
-        )
-        response = client.chat.completions.create(
-            model=settings.azure_openai_deployment,
-            messages=[{"role": "system", "content": system_prompt}]
-            + [{"role": m.role, "content": m.content} for m in messages],
-        )
-        raw = response.choices[0].message.content or ""
-        return split_reasoning_and_answer(raw)
+        transport = httpx.Client(follow_redirects=False, trust_env=False)
+        try:
+            client = AzureOpenAI(
+                max_retries=0,
+                http_client=transport,
+                azure_endpoint=settings.azure_openai_endpoint,
+                api_key=settings.azure_openai_api_key,
+                api_version=settings.azure_openai_api_version,
+            )
+            with model_dispatch("azure", settings.azure_openai_deployment, cloud_text=messages[0].content) as dispatch_timeout:
+                response = client.chat.completions.create(
+                    timeout=dispatch_timeout,
+                    model=settings.azure_openai_deployment,
+                    messages=[{"role": "system", "content": system_prompt}]
+                    + [{"role": m.role, "content": m.content} for m in messages],
+                )
+                raw = response.choices[0].message.content or ""
+                return split_reasoning_and_answer(raw)
+        finally:
+            transport.close()

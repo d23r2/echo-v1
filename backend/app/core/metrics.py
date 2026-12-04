@@ -5,14 +5,14 @@ restart, matching this milestone's "local-first, no invasive external
 monitoring" goal. A single lock-guarded module-level registry, since this is
 a single-process app (no multi-worker deployment target in scope).
 
-Deliberately narrow scope for v1: HTTP request counts/durations are wired in
-automatically via RequestIDMiddleware (core/errors.py) since every request
-already passes through there. Model-call counts are wired in at
-ModelRouter.chat()'s single chokepoint (app/router.py) since every chat/
-Local-Intelligence call already funnels through that one function. Deeper
-per-subsystem instrumentation (every individual search/memory/action call
-site) is intentionally not added in this pass — see
-ECHO_LAYER_0_INFRASTRUCTURE_REPORT.md's known-limitations section.
+HTTP request metrics remain wired through RequestIDMiddleware. Task12R model
+attempt/outcome counters and durations originate at the actual SDK/HTTP dispatch
+boundary in providers/base.py, including local retries, provider fallback,
+streaming and image transport. Availability/queue denial is not inference.
+Embedding encode operations are counted separately through the existing Atlas
+and conversation-search embedding functions, preserving model/index identity.
+Orchestration terminal records reuse their existing JSON fields. These process
+metrics reset on restart; they are not Task13 durable interruption recovery.
 
 Never records user content, prompts, or secrets — only counters, durations,
 and short category/provider/role labels.

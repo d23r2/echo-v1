@@ -1,5 +1,19 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-04 — Task 12R isolated reliability implementation
+
+Owner-approved phases add mandatory cloud-safe disclosure checks, physical
+attempt accounting and atomic pre-dispatch limits, truthful execution outcomes
+and evidence-bound critic confidence using existing infrastructure. All three
+phases and final whole-task review independently accepted; isolated implementation
+Verified; owner approved isolated branch publication and draft PR. Hosted CI
+verification pending; not Completed or deployed.
+Targeted offline checks reuse prior evidence; no full-suite rerun or new inference.
+Unknown hard token/cloud-cost caps fail closed; process metrics and terminal run
+records do not provide Task 13 crash/replay recovery. Cloud remains disabled;
+private data, live deployment, authentication and containment unchanged.
+Task12 completed at PR9 merge64cb8bc8. Task12R publication is approved; no merge, deployment orTask13.
+
 ## 2026-12-04 — Task 12 scientific research increment (independently verified)
 
 Existing Atlas/Library now support permissioned pinned-original retrieval,

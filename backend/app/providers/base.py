@@ -1,7 +1,226 @@
 import re
+import threading
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+
+
+class DispatchBlocked(RuntimeError):
+    """Pre-dispatch budget denial; never a provider outage or retry signal."""
+
+
+@dataclass
+class ExecutionState:
+    max_calls: int = 6
+    deadline: float = field(default_factory=lambda: time.monotonic() + 120)
+    token_budget: int | None = None
+    cost_budget: float | None = None
+    bind: object | None = field(default=None, repr=False)
+    attempts: list[dict] = field(default_factory=list)
+    embeddings: list[dict] = field(default_factory=list)
+    blocked_reason: str | None = None
+    lock: object = field(default_factory=threading.Lock, repr=False)
+
+    def reserve(self, provider, model, operation, cloud_text=None):
+        from app.config import get_settings
+        from app.usage import release_request, reserve_request
+
+        with self.lock:
+            reason = self.blocked_reason
+            if reason is None and time.monotonic() >= self.deadline:
+                reason = "latency_budget_ms exceeded"
+            if reason is None and len(self.attempts) >= self.max_calls:
+                reason = "max_model_calls reached"
+            if reason is None and self.token_budget is not None:
+                reason = "token_budget cannot be enforced with available tokenizer"
+            if reason is None and self.cost_budget is not None and provider != "ollama":
+                reason = "cost_budget cannot be enforced for unknown cloud billing"
+            if reason:
+                self.blocked_reason = reason
+                raise DispatchBlocked(reason)
+            # Reservation uses the existing SQL usage ledger, atomically. A
+            # quota/storage failure prevents transport, rather than failing open.
+            if self.bind is not None and provider != "ollama":
+                limit = get_settings().azure_daily_request_limit if provider == "azure" else None
+                try:
+                    reserved = reserve_request(self.bind, provider, limit)
+                except Exception:
+                    self.blocked_reason = "usage reservation unavailable"
+                    raise DispatchBlocked(self.blocked_reason) from None
+                if not reserved:
+                    self.blocked_reason = "provider daily request limit reached"
+                    raise DispatchBlocked(self.blocked_reason)
+            elif provider == "azure" and get_settings().azure_daily_request_limit is not None:
+                self.blocked_reason = "daily limit requires a usage ledger"
+                raise DispatchBlocked(self.blocked_reason)
+            try:
+                # Recheck after potentially blocking SQL reservation, before
+                # transport. A denied reservation is not a physical attempt.
+                if time.monotonic() >= self.deadline:
+                    self.blocked_reason = "latency_budget_ms exceeded"
+                    raise DispatchBlocked(self.blocked_reason)
+                if cloud_text is not None:
+                    from app.services.permission_center import CloudAuthorizationError, cloud_payload
+                    _system, messages = cloud_payload(provider, operation=operation)
+                    if messages[0].content != cloud_text:
+                        raise CloudAuthorizationError("Cloud payload no longer matches approved owner text")
+                if time.monotonic() >= self.deadline:
+                    self.blocked_reason = "latency_budget_ms exceeded"
+                    raise DispatchBlocked(self.blocked_reason)
+            except BaseException:
+                if self.bind is not None and provider != "ollama":
+                    release_request(self.bind, provider, reserved)
+                raise
+            event = {"attempt": len(self.attempts) + 1, "stage": _execution_stage.get(),
+                     "provider": provider, "model": model, "operation": operation,
+                     "outcome": "dispatched", "duration_ms": None, "usage": "unknown"}
+            self.attempts.append(event)
+            return event
+
+
+_execution: ContextVar[ExecutionState | None] = ContextVar("echo_execution", default=None)
+_execution_stage: ContextVar[str] = ContextVar("echo_execution_stage", default="model")
+
+
+def current_execution():
+    return _execution.get()
+
+
+def check_execution_deadline():
+    state = _execution.get()
+    if state is not None and time.monotonic() >= state.deadline:
+        state.blocked_reason = "latency_budget_ms exceeded"
+        raise DispatchBlocked(state.blocked_reason)
+
+
+@contextmanager
+def execution_scope(*, state=None, max_calls=6, latency_ms=None, token_budget=None, cost_budget=None, db=None):
+    from app.config import get_settings
+
+    existing = _execution.get()
+    state = state or existing or ExecutionState(
+        max_calls=min(max_calls, 6), deadline=time.monotonic() + (
+            latency_ms / 1000 if latency_ms is not None else get_settings().local_model_timeout_seconds),
+        token_budget=token_budget, cost_budget=cost_budget, bind=db.get_bind() if db is not None else None)
+    with state.lock:
+        state.max_calls = min(state.max_calls, max_calls, 6)
+        if latency_ms is not None:
+            state.deadline = min(state.deadline, time.monotonic() + latency_ms / 1000)
+        if token_budget is not None:
+            state.token_budget = token_budget if state.token_budget is None else min(state.token_budget, token_budget)
+        if cost_budget is not None:
+            state.cost_budget = cost_budget if state.cost_budget is None else min(state.cost_budget, cost_budget)
+        if state.bind is None and db is not None:
+            state.bind = db.get_bind()
+    token = _execution.set(state)
+    try:
+        yield state
+    finally:
+        _execution.reset(token)
+
+
+@contextmanager
+def execution_stage(stage):
+    token = _execution_stage.set(stage)
+    try:
+        yield
+    finally:
+        _execution_stage.reset(token)
+
+
+def execution_stream(state, iterator):
+    try:
+        while True:
+            with execution_scope(state=state):
+                try:
+                    item = next(iterator)
+                except StopIteration:
+                    return
+            yield item
+    finally:
+        with execution_scope(state=state):
+            close = getattr(iterator, "close", None)
+            if close:
+                close()
+
+
+@contextmanager
+def model_dispatch(provider, model, *, operation="chat", cloud_text=None):
+    """Exactly one event per actual SDK/HTTP inference request, not a stage.
+
+    No ContextVar token is held across native streaming yields. A timeout or
+    cancellation cannot prove remote compute stopped; usage stays unknown.
+    """
+    from app.config import get_settings
+    from app.core import metrics
+
+    if cloud_text is not None:
+        from app.services.permission_center import CloudAuthorizationError, cloud_payload
+        _system, permitted = cloud_payload(provider, operation=operation)
+        if permitted[0].content != cloud_text:
+            raise CloudAuthorizationError("Cloud payload no longer matches approved owner text")
+    state = _execution.get() or ExecutionState(deadline=time.monotonic() + get_settings().local_model_timeout_seconds)
+    if provider != "ollama" and state.bind is None:
+        from app.services.permission_center import disclosure_bind
+        state.bind = disclosure_bind()
+    event = state.reserve(provider, model, operation, cloud_text)
+    started = time.monotonic()
+    metrics.increment("physical_model_attempts_total", provider=provider)
+    try:
+        yield max(0.001, state.deadline - time.monotonic())
+    except GeneratorExit:
+        event["outcome"] = "cancelled_unknown"
+        raise
+    except BaseException:
+        event["outcome"] = "failed_unknown"
+        metrics.increment("model_calls_total", provider=provider, outcome="failure")
+        raise
+    else:
+        if time.monotonic() >= state.deadline:
+            event["outcome"] = "completed_late"
+            state.blocked_reason = "latency_budget_ms exceeded"
+            metrics.increment("model_calls_total", provider=provider, outcome="late")
+            raise DispatchBlocked(state.blocked_reason)
+        event["outcome"] = "completed"
+        metrics.increment("model_calls_total", provider=provider, outcome="success")
+    finally:
+        event["duration_ms"] = round((time.monotonic() - started) * 1000, 2)
+        metrics.record_duration("model_call_duration_ms", event["duration_ms"], provider=provider)
+        if time.monotonic() >= state.deadline and not state.blocked_reason:
+            state.blocked_reason = "latency_budget_ms exceeded"
+
+
+def observe_embedding_function(function_class, **kwargs):
+    """Observe existing encode operations; retain name/config/model/index identity.
+
+    Embeddings are not charged to the generative-call limit: stopping an Atlas
+    mirror write halfway through would violate its existing continuity contract.
+    """
+    function = function_class(**kwargs)
+
+    class Observed(type(function)):
+        def __call__(self, input):
+            from app.core import metrics
+
+            state = _execution.get()
+            event = {"operation": "embedding", "outcome": "dispatched", "batch_items": len(input)}
+            if state is not None:
+                with state.lock:
+                    state.embeddings.append(event)
+            metrics.increment("physical_embedding_operations_total")
+            try:
+                output = super().__call__(input)
+            except BaseException:
+                event["outcome"] = "failed_unknown"
+                raise
+            event["outcome"] = "completed"
+            return output
+
+    function.__class__ = Observed
+    return function
 
 _FULL_ENVELOPE_RE = re.compile(
     r"REASONING:\s*(.*?)\s*ANSWER:\s*(.*?)\s*MEMORY:\s*(.*)", re.DOTALL | re.IGNORECASE
