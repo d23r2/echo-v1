@@ -3,6 +3,10 @@
 **Approved plan date: 3 December 2026.**
 
 Includes the owner-approved **Capability Extension, 3 December 2026**, below.
+**Documentation reconciliation: 10 December 2026, against master `87c662f`.**
+The owner's December reconciliation and amendment instructions are recorded below.
+They approve the named requirements, not unspecified licences, spending or numerical
+thresholds. Unresolved choices remain explicit planning gaps.
 
 This is the canonical forward development plan, established from the approved
 Echo Master Development Plan and its explicit backlog-integration instructions.
@@ -130,8 +134,9 @@ evidence dossier. Restart Echo and verify that evidence, sources and conclusions
 remain retrievable through the same Atlas system.
 
 Record actual execution results, resource consumption and limitations. Never
-fabricate missing contradictory studies or inaccessible evidence. This is a
-future acceptance requirement, not a claim that the benchmark has been executed.
+fabricate missing contradictory studies or inaccessible evidence. This is an
+acceptance requirement; actual completed Task 12 evidence is recorded below,
+not inferred from the requirement itself.
 
 ### Intelligence execution levels
 
@@ -161,6 +166,230 @@ and approval. Preserve all previously approved capabilities; document justified
 deferrals or rejections rather than silently removing requirements. No task
 renumbering, competing architecture or unnecessary redevelopment is authorised.
 
+## December planning reconciliation — existing milestones only
+
+This amendment records the owner's December planning topics within the existing
+sequence. It preserves all earlier requirements and candidates. The minimum
+contracts below apply existing LEIA, privacy, truthfulness and Tasks 12R/13 rules;
+Claude/Grok handoffs and the 30-day acceptance period are explicitly named by the
+owner; schemas, execution budgets and other numerical targets require scoped decisions.
+Nothing here authorises implementation, cloud access, acquisition or deployment.
+
+| Approved topic | Existing task mapping | Reuse and acceptance boundary |
+|---|---|---|
+| Sanitised Claude/Grok and multi-provider handoffs | Tasks 15–16; reuse 10–13 | Contract-first with no source disclosure by default. Separate development-agent handoffs from runtime provider routing. Both preserve one task/checkpoint, permitted evidence, budgets and provenance; neither creates another Echo or implicit cloud consent. |
+| On-demand specialist contracts | Task 15 interfaces, Task 16 evaluation | Extend existing role routing, capability/skill registry and run records with bounded, versioned contracts; do not add a specialist framework or default parallel agents. |
+| Practical engineering and computer skills | Task 15; reuse 11–13 skills and permissions | Demonstrate bounded repository/debugging/testing, document/calculation and application-control workflows through existing executable interfaces, previews and recovery; no parallel executor. |
+| Aion continuity | Tasks 15–17; reuse Atlas and 13 recovery | Preserve Aion's approved philosophy, personality and advisory principles within Echo's existing identity and Atlas; no separate agent, store or provider dependency. |
+| Supervised self-development | Task 16; Task 15 engineering tools | Reuse Supervised Maintenance, isolated changes, targeted verification, independent review and owner-controlled application/rollback. No unrestricted self-modification. |
+| Conditional repository integrations | Tasks 15–17 as a demonstrated gap requires | Preserve all candidates and cached evaluations. Adapt the smallest useful component only after licence/security/dependency/compatibility checks, pinned provenance and rollback approval. |
+| VoiceOrbs / AI-Orb identity | Task 17; reuse Task 14 presentation/media | Essential coherent orb identity and interaction around Echo's existing presence and model-independent identity. Specific references are amunozdev/voiceorbs and weeeha/AI-Orb below; third-party adoption remains conditional on revision/rights checks. |
+| Mobile parity | Tasks 14 and 17; Task 15 adapters where needed | One authenticated Echo/Atlas/persona/permissions system across supported clients; record actual device support and honest fallbacks. No implied remote-access approval. |
+| Conditional official ChatGPT integration | Tasks 15–16, existing provider/handoff contracts | Evaluate documented official access only, with privacy, terms, permission and cost checks; no activation or source disclosure authority. |
+| Private HTTPS and remote approvals | Tasks 15/17; preserve 02/08 containment/authentication | Separately approved restricted private access; same authenticated per-action authority and revocation as desktop. No remote exposure now. |
+| Emergency cancellation | Tasks 15–17; reuse 12R/13 run/cancellation contracts | Stop queued/future work, attempt supported in-flight cancellation, retain truthful partial/unknown outcomes and stop state through supported recovery. No blind replay or unrelated process control. |
+| Integrated and 30-day acceptance | Unnumbered checkpoint after Task 17 | Assess the integrated digital companion and unresolved earlier gates before any reconsideration of deferred Tasks 18–21. No new milestone number. |
+
+### Contract-first Claude/Grok handoffs and on-demand specialist contracts
+
+Development handoffs use the existing [dual-agent workflow](development/DUAL_AGENT_WORKFLOW.md)
+and canonical task evidence. Runtime handoffs use existing routing, permissions,
+Task 12R dispatch accounting and Task 13 run/checkpoint infrastructure. These are
+different execution contexts; a development subscription or API key is not runtime
+cloud consent. Prefer deterministic work and the cheapest adequate L0–L4 level.
+
+Claude/Grok collaboration is contract-first, with **no source disclosure by
+default**. Start with the bounded objective, interface/input-output contracts,
+constraints, sanitised synthetic examples, concise decisions, verified result
+summaries and next action. Do not send repository contents, patches, file excerpts
+or source-derived private implementation detail merely because an agent could use
+them. Any exceptional source disclosure needs separate, explicit owner approval
+for the exact minimised payload, provider and purpose, plus the existing Task 12R
+authorisation boundary. Public availability alone is not permission to disclose
+Echo's source in a handoff. Use a sanitised, inspectable task packet. Remove secrets, credentials, private memories,
+protected evidence, personal identifiers and unnecessary local paths or metadata.
+Do not copy raw conversations, hidden reasoning or private records into a provider
+handoff. Sanitisation is necessary but does not itself authorise disclosure: the
+mandatory Task 12R cloud-safe payload/authorisation boundary remains required.
+If relevant context cannot be safely disclosed, retain local execution or stop.
+Neither named provider is enabled or entitled to receive data by this amendment.
+
+Activate a specialist on demand only for a demonstrated task gap and measurable
+benefit. Prefer an existing deterministic skill or current context; do not add a
+standing specialist panel or automatic fan-out. Preserve the existing Guardian
+Council and required independent review; model agreement is not empirical evidence.
+
+Before a specialist can execute, its contract must identify the objective and
+bounded scope, typed/versioned inputs and outputs, authorised context and tool
+permissions, resource/call/deadline limits, evidence/provenance obligations and
+terminal outcomes. Handoffs carry the minimum permitted task state and verified
+receipts, including completed work, unresolved uncertainty and the next action.
+They must not carry credentials, raw private context or hidden chain-of-thought.
+
+Preserve cumulative physical-call accounting across retries/fallback/handoffs;
+never reset budgets or deadlines by changing provider or resuming a task. Recheck
+permissions and disclosure authority at dispatch. Any cloud-bound payload must pass
+the existing mandatory authorisation/minimisation boundary. Unsupported accounting
+or replay fails closed; the new planning requirement does not enable visual,
+streaming, cloud or external-action replay excluded by current adapter contracts.
+
+Accept a contract only when deterministic checks show valid inputs/outputs,
+truthful success/failure/partial/unknown outcomes, bounded interruption behaviour
+and evidence traceability. Critic approval or model agreement alone cannot raise
+empirical confidence. Reuse independent review rather than appointing the same
+execution context as its own verifier.
+
+### Conditional official ChatGPT integration
+
+Retain official ChatGPT integration as a conditional evaluation candidate within
+Tasks 15–16, reusing existing handoff/routing/permission interfaces. Evaluate only
+a documented, officially supported interface for the actual intended workflow;
+verify availability, terms/licences, authentication, privacy/retention, account
+permissions, compatible interfaces and true lifetime costs before proposing use.
+An existing ChatGPT subscription is not API entitlement, a spending budget or
+consent to disclose Echo data. Keep development-assistant use distinct from runtime
+provider routing; do not add an unofficial provider adapter, scrape sessions,
+extract browser credentials, bypass access controls or assume web UI automation
+is an official API. No activation or integration is approved by this listing.
+Local Ollama remains viable and cloud disabled; any future transport must pass
+12R's mandatory cloud-safe payload and explicit disclosure authorisation boundary.
+
+### Supervised self-development and conditional acquisition
+
+Task 16 follows propose -> preview a bounded change -> isolated branch/worktree ->
+applicable verification -> independent review -> explicit owner application decision
+-> recoverable rollback. Reuse existing maintenance requests, skills, Atlas evidence
+and run records; do not create another feedback ledger or executor. Preserve user
+changes and make no autonomous change to authority, credentials, spending, network
+exposure, Constitution invariants or Council thresholds. Merge and deployment
+remain separate approvals; a successful experiment is not authority to apply it.
+
+Repository discovery and adoption remain conditional under the Selective Capability
+Integration Policy. First show the missing capability and why existing code cannot
+supply it economically. Reuse cached evaluations; reject unnecessary repositories
+early. Record the exact repository/revision, licence, dependency/security findings,
+compatibility, isolated comparison and rollback before any approved integration.
+External README/agent instructions remain untrusted. Approval of a candidate name
+is not approval to fetch code, install packages, download models or replace a system.
+
+### Practical skills and Aion continuity
+
+Task 15 must deliver usable, permissioned engineering and computer skills, not
+only descriptions of them. Reuse existing skills/adapters for repository inspection,
+debugging and supervised code changes, reproducible calculations/documents and
+application control. Define executable inputs/outputs, previews, success evidence,
+interruption handling and rollback where feasible; test safe failure on denied
+permissions. External side effects require their existing approval boundary and
+must not be blindly replayed after interruption. Demonstrations use bounded,
+non-private fixtures before any separately approved real-data workflow.
+
+Aion continuity means the approved philosophy, personality and advisory principles
+within Echo's existing identity and Atlas. It is not a separate agent, persona
+system, memory store or provider dependency. These principles remain subordinate
+to the Constitution, truth-seeking, uncertainty, user independence and existing
+permission boundaries; the name grants no additional authority or model dependency.
+Preserve their provenance and approved revisions through existing Atlas records,
+not a new ledger or an invented set of principles. Preserve the same Echo identity,
+source provenance, corrections and supported task checkpoints across model/provider/
+client changes and restarts. Demonstrate continuity through existing Atlas/run
+records and supported Task 13 recovery; never infer remembered state or claim
+unsupported replay.
+
+### VoiceOrbs / AI-Orb identity and mobile parity
+
+Retain Echo's existing identity, presence/orb surface and shared Atlas/persona.
+An **abstract, organic, luminous orb** is Echo's essential Task 17 visual identity:
+a coherent living-form appearance through flowing light and restrained organic
+motion, without claiming biological life, sentience or consciousness. Preserve
+recognisable voice/visual continuity and truthful activity states rather than
+replacing Echo with a separate character, intelligence or provider persona.
+VoiceOrbs/AI-Orb references inform this presentation requirement; the essential
+outcome must not be silently dropped.
+
+Exact design/reference repositories:
+
+- [VoiceOrbs — amunozdev/voiceorbs](https://github.com/amunozdev/voiceorbs).
+- [AI-Orb — weeeha/AI-Orb](https://github.com/weeeha/AI-Orb), confirmed by the owner.
+
+Both repositories are MIT-listed upstream (read-only listing checked 10 December
+2026). This is not a completed licence/dependency audit of a chosen artifact.
+These identify the references, not approved acquired components or pinned versions.
+Verify the chosen revision, code/asset licences, attribution/redistribution duties,
+dependencies, security, compatibility and resource cost before any adoption.
+Reference identity does not establish blanket rights to upstream or third-party
+assets. Reuse Echo's existing orb first, and
+adopt third-party material only for demonstrated gaps with verified rights.
+Maintain accessible text/control alternatives and a consistent recognisable
+presence across supported desktop/mobile surfaces; no additional identity or store.
+Do not imply consciousness,
+continuous listening or successful processing through animation. Listening,
+processing, speaking, idle and error presentation must reflect observed state.
+
+Mobile parity means consistent identity, task/memory continuity, authentication,
+permission decisions and truthful capability status across supported clients.
+Parity covers the approved capabilities, not just a matching interface: maintain a
+capability-by-client matrix for existing skills, research, engineering, media and
+supervised actions. Reuse the same backend contracts and security decisions; record
+hardware limitations, explicit fallbacks and justified deferrals without silently
+dropping requirements. It does not claim identical hardware, offline model
+availability or browser APIs.
+Use the existing browser/PWA/native surfaces before introducing another client.
+Record a device/OS/browser matrix; local speech or camera failure must retain a
+usable explicit fallback without sending private data to an unapproved provider.
+A typing fallback preserves usability, not proof that voice acceptance passed.
+
+Secure connectivity and deployment still require separate owner approval. Keep
+loopback containment and disabled remote/cloud access until those gates are met;
+phone localhost is not the desktop backend. Do not duplicate Atlas/identity on the
+phone, cache private media in the public shell, or loosen permission/session rules
+in order to claim parity. Task 14 physical acceptance carries forward explicitly.
+
+### Private HTTPS, remote approvals and emergency cancellation
+
+Keep remote access disabled now. A future separately approved mobile/remote path
+must use private HTTPS with verified server identity, restricted authorised owner/
+device access, existing authentication/session revocation and protected same-origin
+API handling. HTTPS alone does not authorise a device or make an unauthenticated
+API safe. Validate the selected private route, access policy and device behaviour
+before exposure; no public Funnel, public port, direct backend LAN binding or
+permission bypass is implied. Reuse containment and existing access infrastructure.
+
+Separate approval to configure connectivity from per-action authority. Remote
+requests must use the same permission and confirmation boundaries as desktop;
+bind approvals to the authenticated owner, exact action/context and current run.
+Reject stale, replayed or changed-scope approvals, and fail closed when authority
+cannot be revalidated. Do not invent approval lifetimes or security thresholds.
+These are acceptance requirements for scoped work, not claims of current support.
+
+Provide a readily accessible emergency cancellation control on supported local and
+secure remote clients. Reuse existing cancellation/run/provider infrastructure:
+stop queued and future dispatches, cancel in-flight work where the adapter supports
+it, and prevent retries, fallback or resumed side effects from bypassing a stop.
+Retain cancellation/revocation state across supported Task 13 recovery. Record
+actual completed, cancelled, partial or unknown outcomes and physical invocation
+costs truthfully; cancellation cannot undo disclosures, completed writes or billing.
+If an in-flight provider/tool cannot be stopped, state that limitation and block
+further dispatch instead of falsely claiming termination or automatic rollback.
+Do not stop unrelated processes or expand permissions for emergency control.
+Validate disconnection, interruption and emergency-stop behaviour with bounded
+fixtures; preserve unsupported replay limits and existing constitutional safeguards.
+
+### Open planning details — no implementation inferred
+
+The owner's instructions above establish the requirements. Preserve the following
+implementation details as gaps for scoped planning, without treating them as waivers:
+
+- Exact Claude/Grok contract schemas, exceptional source-disclosure approvals, specialist roles
+  and per-role call/time/resource budgets; no paid inference authority is implied.
+- VoiceOrbs/AI-Orb revisions, selected assets, licences and the specific reference
+  behaviour to adapt. Exact repository identities above are resolved; rights and
+  acquisition/integration approval are not inferred from them.
+- Supported mobile client/device versions and an approved test/deployment/access
+  path. Existing laptop inventory does not establish iPhone or new-source parity.
+- Numerical latency, memory, battery, reliability and cost thresholds plus the
+  sampling, interruption/restart and incident policy for the approved 30-day period.
+  Set these before execution; the duration alone does not establish a passing result.
+
 ## Preserved foundation: Tasks 01–08
 
 Completion follows existing task records and verified results, not a new audit.
@@ -188,14 +417,14 @@ Task 09 is also complete following owner-approved PR #6 merge at
 not reopen its verified scope or claim that all future workflow recovery exists.
 
 Task 10 is complete following owner-approved PR #7 merge at
-`3a6fd1463ba07fd3a00576673e964a8ac3b0002f`. Local/remote master match the
-tested `eebbfa0` tree; hosted run 27 passed all eight jobs. Existing local inference
+`3a6fd1463ba07fd3a00576673e964a8ac3b0002f`. At that checkpoint, local/remote
+master matched the tested `eebbfa0` tree; hosted run 27 passed all eight jobs. Existing local inference
 evidence and independent review are reused. Capacity/quality deferrals remain
 documented; completion does not authorise Task 11 or additional model downloads.
 
 Task 11 is complete following owner-approved PR #8 merge at
-`bc1f4c35b5a636d994503a870b244ce3ace262ff`. Local/remote master match the tested
-`209e080` tree; hosted run 29 passed all eight jobs. Task 13 retains the unfinished
+`bc1f4c35b5a636d994503a870b244ce3ace262ff`. At that checkpoint, local/remote
+master matched the tested `209e080` tree; hosted run 29 passed all eight jobs. Task 13 retains the unfinished
 idempotent durable interruption-recovery implementation, using existing records
 and permission contracts. Task 11 specifies those contracts without claiming
 resumable execution exists.
@@ -206,8 +435,11 @@ isolated fresh-process Atlas retrieval passed. Owner-approved PR #9 merged at
 `64cb8bc8`; deployment remains gated. Task 12R is the mandatory intermediate
 milestone before Task 13; its isolated phased implementation is owner-approved.
 Task12R completed through owner-approved PR #10 merge `556cfb1`, matching
-tested `2b358f8` with all eight hosted jobs green. No deployment. Task13
-is now owner-approved for isolated incremental implementation; no Task14.
+tested `2b358f8` with all eight hosted jobs green. Task 13 completed through
+owner-approved PR #11 merge `f6619b6`, matching tested `f5ef34c`; its adapter limits
+remain. Task 14 source-only PR #12 merged at `87c662f`, tree-identical to reviewed
+`fd958ce` with all eight jobs in hosted run `48509120017` passing. Physical-device,
+runtime and binary-packaging acceptance remains pending; no deployment occurred.
 
 ## Canonical sequence: Tasks 09–21
 
@@ -232,16 +464,16 @@ its need does not itself authorise purchase.
 |---|---|---|
 | 12 | Intelligence optimisation | Extend Atlas with the Knowledge Ledger, evidence evaluation, independent judgement, uncertainty, selective context and personality continuity. Use deterministic tools before larger models; do not create a second memory store. Include versioned knowledge/provenance/corrections/preferences, ATLAS research, the Scientific Judgment Engine, independent verification and the ATLAS acceptance benchmark defined above. |
 | 12R | Echo Reliability Hardening — mandatory before Task 13 | Completed through PR #10 merge `556cfb1`, with independent review and all eight hosted jobs passing. Implemented the reliability directive below: physical invocation accounting, hard pre-dispatch budgets, evidence-bounded confidence, mandatory cloud authorization, cloud-safe payload construction and verified execution outcomes. No deployment. Preserve Task 13 durable recovery responsibilities. |
-| 13 | Capability and skill integration | Locally implemented and independently Verified; no publication/deployment or Completed claim. Prioritises durable recovery and reusable skills. On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
+| 13 | Capability and skill integration | Completed through owner-approved PR #11 merge `f6619b6`; preserve adapter limits and no deployment claim. Prioritises durable recovery and reusable skills. On-demand reusable skills, verified result caching, controlled research, evidence-oriented curiosity and specialist reasoning modes. Evaluate external repositories only against demonstrated gaps. Provide reusable executable skills, verified caching and permission-bounded capability acquisition through Task 11 interfaces; carry forward unfinished execution/checkpoint recovery and reuse existing supervised software-engineering/worktree/testing tools. |
 
-Task13 local checkpoint: version-bound executable skills and explicit local
+Task13 completion checkpoint: version-bound executable skills and explicit local
 orchestration recovery reuse existing SQLite/run/provider interfaces. Original
 budgets, deadlines, permissions, provenance and unknown outcomes remain bound.
 Controlled research/knowledge and specialist roles reuse Task12/existing routing;
 no external integration was needed after the cached relevance filter. Detailed
 contracts/limitations are in [pipeline contracts](development/pipeline_consolidation.md);
-verification/ten-gate assessment is in ACTIVE_TASK. This is not Completed,
-publication/merge/deployment approval or permission to begin Task14.
+verification and limitations remain in existing records. This completed source
+scope does not authorise excluded adapters, deployment or the next task.
 
 ### Mandatory Task 12R — Echo Reliability Hardening
 
@@ -291,45 +523,22 @@ benchmarking demonstrates memory pressure limiting useful work.
 
 | Task | Milestone | Scope and reuse boundary |
 |---|---|---|
-| 14 | Voice, vision and mobile access | Local natural speech, lightweight expression, interruption handling and secure access from the existing phone. Echo Pocket is an interface to Echo, not another AI. Reuse existing browser/PWA/native work; remote access requires separate approval. Extend shared multimodal perception/communication to local-first speech, vision, audio and video processing. |
-| 15 | Engineering and practical capabilities | Validated calculations, existing Inventor/CAD tools, documentation, research, spreadsheets and useful workflows. Approved income-generating projects remain subordinate to Echo's purpose. Include reproducible mathematics/simulation/optimisation/visualisation, editable document production with verified citations and quality checks, engineering/software workflows, creative alternatives/experiments and independent evaluation. Secure application control uses permissioned adapters, sandboxing, previews and rollback where possible. |
-| 16 | Controlled adaptive optimisation | Supervised improvement proposals, efficiency measurements, behavioural evaluation, bounded scientific curiosity and long-term personality development. Reuse existing maintenance/approval systems; Echo cannot independently expand its authority. Include a feedback ledger, evaluation history, controlled experiments and approval-gated improvement/curiosity. |
+| 14 | Voice, vision and mobile access | Local natural speech, lightweight expression, interruption handling and secure access from the existing phone. Echo Pocket is an interface to Echo, not another AI. Reuse existing browser/PWA/native work; remote access requires separate approval. Extend shared multimodal perception/communication to local-first speech, vision, audio and video processing.  Source merged through PR #12 at `87c662f`; physical/runtime acceptance remains pending and carries into Task 17. |
+| 15 | Engineering and practical capabilities | Validated calculations, existing Inventor/CAD tools, documentation, research, spreadsheets and useful workflows. Approved income-generating projects remain subordinate to Echo's purpose. Include reproducible mathematics/simulation/optimisation/visualisation, editable document production with verified citations and quality checks, engineering/software workflows, creative alternatives/experiments and independent evaluation. Secure application control uses permissioned adapters, sandboxing, previews and rollback where possible.  Include the December handoff and specialist-interface requirements above, reusing Tasks 11–13. |
+| 16 | Controlled adaptive optimisation | Supervised improvement proposals, efficiency measurements, behavioural evaluation, bounded scientific curiosity and long-term personality development. Reuse existing maintenance/approval systems; Echo cannot independently expand its authority. Include a feedback ledger, evaluation history, controlled experiments and approval-gated improvement/curiosity.  Include supervised self-development and measured multi-provider/specialist evaluation under the contracts above. |
 
-Task14 supported-source checkpoint (5 December2026): browser local speech/camera,
-optional Whisper transcription and pinned Qwen image/two-frame processing have
-independent scoped acceptance; final affected frontend tests/build passed after
-exact-lock cache-only toolchain repair. Source is suitable for separately approved
-draft publication, not deployment or whole-task completion. Physical-device and
-broad-quality/binary-packaging acceptance remain open; owner deferred host/Ollama
-runtime validation. No remote access or Task15 is authorised by this checkpoint.
-
-Task14 resumed Qwen checkpoint (5 December2026): controlled same-image comparison
-proved prompt-dependent128token exhaustion; verified brief colour/shape correction
-retains hard cap/privacy. Actual image and two-frame video source checks pass;
-shared resource preflight denies low/unknown RAM before work. Existing12R13 and
-text-only durable replay scope remain. OS startup/resource proposals await approval;
-no deployment or complete/general/device acceptance. Prior stopped checkpoint below
-is history; independent source review and physical targets remain required.
-
-Task14 Qwen checkpoint (5 December2026): owner approved only Qwen3-VL2B acquisition,
-superseding FP16. Three synthetic visual fixtures accepted independently; partial
-opt-in adapter failed its first real normalized-image probe and was stopped per
-owner. No retry, further acquisition or accepted/deployed integration. Existing
-Task14/audio/browser safeguards and12R13 remain; physical/general/video-event
-acceptance and new source review open. See ACTIVE_TASK/existing audio report.
-
-Task14 implementation checkpoint (4 December2026): isolated local-only speech,
-bounded camera preview/still attachment and public-shell cache hardening reuse
-existing interfaces/permissions; no downloads, cloud or deployment. Installed
-browser local STT/TTS support is required; otherwise typed text remains usable.
-Capture/storage are not semantic vision/audio/video understanding. Physical phone,
-OS service compatibility and semantic-adapter acceptance remain open; preserve
-all Task14 requirements and candidates. Existing audio report/test plan and
-ACTIVE_TASK hold evidence, limits and rollback. No Task15 authority.
-5 December source increment adds optional explicitly confirmed local uploaded
-speech transcription, including video audio only. Moondream visual targets failed;
-keep vision unavailable and preserve all remaining semantic/device acceptance.
-
+Task 14 current reconciliation at master `87c662f`: the approved source tree is
+identical to `fd958ce`; passing hosted CI and independent source review are reused.
+Browser speech/camera, optional Whisper transcription and bounded Qwen image/two-
+frame processing are source-integrated, defaults off, not deployment acceptance.
+Real laptop/iPhone input/output, permissions/lifecycle/native packaging and approved
+connectivity remain pending. Host-service/thermal checks and effective Ollama
+restart settings are owner-deferred. Broader quality/intervening video events and
+optional FFmpeg redistribution remain open. Nine development-dependency findings
+remain conditionally deferred; source merge does not clear them or authorise Task 15.
+See the existing [media report](audio/mobile_audio_test_report.md) and
+[test plan](audio/mobile_audio_test_plan.md); detailed private operational history
+is preserved outside this public roadmap. Completed synthetic evidence is not rerun.
 
 Review daily use, latency, availability, memory pressure, battery use and reliability.
 A dedicated AI workstation remains optional and deferred until justified.
@@ -339,13 +548,13 @@ A dedicated AI workstation remains optional and deferred until justified.
 Physical development is not a prerequisite for useful digital Echo. Carry suitable
 components forward between generations; reuse Task 14's interfaces in Task 17.
 
-| Task | Milestone | Scope | Preliminary prototype target |
-|---|---|---|---|
-| 17 | Echo Pocket — virtual embodiment | Existing phone, lightweight digital character, camera, microphone, speaker and touch | A$0–30 additional hardware |
-| 18 | Echo Presence — stationary prototype | Reused display, expressive movement, inexpensive microcontroller and simple enclosure | A$30–150 |
-| 19 | Echo Rover — mobile prototype | Low-speed wheels, obstacle detection, local motor control and shared remote intelligence; evaluate salvaged parts versus a simple custom chassis | A$100–300 |
-| 20 | Autonomous physical companion | Safe indoor navigation, docking, environmental awareness, independent safety controls and refined mechanics | A$300–800 |
-| 21 | Refined Nix-inspired embodiment | Custom repairable enclosure, natural expression, improved perception and reliable daily operation | A$500–1,500 |
+| Task | Milestone | Scope | Preliminary prototype target | Planning status |
+|---|---|---|---|---|
+| 17 | Echo Pocket — virtual embodiment | Existing phone, lightweight digital character, camera, microphone, speaker and touch | A$0–30 additional hardware | Pending separate scope/start approval; identity and mobile-parity requirements above apply |
+| 18 | Echo Presence — stationary prototype | Reused display, expressive movement, inexpensive microcontroller and simple enclosure | A$30–150 | Deferred by owner; retained for future reconsideration only |
+| 19 | Echo Rover — mobile prototype | Low-speed wheels, obstacle detection, local motor control and shared remote intelligence; evaluate salvaged parts versus a simple custom chassis | A$100–300 | Deferred by owner; retained for future reconsideration only |
+| 20 | Autonomous physical companion | Safe indoor navigation, docking, environmental awareness, independent safety controls and refined mechanics | A$300–800 | Deferred by owner; retained for future reconsideration only |
+| 21 | Refined Nix-inspired embodiment | Custom repairable enclosure, natural expression, improved perception and reliable daily operation | A$500–1,500 | Deferred by owner; retained for future reconsideration only |
 
 These are preliminary planning targets, not validated quotations or additive stage
 costs. Walking, humanoid manipulation and advanced robotic bodies remain deferred
@@ -353,12 +562,83 @@ indefinitely unless a compelling practical need justifies them. Before movement,
 require independent deterministic safety controls, safe communication-loss handling
 and manual override. Motor safety must not depend on language models or connectivity.
 
+## Integrated and 30-day post-17 acceptance — no new task number
+
+After Task 17, review the integrated digital companion before considering any
+physical embodiment. This checkpoint does not reopen completed Tasks 01–13 or
+renumber the sequence. Reuse valid evidence, and resolve or explicitly retain each
+earlier pending requirement instead of silently treating it as completed.
+
+| Acceptance area | Evidence required before an integrated acceptance claim |
+|---|---|
+| Task 14 carryover and mobile parity | Named-device/OS/browser tests for supported speech, camera, permissions, lifecycle and authenticated access; record unsupported and untested capabilities distinctly. |
+| Shared identity, essential orb presentation and Aion continuity | The same Echo identity, approved Aion philosophy/personality/advisory principles, Atlas provenance and supported task state remain coherent across approved clients and restart/interruption; no duplicate private store or provider dependency. |
+| Handoffs and specialist execution | Actual provider/tool receipts, cumulative budgets, permission/disclosure checks, failure/cancellation and supported recovery demonstrated through existing contracts. |
+| Supervised improvement | Bounded changes, independent verification, owner approval, rollback and preserved user data; no self-expansion of permissions or constitutional authority. |
+| LEIA and resource reliability | Measured latency, RAM/VRAM, battery, costs and normal-use stability against pre-agreed targets; reuse existing hardware and cached evidence where applicable. |
+| Security, packaging and remaining risks | Reassess deferred dependencies and binary licences for the intended use; validate any separately approved runtime/deployment/connectivity changes before claiming them operational. |
+
+Record Pass/Fail/Unsupported/Not tested with evidence and reasons. A model-selected
+plan, visual animation, source merge, desktop emulation or green CI cannot stand
+in for an actual device/runtime result. First verify integrated end-to-end workflows
+across the supported capabilities, not just isolated component checks. Then conduct
+the approved **30-day acceptance period** in normal intended use. Record actual
+sessions, failures, recoveries, continuity, user interventions and measured resource
+consumption, with privacy-preserving evidence; do not fabricate usage on inactive
+days or equate calendar time with verified reliability. This is an acceptance
+requirement, not a claim that observation has begun or completed.
+
+Before starting, agree the supported device/workflow matrix, numerical thresholds,
+sampling and incident/retest rules, including how interruptions affect the period. Include private-HTTPS identity/access,
+remote approval/revocation and emergency cancellation/disconnection cases; do not
+claim these passed without actual supported-client evidence.
+No daily usage quota, uptime percentage, call budget, battery or latency limit is
+invented here. The existing immediate additional-expenditure target of A$0 and LEIA
+remain; this does not relabel existing electricity, maintenance or subscriptions
+as free. Additional spending or licence obligations require approval; remote
+testing requires separate access approval. Verify rights even for zero-price assets.
+Unresolved Task 14 physical/runtime gates remain pending unless genuinely verified.
+The owner decides integrated and 30-day acceptance and any justified deferrals.
+
+**Tasks 18–21 are deferred, not cancelled or renumbered.** Preserve their original
+scope, indicative budgets and deterministic physical-safety requirements. Passing
+post-17 acceptance does not automatically authorise hardware, motion, acquisitions,
+paid services or their implementation. Re-entry requires a new explicit owner
+decision after the digital acceptance/resource/risk review; no dates are assigned.
+
 ## Candidate technology mapping — evaluation only
 
-No candidate below is approved for installation or replacement of existing systems.
+Retain every existing December repository candidate, including deferred entries;
+new references supplement rather than replace them. The named December candidates
+below are conditional evaluations, not required dependency adoptions. All secondary
+candidates remain in this canonical backlog, including deferred rows; no parallel
+candidate register is created. Names without authoritative upstream identifiers
+require clarification before acquisition or integration. Candidate evaluation remains
+progressive and gap-driven, with cached findings reused.
+
+These entries grant no additional installation or replacement authority. Prior
+specifically approved acquisitions and verified source remain recorded in their
+completed scope; a candidate listing is not fresh approval or a status reset.
 
 | Candidate or approach | Assigned milestone | Boundary |
 |---|---|---|
+| SymPy | Conditional 15 evaluation | Reproducible symbolic mathematics only where existing deterministic tools leave a demonstrated gap. |
+| Pint | Conditional 15 evaluation | Unit-aware calculations; verify units, conversions and compatibility before adoption. |
+| FreeCAD | Conditional 15 evaluation; 18–21 deferred | Compare only demonstrated CAD gaps against existing Inventor; no physical-task start or replacement approval. |
+| Playwright | Conditional 15 evaluation | Reuse existing browser automation first; permissioned isolated workflows and bounded side effects. |
+| MarkItDown | Conditional 15 evaluation | Compare document conversion against existing tools; preserve provenance and private-file boundaries. |
+| Docling | Conditional 15 evaluation | Evaluate only missing document parsing/layout capabilities; compare resource and dependency cost. |
+| python-docx | Conditional 15 evaluation | Editable document production only where existing interfaces cannot meet acceptance criteria. |
+| pywinauto | Conditional 15 evaluation | Windows application adapters only for demonstrated gaps; explicit permissions, previews and rollback limits. |
+| Promptfoo | Conditional 16 evaluation | Compare evaluation needs with existing regression/benchmark infrastructure; no duplicate evaluator or silent provider calls. |
+| Tailscale | Conditional 17 access evaluation | Reuse existing disabled configuration only after separate private HTTPS/access-policy/device approval; no activation or public Funnel. |
+| Codex adapter | Conditional 15–16 evaluation | Supervised engineering interface with contract-first sanitised context, explicit disclosure authority and truthful execution receipts; not another orchestrator. |
+| OpenCode | Conditional 15–16 evaluation | Identify exact upstream/revision first; evaluate a demonstrated supervised engineering gap, not a default framework replacement. |
+| Grok Build | Conditional 15–16 evaluation | Verify exact official interface, availability, terms and resource costs; no source disclosure by default or activation authority. |
+| Nemotron | Conditional future resource checkpoint within 15–16 | Identify variant, licence and hardware requirements before any bounded proposal; compare cached local models first. No model acquisition. |
+| Spec Kit | Conditional 15–16 evaluation | Identify exact upstream/revision and extract only useful specification practices; preserve existing task/checkpoint workflow. |
+| ACP | Conditional 15–16 evaluation | Confirm intended protocol/project and version before assessing interoperability; reuse existing contracts, permissions and recovery. |
+| FreeComputerUse | Conditional 15 evaluation | Confirm exact upstream, licence and operating model; permissioned local-first computer control only for demonstrated gaps, with no assumed free cloud entitlement. |
 | Ollama optimisation | 10 | Optimise the existing installation |
 | [JustVugg/colibri](https://github.com/JustVugg/colibri) | Deferred: next resource-optimisation checkpoint | Read-only LEIA/selective-integration evaluation first: compatibility with existing cached weights, Windows, RTX3060 and16GBRAM; compare quality, latency, memory and lifetime integration cost against existing Ollama. No installation/downloads or Task14 interruption authorised. |
 | OpenJarvis | 10–12 | Study efficiency/architecture; no replacement |
@@ -370,6 +650,8 @@ No candidate below is approved for installation or replacement of existing syste
 | LLMLingua | 12 | Experimental candidate if context remains a bottleneck |
 | Caveman | 11 | Evaluate development token savings |
 | Whisper | 14 | Evaluate local speech recognition |
+| Official ChatGPT integration | Conditional 15–16 evaluation | Documented official interface only; verify terms, account permissions, privacy, compatibility and costs. No subscription-to-API assumption, unofficial adapter, acquisition or cloud activation. Reuse 12R authorisation and existing routing. |
+| [VoiceOrbs](https://github.com/amunozdev/voiceorbs) / [AI-Orb](https://github.com/weeeha/AI-Orb) | 17; reuse 14 | Essential abstract organic luminous orb identity/presentation outcome. Exact references retained; revisions, selected assets, rights and integration scope require verification. External adoption is conditional; no acquisition or replacement approval. |
 | Piper / Kokoro | 14 | Compare local voice quality |
 | Silero VAD / openWakeWord | 14 | Evaluate efficient listening |
 | Autodesk Inventor | 15, 18–21 | Reuse existing mechanical design capabilities |
@@ -438,8 +720,10 @@ These priorities do not reorder Tasks 09–21 or reopen completed milestones.
 - Tasks 01–12 are complete according to existing records; Task 12 merged through
   owner-approved PR #9 at `64cb8bc8`, without deployment. Task 12R is mandatory
   before Task13 and completed through owner-approved PR #10 merge `556cfb1`.
-  Task13 isolated implementation is approved; deployment, merge and Task14 remain gated. Preserve Task 09's verified scope and carry unfinished
-  workflow recovery requirements forward through Tasks 11 and 13 as mapped above.
+  Task 13 completed at `f6619b6`; Task 14 source merged at `87c662f` with reviewed
+  tree/CI evidence, while physical/runtime acceptance remains pending. Preserve
+  Task 09 scope and Task 13 recovery limits; no next-task or deployment approval
+  follows from this documentation reconciliation.
 - Task 11's constitutional protection means preserving existing invariants, not
   replacing the constitution or changing approval thresholds. Flag any future
   conflict for explicit owner resolution rather than silently implementing it.
@@ -449,6 +733,9 @@ These priorities do not reorder Tasks 09–21 or reopen completed milestones.
 - No installation, model download/training, dependency change, software deletion,
   purchase, paid API call, implementation, deployment or remote-access change is
   authorised by establishing this document. Remote access remains disabled.
+- The December mapping and unnumbered post-17 checkpoint do not start Tasks 15–17.
+  Tasks 18–21 remain deferred. Carry pending Task 14 acceptance and all conditional
+  dependency/packaging/runtime risks into later approved tasks explicitly.
 - Keep existing task histories and unrelated backlog items. Use the existing
   active-task workflow for the next separately approved milestone; do not create
   another roadmap, task system or decision log.

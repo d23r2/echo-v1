@@ -1,3 +1,18 @@
+# Roadmap — canonical plan and preserved history
+
+The [Echo Master Development Plan](docs/ECHO_MASTER_DEVELOPMENT_PLAN.md) is the
+single forward roadmap, reconciled against master `87c662f` and the owner's
+December planning instructions. Tasks 01–13 remain completed within their verified
+scope; Task 14 source is merged, with physical-device/runtime acceptance pending.
+Tasks 15–17 require separate scoped approval. The unnumbered integrated/30-day post-17 checkpoint
+precedes any reconsideration of deferred Tasks 18–21; it authorises no implementation.
+
+The July 2026 record below is retained unchanged as history. Its old provider,
+multimodal/device and "in flight" statements do not override current code, the
+canonical plan, LEIA or the preserved Constitution/permission/12R/13 boundaries.
+
+---
+
 # Roadmap — zero-cost priorities
 
 This file exists to keep future work anchored to the core product, not to keep
