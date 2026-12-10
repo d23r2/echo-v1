@@ -29,14 +29,13 @@ No application, Constitution, Council, dependency or other task files may change
 
 ## Agent implementation notes
 
-Amend the existing PR documentation only: retain all December candidates, specify
-abstract organic luminous orb identity and exact owner-confirmed references,
-conditional official ChatGPT integration, contract-first Claude/Grok with no source
-disclosure by default, private HTTPS/remote approval boundaries and emergency
-cancellation. Preserve LEIA/12R/13 and every deferred prerequisite. Clarify ambiguous
-reference identity before committing it. Run only affected documentation checks;
-commit the bounded amendment, independently verify its exact diff, then update
-the existing draft PR without merge or acquisitions. Primary checkout is read-only.
+Finish the approved PR #13 supplement: retain each newly named December candidate
+as conditional evaluation alongside every secondary candidate; record both exact
+MIT-listed orb references with revision/asset-rights qualifications. Preserve the
+already drafted contract-first/no-source, official ChatGPT, private HTTPS/remote
+approval and emergency cancellation requirements. Reviewer is paused; commit this
+bounded supplement, obtain independent immutable review of the final tip, then
+update the draft PR. No merge, acquisition, runtime or private-checkout changes.
 
 ## Acceptance and verification
 
@@ -224,3 +223,24 @@ runs, downloads, acquisitions, private probes, deployment or access activation.
 The nine development findings, physical/runtime acceptance, rights/revisions,
 budgets, device access and numerical targets remain unresolved prerequisites.
 Current authority allows commit/update draft PR only; no merge.
+
+### Owner-confirmed candidate supplement — 10 December 2026
+
+The owner confirmed both exact orb URLs and MIT-listed status, and supplied the
+December candidate set: SymPy, Pint, FreeCAD, Playwright, MarkItDown, Docling,
+python-docx, pywinauto, Promptfoo, Tailscale, official ChatGPT integration, Codex
+adapter, OpenCode, Grok Build, Nemotron, Spec Kit, ACP and FreeComputerUse. Each is
+now retained in the canonical candidate table, conditional on a demonstrated gap;
+all secondary candidates remain. No repository identity is invented for ambiguous
+names. No candidate listing authorises acquisition or mandates adoption.
+
+Public repository pages were read only to confirm the named orb references and
+MIT listing; no code or model acquired. Artifact/revision/asset rights remain
+unchecked adoption prerequisites. Prior review was paused before changing this
+supplement; final independent immutable review must cover the combined changes
+since 46a8513, not merely the earlier 221bd5d draft commit.
+
+Supplement verification: stdlib table comparison versus 46a8513 PASS: every prior
+secondary row unchanged, orb row intentionally expanded, all 18 owner-named
+December candidates present. Exact reference links/UTF-8 PASS. git diff --check
+PASS. Earlier unaffected evidence reused; no repeated application checks.

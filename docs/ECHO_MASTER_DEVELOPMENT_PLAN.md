@@ -311,6 +311,8 @@ Exact design/reference repositories:
 - [VoiceOrbs — amunozdev/voiceorbs](https://github.com/amunozdev/voiceorbs).
 - [AI-Orb — weeeha/AI-Orb](https://github.com/weeeha/AI-Orb), confirmed by the owner.
 
+Both repositories are MIT-listed upstream (read-only listing checked 10 December
+2026). This is not a completed licence/dependency audit of a chosen artifact.
 These identify the references, not approved acquired components or pinned versions.
 Verify the chosen revision, code/asset licences, attribution/redistribution duties,
 dependencies, security, compatibility and resource cost before any adoption.
@@ -607,7 +609,11 @@ decision after the digital acceptance/resource/risk review; no dates are assigne
 ## Candidate technology mapping — evaluation only
 
 Retain every existing December repository candidate, including deferred entries;
-new references supplement rather than replace them. Candidate evaluation remains
+new references supplement rather than replace them. The named December candidates
+below are conditional evaluations, not required dependency adoptions. All secondary
+candidates remain in this canonical backlog, including deferred rows; no parallel
+candidate register is created. Names without authoritative upstream identifiers
+require clarification before acquisition or integration. Candidate evaluation remains
 progressive and gap-driven, with cached findings reused.
 
 These entries grant no additional installation or replacement authority. Prior
@@ -616,6 +622,23 @@ completed scope; a candidate listing is not fresh approval or a status reset.
 
 | Candidate or approach | Assigned milestone | Boundary |
 |---|---|---|
+| SymPy | Conditional 15 evaluation | Reproducible symbolic mathematics only where existing deterministic tools leave a demonstrated gap. |
+| Pint | Conditional 15 evaluation | Unit-aware calculations; verify units, conversions and compatibility before adoption. |
+| FreeCAD | Conditional 15 evaluation; 18–21 deferred | Compare only demonstrated CAD gaps against existing Inventor; no physical-task start or replacement approval. |
+| Playwright | Conditional 15 evaluation | Reuse existing browser automation first; permissioned isolated workflows and bounded side effects. |
+| MarkItDown | Conditional 15 evaluation | Compare document conversion against existing tools; preserve provenance and private-file boundaries. |
+| Docling | Conditional 15 evaluation | Evaluate only missing document parsing/layout capabilities; compare resource and dependency cost. |
+| python-docx | Conditional 15 evaluation | Editable document production only where existing interfaces cannot meet acceptance criteria. |
+| pywinauto | Conditional 15 evaluation | Windows application adapters only for demonstrated gaps; explicit permissions, previews and rollback limits. |
+| Promptfoo | Conditional 16 evaluation | Compare evaluation needs with existing regression/benchmark infrastructure; no duplicate evaluator or silent provider calls. |
+| Tailscale | Conditional 17 access evaluation | Reuse existing disabled configuration only after separate private HTTPS/access-policy/device approval; no activation or public Funnel. |
+| Codex adapter | Conditional 15–16 evaluation | Supervised engineering interface with contract-first sanitised context, explicit disclosure authority and truthful execution receipts; not another orchestrator. |
+| OpenCode | Conditional 15–16 evaluation | Identify exact upstream/revision first; evaluate a demonstrated supervised engineering gap, not a default framework replacement. |
+| Grok Build | Conditional 15–16 evaluation | Verify exact official interface, availability, terms and resource costs; no source disclosure by default or activation authority. |
+| Nemotron | Conditional future resource checkpoint within 15–16 | Identify variant, licence and hardware requirements before any bounded proposal; compare cached local models first. No model acquisition. |
+| Spec Kit | Conditional 15–16 evaluation | Identify exact upstream/revision and extract only useful specification practices; preserve existing task/checkpoint workflow. |
+| ACP | Conditional 15–16 evaluation | Confirm intended protocol/project and version before assessing interoperability; reuse existing contracts, permissions and recovery. |
+| FreeComputerUse | Conditional 15 evaluation | Confirm exact upstream, licence and operating model; permissioned local-first computer control only for demonstrated gaps, with no assumed free cloud entitlement. |
 | Ollama optimisation | 10 | Optimise the existing installation |
 | [JustVugg/colibri](https://github.com/JustVugg/colibri) | Deferred: next resource-optimisation checkpoint | Read-only LEIA/selective-integration evaluation first: compatibility with existing cached weights, Windows, RTX3060 and16GBRAM; compare quality, latency, memory and lifetime integration cost against existing Ollama. No installation/downloads or Task14 interruption authorised. |
 | OpenJarvis | 10–12 | Study efficiency/architecture; no replacement |
