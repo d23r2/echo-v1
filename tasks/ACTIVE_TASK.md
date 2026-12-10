@@ -1,8 +1,8 @@
 # December roadmap reconciliation — documentation only
 
-Status: Ready for review
-Role: Implementer
-Reviewer: december_amendment_review (independent agent); verify the immutable commit before setting Verified.
+Status: Verified
+Role: Reviewer
+Reviewer: december_amendment_review (independent agent); immutable implementation review complete.
 Branch: codex/december-roadmap-reconciliation
 Worktree: C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation
 Review base: 87c662fc40f6eeac4606a382c89b8b87b8bde2fb
@@ -131,3 +131,56 @@ record the exact implementation commit and independent verdict below; the
 implementer does not set Verified. Existing document/private-hash checks remain
 applicable because only this workflow checkpoint text changed since that evidence.
 No tests or validation commands are repeated for this record-only update.
+
+## Independent reviewer report — immutable amendment checkpoint
+
+Verdict: Verified. Reviewed implementation commit
+`e02a537cdb675e7100ffeb443dfe44c6d0271781` against base
+`87c662fc40f6eeac4606a382c89b8b87b8bde2fb`. Independent reviewer:
+`december_amendment_review`; implementer stopped before this review. No actionable
+content findings or documentation blockers remain. This is not Completed and does
+not authorise push, merge, implementation, acquisition, deployment or remote access.
+
+The committed diff contains exactly the three allowed documentation paths. The
+canonical plan and ROADMAP content match the independently reviewed draft; the
+additional task-record text assigns this reviewer and records the owner's local
+commit authority. The prior P2 finding about reviewing an uncommitted snapshot is
+resolved by this immutable implementation checkpoint and independent review.
+
+Confirmed all owner-named requirements: sanitised Claude/Grok handoffs; bounded,
+on-demand specialist contracts; supervised self-development; practical engineering
+and computer skills; approved Aion philosophy/personality/advisory principles within
+Echo's existing identity and Atlas; essential orb identity with conditional external
+assets; secure capability-level mobile parity; integrated and 30-day acceptance.
+All prior requirements/candidates and task numbering, LEIA/Selective Integration,
+Constitution/Council invariants, one identity/Atlas, mandatory 12R disclosure,
+physical accounting, atomic pre-dispatch budgets and evidence-bound confidence,
+and Task 13 supported recovery/unsupported adapter limits remain preserved.
+Tasks 18–21 are deferred, not removed. Task 14 source merge remains distinct from
+pending physical/runtime/packaging acceptance; nine dependency findings and native
+redistribution questions are retained. Licences, budgets, schemas, device/access
+choices and numerical acceptance thresholds remain explicit prerequisites.
+
+Evidence applicability: reused the implementation handoff's recorded successful
+section/candidate/task/budget comparisons, local-link/UTF-8 checks, private-snapshot
+hash comparison and diff checks. The plan/ROADMAP content is unchanged from that
+checked draft; subsequent task changes are workflow/review prose only and introduce
+no new links, dependencies, runtime settings or application behavior. No tests,
+builds, runtime checks, private-checkout probes or validation commands were repeated.
+Existing hosted CI/source evidence is historical evidence, not a new hosted run.
+
+Independent read-only commands, cwd
+`C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation`:
+- `git status --short --branch`: clean implementation worktree on the assigned branch.
+- `git log -1 --format='%H %s'`: confirmed exact implementation commit above.
+- `git diff --stat 87c662fc40f6eeac4606a382c89b8b87b8bde2fb e02a537cdb675e7100ffeb443dfe44c6d0271781`: exactly the three allowed paths.
+- `git show e02a537cdb675e7100ffeb443dfe44c6d0271781:tasks/ACTIVE_TASK.md`: reviewed immutable handoff, authority and evidence.
+- `git diff 87c662fc40f6eeac4606a382c89b8b87b8bde2fb e02a537cdb675e7100ffeb443dfe44c6d0271781 -- ROADMAP.md docs/ECHO_MASTER_DEVELOPMENT_PLAN.md`: independently inspected committed amendment against approved scope and prior review.
+
+Reviewer changed only this task record under approved local checkpoint authority;
+plan and ROADMAP were not edited. Primary checkout and private records were not
+accessed or written during this immutable review. The separate reviewer-record
+commit is the child of the reviewed implementation commit; its resulting hash is
+reported to the owner outside this file to avoid a self-referential commit hash.
+Resume: independent documentation review complete; await owner publication/merge
+decision. Only the owner sets Completed after merge. No implementation is started.
