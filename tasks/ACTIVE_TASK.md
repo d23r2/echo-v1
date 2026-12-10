@@ -1,8 +1,8 @@
 # December roadmap reconciliation — documentation only
 
-Status: Ready for review
-Role: Implementer
-Reviewer: december_amendment_review; prior immutable review complete, PR #13 follow-up immutable review pending.
+Status: Verified
+Role: Reviewer
+Reviewer: december_amendment_review; PR #13 follow-up immutable review complete.
 Branch: codex/december-roadmap-reconciliation
 Worktree: C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation
 Review base: 87c662fc40f6eeac4606a382c89b8b87b8bde2fb
@@ -244,3 +244,62 @@ Supplement verification: stdlib table comparison versus 46a8513 PASS: every prio
 secondary row unchanged, orb row intentionally expanded, all 18 owner-named
 December candidates present. Exact reference links/UTF-8 PASS. git diff --check
 PASS. Earlier unaffected evidence reused; no repeated application checks.
+
+## Final independent reviewer report — PR #13 follow-up
+
+Verdict: Verified. Independent reviewer `december_amendment_review` reviewed final
+implementation tip `955ad4ec45654eaee9732eaa8a013d53c02221c3` against prior reviewed
+publication base `46a8513fef15426c8d08232d1e42bb6599cc1bd4`. Original reconciliation
+base remains `87c662fc40f6eeac4606a382c89b8b87b8bde2fb`. No actionable findings or
+documentation blockers remain. This is not Completed; only the owner may set that
+status after merging. Owner-authorised draft PR update may proceed; no merge,
+implementation, acquisition, spending, deployment or remote activation follows.
+
+Review map: inspect immutable scope and combined amendment, reuse valid prior
+review/check evidence, record this independent verdict in ACTIVE only, and commit
+the reviewer record separately. No plan or ROADMAP edits by the reviewer.
+
+The combined follow-up changes only the canonical plan and ACTIVE task. Independently
+inspected the committed 46a8513..221bd5d amendment and 221bd5d..955ad4e supplement;
+together they cover the exact final tip. Verified all 18 owner-named candidates:
+SymPy, Pint, FreeCAD, Playwright, MarkItDown, Docling, python-docx, pywinauto,
+Promptfoo, Tailscale, official ChatGPT integration, Codex adapter, OpenCode,
+Grok Build, Nemotron, Spec Kit, ACP and FreeComputerUse. Prior secondary candidates
+remain; all additions are conditional evaluations, with ambiguous upstream names
+requiring clarification and no dependency-adoption mandate or acquisition authority.
+Exact VoiceOrbs/AI-Orb links match the owner-confirmed references. MIT-listed status
+is explicitly a dated upstream listing, not a pinned-artifact/asset/dependency audit.
+
+Confirmed abstract organic luminous orb identity, official-interface-only ChatGPT
+evaluation, contract-first Claude/Grok handoffs with no source disclosure by default,
+private HTTPS/access and per-action remote approval boundaries, and truthful emergency
+cancellation. These reuse existing infrastructure and retain mandatory 12R disclosure,
+physical accounting, atomic budgets and confidence boundaries. Supported Task 13
+recovery limits remain explicit; cancellation cannot imply undoing disclosures,
+completed effects or billing. No duplicate identity, Atlas, registry or executor.
+Integrated/30-day acceptance includes the new access/revocation/cancellation cases;
+no new numerical thresholds, licences, budgets or operational acceptance are invented.
+Task 14 physical/runtime/packaging gates, nine development findings, and deferred
+Tasks 18–21 remain preserved. Earlier original-base review remains applicable to
+all untouched historical, policy, capability and approval-boundary sections.
+
+Evidence applicability: reused recorded successful affected-only stdlib comparisons,
+all-candidate retention checks, exact-reference/local-link/UTF-8 and diff checks.
+They cover the final content; this reviewer changes only workflow/report prose with
+no added link or runtime change. Reused prior independent content review where
+unchanged. No tests, builds, repeated validation, private-checkout probes or new
+hosted CI run were performed. Hosted run 48521548423 covers 46a8513 only.
+
+Independent read-only inspection used the assigned isolated worktree:
+`C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation`.
+Commands: `git status --short --branch` and `git log -1 --format='%H %s'` confirmed
+the clean worktree, assigned branch and final immutable tip; `git diff --stat
+46a8513fef15426c8d08232d1e42bb6599cc1bd4 955ad4ec45654eaee9732eaa8a013d53c02221c3`
+confirmed the two-path follow-up scope. Read full committed plan/task deltas with
+`git diff 46a8513fef15426c8d08232d1e42bb6599cc1bd4 221bd5dc4e6983f58310163f780d0b4d9976d2d2 -- docs/ECHO_MASTER_DEVELOPMENT_PLAN.md tasks/ACTIVE_TASK.md`
+and `git diff 221bd5dc4e6983f58310163f780d0b4d9976d2d2 955ad4ec45654eaee9732eaa8a013d53c02221c3 -- docs/ECHO_MASTER_DEVELOPMENT_PLAN.md tasks/ACTIVE_TASK.md`.
+Original-base three-path scope was also inspected at the preceding implementation.
+No private records or primary-checkout files were read or written by this review.
+
+Resume: independent review complete; update the existing draft PR under owner
+approval, without merging. Reviewer-record hash is reported outside this file.
