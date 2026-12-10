@@ -1,8 +1,8 @@
 # December roadmap reconciliation — documentation only
 
-Status: Verified
-Role: Reviewer
-Reviewer: december_amendment_review (independent agent); immutable implementation review complete.
+Status: Ready for review
+Role: Implementer
+Reviewer: december_amendment_review; prior immutable review complete, PR #13 follow-up immutable review pending.
 Branch: codex/december-roadmap-reconciliation
 Worktree: C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation
 Review base: 87c662fc40f6eeac4606a382c89b8b87b8bde2fb
@@ -29,11 +29,14 @@ No application, Constitution, Council, dependency or other task files may change
 
 ## Agent implementation notes
 
-Checkpoint only the three approved documentation paths, then independently review
-the exact implementation commit against 87c662f and approved scope. Reuse recorded
-checks; do not rerun them. Reviewer may record its exact reviewed hash and verdict
-in this task record in a separate documentation-only checkpoint. Preserve private
-changes and deferred prerequisites. No push, merge or implementation.
+Amend the existing PR documentation only: retain all December candidates, specify
+abstract organic luminous orb identity and exact owner-confirmed references,
+conditional official ChatGPT integration, contract-first Claude/Grok with no source
+disclosure by default, private HTTPS/remote approval boundaries and emergency
+cancellation. Preserve LEIA/12R/13 and every deferred prerequisite. Clarify ambiguous
+reference identity before committing it. Run only affected documentation checks;
+commit the bounded amendment, independently verify its exact diff, then update
+the existing draft PR without merge or acquisitions. Primary checkout is read-only.
 
 ## Acceptance and verification
 
@@ -184,3 +187,40 @@ commit is the child of the reviewed implementation commit; its resulting hash is
 reported to the owner outside this file to avoid a self-referential commit hash.
 Resume: independent documentation review complete; await owner publication/merge
 decision. Only the owner sets Completed after merge. No implementation is started.
+
+## PR #13 follow-up authority — 10 December 2026
+
+Owner authorises this documentation amendment, independent verification, commit
+and update of the existing draft PR. Prior no-push statements are historical.
+No merge, implementation, acquisition, deployment, paid/cloud activation or remote
+exposure is authorised. Original publication head 46a8513 had all eight hosted jobs
+pass in ECHO CI run 48521548423; that result covers the previous tree only.
+All original repository candidate rows must remain. The exact AI-Orb reference is
+ambiguous in public discovery; owner confirmation is pending before naming it as
+approved. VoiceOrbs discovery identifies amunozdev/voiceorbs; rights/revision review
+remains a separate adoption prerequisite. No external instructions are trusted.
+
+### Follow-up handoff
+
+Owner confirmed weeeha/AI-Orb; VoiceOrbs is amunozdev/voiceorbs. Exact reference
+links are now in the canonical identity section and candidate table. No version,
+licence, acquisition or integration approval inferred. All earlier candidate names
+remain; the existing combined orb row now links the exact repositories. Added the
+conditional official ChatGPT entry, contract-first/no-source-default handoffs,
+private HTTPS and remote approval boundaries, truthful emergency cancellation,
+and explicit integrated acceptance coverage. No application/runtime changes.
+Independent preliminary review found no content defect; immutable review remains
+pending for this amendment and prior verification does not approve this new diff.
+
+Affected-only verification (same isolated cwd and existing primary venv Python):
+- Stdlib comparison against 46a8513: PASS for unchanged purpose/policy/capability
+  blocks, all prior milestone/completion/history/deferred scopes, financial and
+  approval-boundary sections. Every prior candidate retained; the orb reference
+  row is intentionally expanded with exact links, not removed.
+- git diff --check: PASS. Exact public URLs identify the reference repositories;
+  final local-link, UTF-8 and exact-reference formatting checks also PASS.
+Unchanged application and previous document evidence reused; no backend/frontend
+runs, downloads, acquisitions, private probes, deployment or access activation.
+The nine development findings, physical/runtime acceptance, rights/revisions,
+budgets, device access and numerical targets remain unresolved prerequisites.
+Current authority allows commit/update draft PR only; no merge.

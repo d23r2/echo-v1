@@ -177,17 +177,20 @@ Nothing here authorises implementation, cloud access, acquisition or deployment.
 
 | Approved topic | Existing task mapping | Reuse and acceptance boundary |
 |---|---|---|
-| Sanitised Claude/Grok and multi-provider handoffs | Tasks 15–16; reuse 10–13 | Separate development-agent handoffs from runtime provider routing. Both preserve one task/checkpoint, permitted evidence, budgets and provenance; neither creates another Echo or implicit cloud consent. |
+| Sanitised Claude/Grok and multi-provider handoffs | Tasks 15–16; reuse 10–13 | Contract-first with no source disclosure by default. Separate development-agent handoffs from runtime provider routing. Both preserve one task/checkpoint, permitted evidence, budgets and provenance; neither creates another Echo or implicit cloud consent. |
 | On-demand specialist contracts | Task 15 interfaces, Task 16 evaluation | Extend existing role routing, capability/skill registry and run records with bounded, versioned contracts; do not add a specialist framework or default parallel agents. |
 | Practical engineering and computer skills | Task 15; reuse 11–13 skills and permissions | Demonstrate bounded repository/debugging/testing, document/calculation and application-control workflows through existing executable interfaces, previews and recovery; no parallel executor. |
 | Aion continuity | Tasks 15–17; reuse Atlas and 13 recovery | Preserve Aion's approved philosophy, personality and advisory principles within Echo's existing identity and Atlas; no separate agent, store or provider dependency. |
 | Supervised self-development | Task 16; Task 15 engineering tools | Reuse Supervised Maintenance, isolated changes, targeted verification, independent review and owner-controlled application/rollback. No unrestricted self-modification. |
 | Conditional repository integrations | Tasks 15–17 as a demonstrated gap requires | Preserve all candidates and cached evaluations. Adapt the smallest useful component only after licence/security/dependency/compatibility checks, pinned provenance and rollback approval. |
-| VoiceOrbs / AI-Orb identity | Task 17; reuse Task 14 presentation/media | Essential coherent orb identity and interaction around Echo's existing presence and model-independent identity. Specific third-party code/assets remain conditional; identifiers and rights are not established. |
+| VoiceOrbs / AI-Orb identity | Task 17; reuse Task 14 presentation/media | Essential coherent orb identity and interaction around Echo's existing presence and model-independent identity. Specific references are amunozdev/voiceorbs and weeeha/AI-Orb below; third-party adoption remains conditional on revision/rights checks. |
 | Mobile parity | Tasks 14 and 17; Task 15 adapters where needed | One authenticated Echo/Atlas/persona/permissions system across supported clients; record actual device support and honest fallbacks. No implied remote-access approval. |
+| Conditional official ChatGPT integration | Tasks 15–16, existing provider/handoff contracts | Evaluate documented official access only, with privacy, terms, permission and cost checks; no activation or source disclosure authority. |
+| Private HTTPS and remote approvals | Tasks 15/17; preserve 02/08 containment/authentication | Separately approved restricted private access; same authenticated per-action authority and revocation as desktop. No remote exposure now. |
+| Emergency cancellation | Tasks 15–17; reuse 12R/13 run/cancellation contracts | Stop queued/future work, attempt supported in-flight cancellation, retain truthful partial/unknown outcomes and stop state through supported recovery. No blind replay or unrelated process control. |
 | Integrated and 30-day acceptance | Unnumbered checkpoint after Task 17 | Assess the integrated digital companion and unresolved earlier gates before any reconsideration of deferred Tasks 18–21. No new milestone number. |
 
-### Sanitised Claude/Grok handoffs and on-demand specialist contracts
+### Contract-first Claude/Grok handoffs and on-demand specialist contracts
 
 Development handoffs use the existing [dual-agent workflow](development/DUAL_AGENT_WORKFLOW.md)
 and canonical task evidence. Runtime handoffs use existing routing, permissions,
@@ -195,9 +198,15 @@ Task 12R dispatch accounting and Task 13 run/checkpoint infrastructure. These ar
 different execution contexts; a development subscription or API key is not runtime
 cloud consent. Prefer deterministic work and the cheapest adequate L0–L4 level.
 
-Claude/Grok handoffs must use a sanitised, inspectable task packet: permitted
-objective/scope, relevant public or approved code excerpts, concise decisions,
-verified results and next action. Remove secrets, credentials, private memories,
+Claude/Grok collaboration is contract-first, with **no source disclosure by
+default**. Start with the bounded objective, interface/input-output contracts,
+constraints, sanitised synthetic examples, concise decisions, verified result
+summaries and next action. Do not send repository contents, patches, file excerpts
+or source-derived private implementation detail merely because an agent could use
+them. Any exceptional source disclosure needs separate, explicit owner approval
+for the exact minimised payload, provider and purpose, plus the existing Task 12R
+authorisation boundary. Public availability alone is not permission to disclose
+Echo's source in a handoff. Use a sanitised, inspectable task packet. Remove secrets, credentials, private memories,
 protected evidence, personal identifiers and unnecessary local paths or metadata.
 Do not copy raw conversations, hidden reasoning or private records into a provider
 handoff. Sanitisation is necessary but does not itself authorise disclosure: the
@@ -229,6 +238,21 @@ truthful success/failure/partial/unknown outcomes, bounded interruption behaviou
 and evidence traceability. Critic approval or model agreement alone cannot raise
 empirical confidence. Reuse independent review rather than appointing the same
 execution context as its own verifier.
+
+### Conditional official ChatGPT integration
+
+Retain official ChatGPT integration as a conditional evaluation candidate within
+Tasks 15–16, reusing existing handoff/routing/permission interfaces. Evaluate only
+a documented, officially supported interface for the actual intended workflow;
+verify availability, terms/licences, authentication, privacy/retention, account
+permissions, compatible interfaces and true lifetime costs before proposing use.
+An existing ChatGPT subscription is not API entitlement, a spending budget or
+consent to disclose Echo data. Keep development-assistant use distinct from runtime
+provider routing; do not add an unofficial provider adapter, scrape sessions,
+extract browser credentials, bypass access controls or assume web UI automation
+is an official API. No activation or integration is approved by this listing.
+Local Ollama remains viable and cloud disabled; any future transport must pass
+12R's mandatory cloud-safe payload and explicit disclosure authorisation boundary.
 
 ### Supervised self-development and conditional acquisition
 
@@ -274,9 +298,24 @@ unsupported replay.
 ### VoiceOrbs / AI-Orb identity and mobile parity
 
 Retain Echo's existing identity, presence/orb surface and shared Atlas/persona.
-A coherent VoiceOrbs/AI-Orb-style visual and voice identity is an essential Task 17
-outcome, not an optional capability to silently drop. This does not mandate an
-unidentified repository, asset or licence: reuse Echo's existing orb first, and
+An **abstract, organic, luminous orb** is Echo's essential Task 17 visual identity:
+a coherent living-form appearance through flowing light and restrained organic
+motion, without claiming biological life, sentience or consciousness. Preserve
+recognisable voice/visual continuity and truthful activity states rather than
+replacing Echo with a separate character, intelligence or provider persona.
+VoiceOrbs/AI-Orb references inform this presentation requirement; the essential
+outcome must not be silently dropped.
+
+Exact design/reference repositories:
+
+- [VoiceOrbs — amunozdev/voiceorbs](https://github.com/amunozdev/voiceorbs).
+- [AI-Orb — weeeha/AI-Orb](https://github.com/weeeha/AI-Orb), confirmed by the owner.
+
+These identify the references, not approved acquired components or pinned versions.
+Verify the chosen revision, code/asset licences, attribution/redistribution duties,
+dependencies, security, compatibility and resource cost before any adoption.
+Reference identity does not establish blanket rights to upstream or third-party
+assets. Reuse Echo's existing orb first, and
 adopt third-party material only for demonstrated gaps with verified rights.
 Maintain accessible text/control alternatives and a consistent recognisable
 presence across supported desktop/mobile surfaces; no additional identity or store.
@@ -303,15 +342,46 @@ phone localhost is not the desktop backend. Do not duplicate Atlas/identity on t
 phone, cache private media in the public shell, or loosen permission/session rules
 in order to claim parity. Task 14 physical acceptance carries forward explicitly.
 
+### Private HTTPS, remote approvals and emergency cancellation
+
+Keep remote access disabled now. A future separately approved mobile/remote path
+must use private HTTPS with verified server identity, restricted authorised owner/
+device access, existing authentication/session revocation and protected same-origin
+API handling. HTTPS alone does not authorise a device or make an unauthenticated
+API safe. Validate the selected private route, access policy and device behaviour
+before exposure; no public Funnel, public port, direct backend LAN binding or
+permission bypass is implied. Reuse containment and existing access infrastructure.
+
+Separate approval to configure connectivity from per-action authority. Remote
+requests must use the same permission and confirmation boundaries as desktop;
+bind approvals to the authenticated owner, exact action/context and current run.
+Reject stale, replayed or changed-scope approvals, and fail closed when authority
+cannot be revalidated. Do not invent approval lifetimes or security thresholds.
+These are acceptance requirements for scoped work, not claims of current support.
+
+Provide a readily accessible emergency cancellation control on supported local and
+secure remote clients. Reuse existing cancellation/run/provider infrastructure:
+stop queued and future dispatches, cancel in-flight work where the adapter supports
+it, and prevent retries, fallback or resumed side effects from bypassing a stop.
+Retain cancellation/revocation state across supported Task 13 recovery. Record
+actual completed, cancelled, partial or unknown outcomes and physical invocation
+costs truthfully; cancellation cannot undo disclosures, completed writes or billing.
+If an in-flight provider/tool cannot be stopped, state that limitation and block
+further dispatch instead of falsely claiming termination or automatic rollback.
+Do not stop unrelated processes or expand permissions for emergency control.
+Validate disconnection, interruption and emergency-stop behaviour with bounded
+fixtures; preserve unsupported replay limits and existing constitutional safeguards.
+
 ### Open planning details — no implementation inferred
 
 The owner's instructions above establish the requirements. Preserve the following
 implementation details as gaps for scoped planning, without treating them as waivers:
 
-- Exact Claude/Grok handoff schemas, approved disclosure context, specialist roles
+- Exact Claude/Grok contract schemas, exceptional source-disclosure approvals, specialist roles
   and per-role call/time/resource budgets; no paid inference authority is implied.
-- Authoritative VoiceOrbs/AI-Orb repository/asset URLs, revisions, licences and the
-  specific reference behaviour to adapt; no repository identity is guessed here.
+- VoiceOrbs/AI-Orb revisions, selected assets, licences and the specific reference
+  behaviour to adapt. Exact repository identities above are resolved; rights and
+  acquisition/integration approval are not inferred from them.
 - Supported mobile client/device versions and an approved test/deployment/access
   path. Existing laptop inventory does not establish iPhone or new-source parity.
 - Numerical latency, memory, battery, reliability and cost thresholds plus the
@@ -517,7 +587,9 @@ days or equate calendar time with verified reliability. This is an acceptance
 requirement, not a claim that observation has begun or completed.
 
 Before starting, agree the supported device/workflow matrix, numerical thresholds,
-sampling and incident/retest rules, including how interruptions affect the period.
+sampling and incident/retest rules, including how interruptions affect the period. Include private-HTTPS identity/access,
+remote approval/revocation and emergency cancellation/disconnection cases; do not
+claim these passed without actual supported-client evidence.
 No daily usage quota, uptime percentage, call budget, battery or latency limit is
 invented here. The existing immediate additional-expenditure target of A$0 and LEIA
 remain; this does not relabel existing electricity, maintenance or subscriptions
@@ -533,6 +605,10 @@ paid services or their implementation. Re-entry requires a new explicit owner
 decision after the digital acceptance/resource/risk review; no dates are assigned.
 
 ## Candidate technology mapping — evaluation only
+
+Retain every existing December repository candidate, including deferred entries;
+new references supplement rather than replace them. Candidate evaluation remains
+progressive and gap-driven, with cached findings reused.
 
 These entries grant no additional installation or replacement authority. Prior
 specifically approved acquisitions and verified source remain recorded in their
@@ -551,7 +627,8 @@ completed scope; a candidate listing is not fresh approval or a status reset.
 | LLMLingua | 12 | Experimental candidate if context remains a bottleneck |
 | Caveman | 11 | Evaluate development token savings |
 | Whisper | 14 | Evaluate local speech recognition |
-| VoiceOrbs / AI-Orb | 17; reuse 14 | Essential identity/presentation outcome; specific external adoption is conditional. Exact repositories/assets, rights and integration scope remain unresolved. No acquisition or replacement approval. |
+| Official ChatGPT integration | Conditional 15–16 evaluation | Documented official interface only; verify terms, account permissions, privacy, compatibility and costs. No subscription-to-API assumption, unofficial adapter, acquisition or cloud activation. Reuse 12R authorisation and existing routing. |
+| [VoiceOrbs](https://github.com/amunozdev/voiceorbs) / [AI-Orb](https://github.com/weeeha/AI-Orb) | 17; reuse 14 | Essential abstract organic luminous orb identity/presentation outcome. Exact references retained; revisions, selected assets, rights and integration scope require verification. External adoption is conditional; no acquisition or replacement approval. |
 | Piper / Kokoro | 14 | Compare local voice quality |
 | Silero VAD / openWakeWord | 14 | Evaluate efficient listening |
 | Autodesk Inventor | 15, 18–21 | Reuse existing mechanical design capabilities |
