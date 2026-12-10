@@ -1,125 +1,133 @@
-# ECHO-STAB-013 — Durable recovery and reusable skills
+# December roadmap reconciliation — documentation only
 
-Status: **Verified locally — owner-approved publication; hosted CI pending**
-Owner: User
-Implementer: Codex
-Reviewer: Independent reviewer in separate snapshot worktree
-Branch: codex/durable-skills
-Base: 556cfb10ccd4dde328b011be07030f426a68cd1e
+Status: Ready for review
+Role: Implementer
+Reviewer: december_amendment_review (independent agent); verify the immutable commit before setting Verified.
+Branch: codex/december-roadmap-reconciliation
+Worktree: C:/Users/newte/echo v1.worktrees/december-roadmap-reconciliation
+Review base: 87c662fc40f6eeac4606a382c89b8b87b8bde2fb
 
 ## Authority and required context
 
-Owner approved committing/pushing this isolated branch, opening a draft PR and
-verifying hosted CI. No merge, deployment, paid inference, remote access orTask14.
-Keep cloud disabled; preserve private edits and protected recovery/benchmark
-records outside Git. Complete administrative history remains privately retained;
-this public checkpoint preserves verified contracts, results and limitations.
-Follow AGENTS.md, canonical Master Development Plan, ADR006/007,
-DUAL_AGENT_WORKFLOW.md and pipeline_consolidation.md. Source is authoritative.
+Owner requests canonical roadmap reconciliation against merged master87c662f:
+December planning topics, multi-provider handoffs, specialist contracts, supervised
+self-development, conditional repository integration, VoiceOrbs/AI-Orb identity,
+mobile parity and post17acceptance. Latest owner amendment explicitly adds sanitised
+Claude/Grok handoffs, on-demand specialists, practical skills, Aion continuity,
+essential orb identity and integrated/30-day acceptance. Defer18–21. Preserve invariants, history and
+Task14pending acceptance. No implementation/commit/push/deployment authorised.
+Read primary owner AGENTS, canonical plan, ROADMAP, DECISIONS and pipeline contracts;
+use existing completion/CI records without tests/audits. Primary private checkout
+is read-only, including its older planning overrides; no other agent edits this tree.
 
-## Agent implementation notes / publication map
+## Allowed paths
 
-All14 application/test files match the independently verified source manifest.
-Review/stage only19allowed files; run staged diff/secret checks; commit/push only
-codex/durable-skills, create draft, then check the actual hosted head results.
-Reuse local verification; no repeated local full suite/audit/model benchmark.
-Only this agent operates the implementer worktree; reviewer snapshot retained.
+- docs/ECHO_MASTER_DEVELOPMENT_PLAN.md
+- ROADMAP.md (canonical pointer/history precedence only)
+- tasks/ACTIVE_TASK.md (this documentation handoff)
+No application, Constitution, Council, dependency or other task files may change.
 
-## Scope / allowed paths
+## Agent implementation notes
 
-Existing db/models/schemas; providers/base.py; routers/cognitive.py/intelligence.py;
-services/local_model_router.py, orchestration_engine.py, plan_engine.py,
-tool_registry.py and new skill_execution.py. New focused test_skill_execution.py,
-test_skill_recovery.py/test_orchestration_recovery.py; existing PROGRESS,
-canonical plan, DECISIONS, pipeline_consolidation and this task. No dependencies,
-frontend, constitution/council invariants, live data/config or private evidence.
+Checkpoint only the three approved documentation paths, then independently review
+the exact implementation commit against 87c662f and approved scope. Reuse recorded
+checks; do not rerun them. Reviewer may record its exact reviewed hash and verdict
+in this task record in a separate documentation-only checkpoint. Preserve private
+changes and deferred prerequisites. No push, merge or implementation.
 
-## Verified implementation
+## Acceptance and verification
 
-Version-bound registry skills use existing Plan/Step/ToolRun/SkillPattern and
-explicit approvals. Four reviewed L0 tools only; fresh permission/confirmation
-on replay/cache. Atomic idempotency, dependency completion, bounded retries,
-lease/owner CAS and durable receipts preserve interruption evidence. Ambiguous
-writes never automatically replay. Pure exact-input prompt caching only.
+- Merged source87c662f and pending Task14physical/runtime gates recorded distinctly.
+- All named December requirements mapped without implementing or duplicating systems.
+- Tasks18–21explicitlydeferred;1–17/12Rnumbering and all candidate rows retained.
+- Constitution/value ordering/Council thresholds/Atlas/12R13 and LEIA constraints intact.
+- Exact doc-only diff, local links, task IDs and preserved sections checked by scripts.
+- Primary private file hashes identical; no source, dependency or runtime operations.
 
-Opt-in local orchestration uses existing OrchestrationRun and model router, not
-another execution framework/store. Physical reservations persist before dispatch;
-completed role receipts pin exact inputs/model/config/source and provenance.
-Original budgets/deadline and unknown slots survive restart. Same-host native
-PID/process-birth checks reclaim truly dead owners; live/unknown/denied owners
-remain fenced. Real os._exit tests require no manual lease edits. Long calls
-retain operation-sized leases. Terminal, journal and receipt integrity protect
-counts/provider/tool attribution. Draft replay plus fresh critic is demonstrated;
-confidence/evidence ceilings remain owned by12R. No cloud consent inheritance.
+## Implementation handoff
 
-## Verification evidence (reuse valid results)
+Documentation only, based on master 87c662f; not committed or pushed. Changed only
+the canonical plan, root ROADMAP precedence notice and this task record. Preserved
+Tasks 01–13 history, Task 14 source-only completion and pending runtime/device gates.
+The December amendment now explicitly covers sanitised Claude/Grok packets and the
+mandatory 12R disclosure boundary, on-demand specialist contracts, supervised
+self-development, practical engineering/computer skills, Aion continuity, essential
+orb identity, secure mobile parity and integrated plus 30-day acceptance. Third-party
+adoption remains conditional; no licence, budget or unspecified threshold is invented.
+Tasks 18–21 remain deferred with original scopes, indicative budgets and safeguards.
 
-Backend cwd, existing venv, WEB_SEARCH_ENABLED=false WIKI_SEARCH_ENABLED=false
-RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false; suite tempDB/auth/embedding/
-network guards remain. Child tests use synthetic SQLite and fake transports.
-- Final python -m pytest -q tests/test_orchestration_recovery.py
-  tests/test_skill_recovery.py tests/test_local_model_router.py
-  tests/test_layer2d_orchestration_execution.py tests/test_execution_reliability.py
-  --tb=line:85passed72.66s.
-- Related privacy/localrouter/engine/evidence-confidence group74passed41.57s and
-  earlier first-increment38new/69existing affected cases reused where applicable.
-  Groups overlap: do not sum as a unique total. Shared claim/migration deltas
-  covered by final native/real-process tests. No assertions weakened/deleted.
-- python -m ruff check .:passed; git diff --check:passed.
-- Secret scanner626tracked-equivalent files/24approvedsynthetic/no likely secrets,
-  including4newfiles; staged publication scan to follow. No broad exceptions.
-- Independent commands/probes and final verdict below. Frontend unchanged; no
-  frontend rebuild needed locally. No new hosted Task13 result until observed.
+Verification evidence, 10 December 2026:
+Working directory: this isolated worktree. Existing interpreter:
+C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe, stdlib only.
+- Inline Python via PowerShell here-string piped to the interpreter: PASS. Exact
+  comparisons against git show HEAD:docs/ECHO_MASTER_DEVELOPMENT_PLAN.md preserved
+  permanent purpose, LEIA, Selective Integration, twelve capabilities, Scientific
+  Judgment and mandatory 12R sections. Every original candidate row is retained.
+- Inline Python: PASS. Original milestone IDs, 17–21 scope/budget cells, deferred
+  18–21 status, unchanged ROADMAP historical body, local Markdown targets and UTF-8
+  checked. Required amendment topics inspected in the final document.
+- Inline Python SHA256 comparison: PASS. All tracked/untracked private files in the
+  protected pre-work snapshot remain unchanged in the primary checkout, including
+  its ACTIVE_TASK.md. No stash, reset or private-record publication performed.
+- git diff --check: PASS (normal Windows line-ending conversion notices only).
+- git diff --name-only: only the three allowed Markdown paths.
+Application tests, builds, runtime checks and hosted CI are not applicable to this
+strict documentation change under AGENTS credit rules; not repeated. Existing
+source merge/CI evidence remains cited, not represented as new verification.
 
-## Canonical acceptance assessment
+Remaining gaps: exact specialist schemas, roles,
+disclosure context and resource budgets; VoiceOrbs/AI-Orb identifiers, revisions,
+licences and reference behaviours; supported mobile versions and approved access
+path; numeric performance/cost thresholds and sampling/incident rules for 30-day
+acceptance. The 30-day duration is approved, but the period has not begun or passed.
+Nine conditional dependency findings, native redistribution rights and Task 14
+physical/runtime acceptance remain unresolved. No implementation is authorised here.
 
-| Gate | Verified assessment |
-|---|---|
-| Functionality | L0 and local simple/deep role pipeline restart, idempotency, cacheddraft/freshcritic and safe uncertainwrite denial. |
-| Regression | Final85affected checks plus applicable earlier evidence; no full-suite/hosted claim yet. |
-| Security | Fresh permissions, auth/tester binding, native dead-owner CAS, no cloud/tool consent replay, no separate reasoning/memory snapshots. |
-| Purpose | Truthful unknown/failed outcomes and12Rconfidence limits; no authority expansion or protected invariant changes. |
-| Evidence quality | Exact fingerprints/receipts; actual process exits, synthetic transports/realSQL. Model agreement is not empirical evidence. |
-| Entropy | Existing SQLite/registry/router reused; no worker framework, duplicate memory or new dependency. |
-| Compute | Bounded same-run replay avoids synthetic redispatch; <=6generation reservations including unknowns, bounded cache. No fabricated real latency/VRAM savings. |
-| Financial | No new paid inference/services/acquisition; existing credits/electricity not claimed free. |
-| Hardware | Continue existing hardware; reuse Task10 findings, no new model loading/benchmark or upgrade need demonstrated. |
-| Rollback | Isolated branch and additive schema13; preserve columns/receipts on later reviewed revert, never reset private data. No live migration. |
+### Amendment consistency assessment — 10 December 2026
 
-## Limits / remaining authority
+Owner resolved Aion continuity: approved philosophy, personality and advisory
+principles belong within Echo's existing identity and Atlas, not a separate agent
+or provider dependency. Removed the obsolete definition gap; did not invent or
+rewrite the principles themselves.
 
-Supported: four reviewed L0 tools and explicit local non-streaming orchestration
-API. Cloud/partial streams/browser/shell/arbitrary external-effect adapters stay
-unsupported until verified safe contracts exist. No activation implied byTask13.
-Unknown pretransport reservations remain conservatively spent and explicitly
-labelled; observed embedding counts are lower bounds. Remote computation cannot
-be guaranteed cancelled. Dead-owner reclaim is same-host Windows/Linux; unknown
-or foreign owner requires review. Fixed deadlines never silently renew (durable
-maximum1day); oversized role text (>131072characters) has no role replay receipt.
-Hashes detect consistency drift, not malicious database owners replacing hashes.
-No cross-run stochastic cache; model weight digest not asserted. Controlled
-research/knowledge and specialist roles reuse Task12/existing interfaces. ADR007
-caches candidate relevance decisions without claiming external licence/security
-approval; no demonstrated external integration gap and no candidate removed.
+Reviewed the complete December amendment against permanent purpose, LEIA,
+Selective Integration, all twelve capabilities, Scientific Judgment, mandatory
+12R, documented 13 adapter limits, Tasks 14–21, financial/hardware constraints,
+completion gates, ADR-001/002/003/004/005 and existing pipeline contracts.
+Confirmed coverage of all owner-named topics. Corrected two wording issues:
+- A$0 refers to immediate additional expenditure, not zero total operating cost.
+- Secure mobile parity covers approved capabilities through a client matrix, not
+  only matching identity/presentation; unsupported and deferred items stay visible.
+Clarified that avoiding a new standing specialist panel leaves the existing
+Guardian Council and required independent review intact. No further omissions,
+contradictions or unauthorised scope expansion found in this consistency pass.
+Existing implementation limits are carryovers, not newly claimed capabilities.
 
-Rollback before deployment uses unchanged master; later reviewed source revert
-retains added columns/data and private backups. No reset/drop/replay for rollback.
-Await owner merge/deployment decisions after draft publication. Only owner sets
-Completed; do not begin Task14.
+Reran the documented stdlib comparison/link/hash checks after these corrections:
+PASS for exact preserved sections, all original candidate rows and task IDs,
+17–21 original budget/scope cells, 18–21 deferrals, ROADMAP historical body, local
+links, UTF-8 and all primary private snapshot hashes. Checked removal of obsolete
+Aion gap and incorrect operating-cost wording. Final git diff --check passed;
+only the three allowed Markdown paths changed. No application tests applicable.
 
-## Final independent reviewer report — Task13 supported canonical scope
+Publication assessment: documentation content is prepared for independent review;
+remaining schemas, licences, budgets, device/access and measurement choices are
+explicit implementation prerequisites, not invented approvals or omitted scope.
+Formal independent review is still outstanding under the repository workflow.
+No publication, commit or implementation performed or authorised by this pass.
+Reviewer not assigned; implementer stops Ready for review, not Verified/Completed.
+Resume: independently review this isolated documentation diff. Further owner approval
+is required for commit/publication or implementation. Primary checkout stays untouched.
 
-Verdict: Verified. The owner-approved Task13 implementation is ready for owner review within its explicit supported contracts: version-bound executable registry skills plus generic local simple/deep orchestration/model-role recovery, verified caching, bounded explicit retries and safe interruption handling using existing stores/interfaces. No unresolved actionable findings remain. This verdict does not set Completed, authorize publication/merge/deployment, or start Task14. Generic local orchestration recovery is implemented and verified here rather than deferred again; cloud, partial streams, browser/shell and arbitrary external-effect adapters remain explicitly unsupported safety boundaries.
+## Approved local publication checkpoint — 10 December 2026
 
-Confirmed defects were corrected and independently rechecked: approved-input drift; long-call lease expiry; real crashed-owner claims persisting beyond all remaining deadline; terminal/count attribution integrity; observed embedding counter integrity; whole role-receipt provenance and truthful typed cache-block reporting. Native same-host process birth plus exact-owner/token CAS now reclaims actual dead workers immediately while preserving live/unknown owner fencing. Actual model and write os._exit cases resume normally without editing stored leases. Valid longer local calls retain ownership; completed draft receipts replay while a real unfinished critic dispatch consumes its original remaining slot. Unknown reservations stay consumed and labelled, completed outputs/terminal counts remain integrity-bound, and changed context cannot silently reuse an old receipt. No model agreement raises confidence or proves empirical truth.
-
-Final documentation review: canonical Task13 status, ADR007, pipeline contracts and PROGRESS agree with code and recorded evidence. All ten canonical gates are assessed with practical limits; research/knowledge and specialist capabilities reuse Task12 Atlas/Library and existing roles/templates. Candidate decisions are explicitly early relevance filters with revisit triggers, not invented external licence/security review. No unrelated invariants, thresholds, private data, dependencies or live/cloud configuration changed. Documentation states unsupported adapters, same-host/native-platform limits, one-day fixed deadline, oversized-result replay limit, observed embedding lower bound and hash-consistency versus malicious-database-owner limits. Existing source/master isolation and additive-data-preserving rollback are maintained.
-
-Final evidence accounted for (no overlapping runs summed):
-- Reviewer independently ran initial remaining13 cases22.43s, corrected privacy/context/API/count/deep-pipeline10 cases10.71s, final real-crash/native/long-call/cancellation/fence14 cases30.28s, observed-counter/normalreceipt/staged3 cases4.98s, and final role-provenance/cache-integrity/deep-replay plus existing12Rretry-cap/expiredqueue6 cases6.94s. Exact commands, cwd, existing primary Python and offline/local environment are recorded above. Standalone bounded repros establish the findings; corrected Linux identity probes also passed. Earlier first-L0 independent33 and final6 cases remain applicable where unchanged.
-- Implementer final consolidated85 cases72.66s cover all25 new model cases,9 L0 recovery cases and affected router/orchestration/12R execution behavior after final shared changes. Related74 privacy/router/engine/confidence cases41.57s and earlier first-increment legacy/API/database/permission evidence are applicable to unchanged paths; no full-suite or hosted Task13 result is claimed.
-- Independent final backend Ruff passed after the last source delta. Independent tracked secret scan:622 files,24 approved synthetic fixtures, no likely secrets; same four scanner patterns separately applied to all four untracked source/test files yielded zero matches. Implementer staged-equivalent final scanner626/24/no likely secrets includes all four new files and leaves the real index empty.
-- Final Get-FileHash comparison of18 source/test/document files against implementer freeze:zero mismatches. git diff --check passed after final report/doc inspection (CRLF warning only). Reviewer ACTIVE intentionally remains separate and contains independent evidence. No source edits were made by reviewer.
-- Frontend unchanged; active task explicitly excludes full suite, repeated benchmarks and live checks. Task12R hosted eight-job success is reused only for unchanged baseline, not presented as new Task13 hosted evidence. No installation, model/cloud/network inference, live migration, private-data access/copy, deployment or destructive Git action occurred.
-
-Resume checkpoint: Task13 independent review is complete and Verified for the supported canonical scope. Copy this final report into the canonical task without erasing implementation history; await the owner's publication/merge decision. No further implementation, broad audit or repeated tests are needed absent a material source/test/configuration change. Only the owner sets Completed after merge.
+Owner now approves the documentation-only amendment commit and independent
+verification of its immutable diff against 87c662f. Earlier no-commit statements
+above describe prior passes, not the present authority. No push, merge, deployment
+or implementation is authorised. The existing independent read-only draft review
+found no substantive content defect; its P2 workflow finding (uncommitted review
+state) is resolved by committing before formal verification. The reviewer will
+record the exact implementation commit and independent verdict below; the
+implementer does not set Verified. Existing document/private-hash checks remain
+applicable because only this workflow checkpoint text changed since that evidence.
+No tests or validation commands are repeated for this record-only update.
