@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from app import usage
+from app.config import get_settings
 from app.db import init_db
 from app.main import app
 from app.models import ProviderCooldown
@@ -225,6 +226,7 @@ client = TestClient(app)
 
 
 def test_features_endpoint_reports_cooldown_category_and_local_ollama(monkeypatch):
+    monkeypatch.setattr(get_settings(), "local_vision_enabled", False)
     fake_router = ModelRouter(
         providers=[
             FakeProvider("gemini", available=True),
@@ -248,4 +250,6 @@ def test_features_endpoint_reports_cooldown_category_and_local_ollama(monkeypatc
     assert body["providers"]["gemini"] == "quota_exceeded"
     assert body["providers"]["ollama"] == "available_local"
     assert body["vision"]["available"] is False
-    assert "quota exceeded" in body["vision"]["reason"].lower()
+    assert body["vision"]["provider"] == "ollama"
+    assert "local vision" in body["vision"]["reason"].lower()
+    assert "quota" not in body["vision"]["reason"].lower()
