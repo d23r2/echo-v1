@@ -62,9 +62,17 @@ _TINY_PNG = bytes.fromhex(
 )
 
 
-def test_auto_mode_routes_image_turn_to_gemini_when_available(monkeypatch):
+def test_auto_mode_keeps_private_image_local_even_when_gemini_is_configured(monkeypatch):
     gemini = FakeProvider("gemini", response_text="I see the image")
     ollama = FakeProvider("ollama", response_text="text only reply")
+    observed = []
+    original_chat = ollama.chat
+
+    def capture(system, messages, *args, **kwargs):
+        observed.extend(messages)
+        return original_chat(system, messages, *args, **kwargs)
+
+    monkeypatch.setattr(ollama, "chat", capture)
     fake_router = ModelRouter(providers=[gemini, ollama])
     monkeypatch.setattr("app.routers.chat.model_router", fake_router)
 
@@ -75,11 +83,12 @@ def test_auto_mode_routes_image_turn_to_gemini_when_available(monkeypatch):
     )
     assert resp.status_code == 200
     body = resp.json()
-    assert body["message"]["provider"] == "gemini"
-    assert gemini.chat_call_count == 1
-    assert ollama.chat_call_count == 0
+    assert body["message"]["provider"] == "ollama"
+    assert gemini.chat_call_count == 0
+    assert ollama.chat_call_count == 1
     attachment = body["message"]["attachments"][0]
-    assert attachment["analysis_status"] == "vision_analyzed"
+    assert attachment["analysis_status"] == "stored"
+    assert observed and all(m.images is None for m in observed)
 
 
 def test_auto_mode_with_image_falls_back_honestly_when_gemini_unavailable(monkeypatch):
@@ -144,3 +153,17 @@ def test_unsupported_attachment_reports_unsupported(monkeypatch):
     assert resp.status_code == 200
     attachment = resp.json()["message"]["attachments"][0]
     assert attachment["analysis_status"] == "unsupported"
+
+
+def test_cloud_file_pin_is_rejected_before_private_data_is_persisted(monkeypatch):
+    from app.db import SessionLocal
+    from app.models import Attachment, Conversation
+    gemini = FakeProvider("gemini", response_text="must not run")
+    monkeypatch.setattr("app.routers.chat.model_router", ModelRouter(providers=[gemini]))
+    with SessionLocal() as db:
+        before = (db.query(Attachment).count(), db.query(Conversation).count())
+    response = client.post("/api/chat/send-with-files", data={"message": "synthetic", "provider": "gemini"},
+        files={"files": ("private.png", io.BytesIO(_TINY_PNG), "image/png")})
+    assert response.status_code == 403 and gemini.chat_call_count == 0
+    with SessionLocal() as db:
+        assert (db.query(Attachment).count(), db.query(Conversation).count()) == before

@@ -1,5 +1,63 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-05 — Resource admission and corrected Qwen source
+
+Controlled same-JPEG comparison proved the generic prompt exhausted128generated
+tokens with no final answer; a prompt-only change completed. Applied verified
+visible-objects/colours/shapes prompt, retaining untrusted-data warning,128token
+cap and failure checks. Actual image7.61s/video2frames13.844s passed synthetic
+semantics, memory limits and clean unload. Shared benchmark/resource admission
+now denies low/unknown RAM before decoding/every vision call; no automatic retry,
+model-budget reset, process killing or durable visual replay. Defaults remain off.
+
+Independent source review accepted the supported scope; physical/general/video-event
+acceptance remains open. Operator-deferred runtime validation and private OS rollback
+records are tracked separately. No cloud calls, deployment or Task15.
+
+
+## 2026-12-05 — Qwen candidate accepted; integration stopped
+
+Owner-approved Qwen3-VL2B replaces FP16 acquisition authority. Pinned Apache2 Ollama
+artifact passed three established synthetic visual targets, independently reviewed;
+47.688/5.312/4.922s, minimum free RAM4521.6MiB, sampled GPU2911MiB. No extra assets.
+Conditional defaults-off source integration then failed its first actual normalized
+image probe with controlled MediaUnavailable; no retry, video not attempted.
+Per owner, stopped/checkpointed. Partial source is unaccepted, no deployment/live
+configuration changes. Targeted backend73/frontend16/build pass; independent source
+review and physical/general/video-event acceptance remain open. See ACTIVE_TASK.
+
+
+## 2026-12-05 — Task14 optional local upload transcription
+
+Whisper source now transcribes explicitly confirmed audio/video-audio uploads
+through bounded local decoding and shared12R accounting; defaults off. Offline
+synthetic WAV/MP4 source tests matched exactly; targeted backend89/frontend9/build
+pass. Image/video-visual semantic targets remain failed/unavailable after bounded
+cached Moondream compatibility checks. No further acquisition or deployment.
+Independent review accepted this source scope; broader Task14 remains open.
+
+## 2026-12-04 — Task14 bounded local media experiment
+
+Owner-approved Moondream1.8B/Whisper tiny.en and three pinned optional wheels acquired
+with hashes/licence/compatibility records, isolated from primary environment.
+Sequential synthetic speech matched exactly; image/video semantic targets failed.
+GPU sampled peak2207MiB, minimum available RAM2.41GiB; no hardware upgrade indicated.
+No semantic integration/deployment claimed. Existing audio report/ACTIVE_TASK record
+failed diagnostics, native accounting correction and codec redistribution caveat.
+Verified app safeguards/private changes and12R13 core remain unchanged.
+
+## 2026-12-04 — Task14 local media source checkpoint
+
+Isolated implementation reuses browser speech, authenticated permissions, existing
+chat/file upload and PWA. Speech requires installed on-device services; camera
+provides bounded local preview/still capture with separate Attach/Send. Lifecycle
+cancellation, public-only cache and honest local-only attachment capability guards
+are covered by targeted tests. No new dependencies/models, cloud activation,
+deployment or live-data changes. Task12R/13 core infrastructure unchanged.
+44 affected frontend tests and build passed; backend targeted evidence reused.
+Independent phased review corrected queued-playback and cache-quota defects.
+Physical mobile/audio compatibility and semantic media understanding remain open;
+see existing audio report/test plan and ACTIVE_TASK. Not Task14 Completed/Task15.
 
 ## 2026-12-04 — Task13 recovery and reusable skills (independently verified)
 

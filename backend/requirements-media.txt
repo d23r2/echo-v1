@@ -1,0 +1,10 @@
+# Optional local-media adapters; base backend requirements remain unchanged.
+# Validated on Windows CPython3.12, CPU int8. No runtime downloads.
+# faster-whisper and CTranslate2: MIT; PyAV: BSD-3-Clause.
+# Bundled FFmpeg reports LGPL-3.0-or-later; enabled x264/x265 require
+# redistribution review. Local experimentation only; no binary redistribution.
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==18.0.0
+# Already present in the verified base environment; explicit direct image dependency.
+Pillow==12.3.0

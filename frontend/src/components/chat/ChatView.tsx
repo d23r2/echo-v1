@@ -21,10 +21,12 @@ import {
   sendChatMessageWithFiles,
   streamChatMessage,
 } from "../../api/client";
+import { mediaPermission, prepareLocalRecognition, recognitionConstructor, selectLocalVoice } from "../../lib/localMedia";
 import { useApi } from "../../api/useApi";
 import { useConversations } from "../../state/conversationsContext";
 import { useRole } from "../../state/roleContext";
 import ChatActionMenu from "./ChatActionMenu";
+import LocalCamera from "./LocalCamera";
 import ConversationList from "./ConversationList";
 import EchoPresence, { PresenceState } from "./EchoPresence";
 import MessageBubble from "./MessageBubble";
@@ -86,14 +88,12 @@ function fileTypeIcon(mime: string): string {
   return "📎";
 }
 
-const SpeechRecognitionCtor: any =
-  typeof window !== "undefined" && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
-const speechSynthesisSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+
 // Most mobile browsers refuse microphone access outside a secure context
 // (HTTPS or localhost) even when the SpeechRecognition constructor itself
 // is present — without this check the mic control looks "supported" right
 // up until the user taps it and gets a silent failure.
-const isSecureContext = typeof window === "undefined" || window.isSecureContext !== false;
+
 
 const VOICE_LANG = "en-US";
 const SILENCE_STOP_MS = 1800;
@@ -123,12 +123,16 @@ function stripMarkdownForSpeech(text: string): string {
 }
 
 export default function ChatView() {
+  const SpeechRecognitionCtor = recognitionConstructor();
+  const speechSynthesisSupported = "speechSynthesis" in window;
+  const isSecureContext = window.isSecureContext === true;
   const { provider } = useRole();
   const { conversationId, selectConversation, refreshConversations } = useConversations();
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [welcome, setWelcome] = useState<WelcomeResponse | null>(null);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [analyzeMedia, setAnalyzeMedia] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [features, setFeatures] = useState<FeatureAvailability | null>(null);
   const [localIntelligenceEnabled, setLocalIntelligenceEnabled] = useState(false);
@@ -138,6 +142,7 @@ export default function ChatView() {
   const [showModelSelector, setShowModelSelector] = useState(true);
   const [voiceMode, setVoiceMode] = useState<"off" | "push_to_talk" | "hands_free_placeholder">("push_to_talk");
   const [listening, setListening] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [speakEnabled, setSpeakEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -153,6 +158,13 @@ export default function ChatView() {
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const speechWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+  const mediaEpochRef = useRef(0);
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const expectedReplyConversationRef = useRef<string | null>(null);
+  const lastMediaConversationRef = useRef(conversationId);
+  const mediaAliveRef = useRef(true);
+  const voiceDeadlineRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const outputPermissionRef = useRef<{ level: string; checked: number } | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
 
   const { run: runSend, loading: sendingText, error: sendError } = useApi(sendChatMessage);
@@ -243,8 +255,8 @@ export default function ChatView() {
   }, []);
 
   // ECHO Action + Reliability Core v1 — Voice-first Mode foundation. STT/TTS
-  // themselves already run entirely client-side (Web Speech API, unchanged
-  // below); this just applies the persisted voice_mode/tts_enabled
+  // require on-device browser services (see localMedia policy); this applies
+  // the persisted voice_mode/tts_enabled
   // preference from the Personality/Permissions page instead of always
   // defaulting to push-to-talk-on, speak-off.
   useEffect(() => {
@@ -263,22 +275,24 @@ export default function ChatView() {
   const voiceUnavailableReason: string | null =
     voiceMode === "off"
       ? "turned off in Settings"
-      : !SpeechRecognitionCtor
-        ? "not supported in this browser"
+      : !SpeechRecognitionCtor?.available
+        ? "on-device recognition is not supported in this browser"
         : !isSecureContext
           ? "requires a secure connection (HTTPS) on mobile"
           : null;
 
-  const geminiAvailable = features ? features.vision.available : null;
+  const visionAvailable = features ? features.vision.available : null;
   const hasImageAttached = attachedFiles.some((f) => f.type.startsWith("image/"));
   const visionWarning =
-    hasImageAttached && geminiAvailable === false
-      ? "Image understanding is unavailable right now (Gemini isn't configured/reachable) — Echo won't be able to see this image's contents."
-      : hasImageAttached && geminiAvailable === true && provider !== "auto" && provider !== "gemini"
-        ? "This provider can't see images. Switch to Auto or Gemini above to have this image analyzed."
+    hasImageAttached && !analyzeMedia
+      ? "Image will be stored without analysis unless you select local media analysis."
+      : hasImageAttached && visionAvailable === false
+        ? "Local vision is unavailable. Uncheck local media analysis to store this image without analysis."
+      : hasImageAttached && visionAvailable === true && provider !== "auto" && provider !== "ollama"
+        ? "Image content understanding is unavailable for this provider."
         : null;
 
-  const canGenerateImage = features?.image_generation ?? true; // default permissive until the fetch resolves
+  const canGenerateImage = features?.image_generation ?? false; // fail closed until capability verification resolves
   // image_generation_detail.reason is the image-generation-specific reason
   // (e.g. "COMFYUI_BASE_URL not set", "Ollama does not support image
   // generation in this build") — vision.reason is a different concern
@@ -289,19 +303,49 @@ export default function ChatView() {
     ? features.image_generation_detail.reason || "not configured"
     : null;
 
-  // Stop any in-flight speech when navigating away from Chat entirely.
+  // Media never outlives chat/session/visibility. Epoch also cancels pending
+  // permission/availability requests and late recognition events.
   useEffect(() => {
+    mediaAliveRef.current = true;
+    const stop = stopLocalMedia;
+    const hide = () => { if (document.visibilityState === "hidden") stop(); };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("echo-auth-expired", stop);
+    stop();
     return () => {
-      if (speechSynthesisSupported) window.speechSynthesis.cancel();
-      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
-      if (speechWatchdogRef.current) clearTimeout(speechWatchdogRef.current);
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        // already stopped
-      }
+      stop();
+      mediaAliveRef.current = false;
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("echo-auth-expired", stop);
     };
   }, []);
+
+  useEffect(() => {
+    if (lastMediaConversationRef.current !== conversationId) {
+      if (expectedReplyConversationRef.current !== conversationId) {
+        stopLocalMedia(); setAttachedFiles([]); setAnalyzeMedia(false); setAttachmentError(null); setShowCamera(false);
+      }
+      expectedReplyConversationRef.current = null;
+      lastMediaConversationRef.current = conversationId;
+    }
+  }, [conversationId]);
+
+  useEffect(() => {
+    if (!listening && !isSpeaking) return;
+    const check = () => {
+      const epoch = mediaEpochRef.current;
+      const checks = [
+        ...(listening ? [mediaPermission("voice_input"), getPersonaSettings().then((p) => { if (p.voice_mode === "off") throw new Error("disabled"); })] : []),
+        ...(isSpeaking ? [mediaPermission("voice_output")] : []),
+      ];
+      void Promise.all(checks).catch(() => {
+        if (epoch !== mediaEpochRef.current || !mediaAliveRef.current) return;
+        stopLocalMedia(); setVoiceError("Media access was revoked or could not be verified.");
+      });
+    };
+    const timer = setInterval(check, 5000);
+    return () => clearInterval(timer);
+  }, [listening, isSpeaking]);
 
   // getVoices() is notoriously async in some browsers — the list is empty until
   // the voiceschanged event fires, so this needs both an immediate attempt and a
@@ -309,15 +353,7 @@ export default function ChatView() {
   useEffect(() => {
     if (!speechSynthesisSupported) return;
     function pickVoice() {
-      const voices = window.speechSynthesis.getVoices();
-      if (voices.length === 0) return;
-      const preferred =
-        voices.find((v) => /natural|enhanced/i.test(v.name) && v.lang.startsWith("en")) ||
-        voices.find((v) => /natural|enhanced/i.test(v.name)) ||
-        voices.find((v) => v.lang.startsWith("en") && v.default) ||
-        voices.find((v) => v.lang.startsWith("en")) ||
-        voices[0];
-      preferredVoiceRef.current = preferred ?? null;
+      preferredVoiceRef.current = selectLocalVoice(window.speechSynthesis.getVoices());
     }
     pickVoice();
     window.speechSynthesis.onvoiceschanged = pickVoice;
@@ -333,29 +369,45 @@ export default function ChatView() {
     }
   }
 
-  function speak(text: string) {
-    if (!speakEnabled || !speechSynthesisSupported) return;
+  async function speak(text: string) {
+    if (!speakEnabled || !speechSynthesisSupported || !mediaAliveRef.current || document.visibilityState === "hidden") return;
     const cleaned = stripMarkdownForSpeech(text);
     if (!cleaned) return;
+    if (cleaned.length > 5000) { setVoiceError("This reply is too long for local playback. Read the text instead."); return; }
+    const epoch = mediaEpochRef.current;
+    try {
+      const level = await mediaPermission("voice_output");
+      if (epoch !== mediaEpochRef.current || !mediaAliveRef.current) return;
+      outputPermissionRef.current = { level, checked: Date.now() };
+      if (level === "ask_first") { setBlockedSpeechText(cleaned); return; }
+    } catch { if (epoch === mediaEpochRef.current) setVoiceError("Voice output is unavailable or disabled."); return; }
+    preferredVoiceRef.current = selectLocalVoice(window.speechSynthesis.getVoices());
+    if (!preferredVoiceRef.current) { setVoiceError("No on-device voice is available. Text replies remain available."); return; }
     setBlockedSpeechText(null);
+    activeUtteranceRef.current = null;
     window.speechSynthesis.cancel();
     // Local to this call (not React state) so the watchdog below always
     // checks the true outcome of *this* utterance, not a stale render's
     // isSpeaking value from before onstart had a chance to fire.
     let started = false;
     const utterance = new SpeechSynthesisUtterance(cleaned);
-    if (preferredVoiceRef.current) utterance.voice = preferredVoiceRef.current;
+    utterance.voice = preferredVoiceRef.current;
+    activeUtteranceRef.current = utterance;
     utterance.rate = 0.97;
     utterance.onstart = () => {
+      if (activeUtteranceRef.current !== utterance || epoch !== mediaEpochRef.current) return;
       started = true;
       clearSpeechWatchdog();
       setIsSpeaking(true);
     };
     utterance.onend = () => {
+      if (activeUtteranceRef.current !== utterance) return;
+      activeUtteranceRef.current = null;
       clearSpeechWatchdog();
       setIsSpeaking(false);
     };
     utterance.onerror = (event) => {
+      if (activeUtteranceRef.current !== utterance) return;
       clearSpeechWatchdog();
       setIsSpeaking(false);
       // "not-allowed" is the spec value for autoplay/gesture-policy
@@ -372,31 +424,47 @@ export default function ChatView() {
     // and no explanation.
     clearSpeechWatchdog();
     speechWatchdogRef.current = setTimeout(() => {
-      if (!started) setBlockedSpeechText(cleaned);
+      if (!started && activeUtteranceRef.current === utterance && epoch === mediaEpochRef.current && mediaAliveRef.current) setBlockedSpeechText(cleaned);
     }, SPEECH_START_WATCHDOG_MS);
   }
 
   function retryBlockedSpeech() {
-    if (!blockedSpeechText) return;
+    if (!blockedSpeechText || !mediaAliveRef.current || document.visibilityState === "hidden") return;
+    const permission = outputPermissionRef.current;
+    if (!permission || Date.now() - permission.checked > 5000) {
+      const epoch = mediaEpochRef.current;
+      void mediaPermission("voice_output").then((level) => {
+        if (epoch !== mediaEpochRef.current || !mediaAliveRef.current) return;
+        outputPermissionRef.current = { level, checked: Date.now() };
+        setVoiceError("Voice permission refreshed. Tap to play again.");
+      }).catch(() => { setBlockedSpeechText(null); setVoiceError("Voice output is unavailable or disabled."); });
+      return;
+    }
+    preferredVoiceRef.current = selectLocalVoice(window.speechSynthesis.getVoices());
+    if (!preferredVoiceRef.current) { setBlockedSpeechText(null); setVoiceError("No on-device voice is available."); return; }
     const cleaned = blockedSpeechText;
     setBlockedSpeechText(null);
     // Called directly from a click handler, so this speak() call is
     // synchronously inside the user gesture that triggered it — the one
     // guarantee mobile browsers require for audio to actually start.
+    activeUtteranceRef.current = null;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleaned);
-    if (preferredVoiceRef.current) utterance.voice = preferredVoiceRef.current;
+    utterance.voice = preferredVoiceRef.current;
     utterance.rate = 0.97;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+    activeUtteranceRef.current = utterance;
+    utterance.onstart = () => { if (activeUtteranceRef.current === utterance) setIsSpeaking(true); };
+    utterance.onend = utterance.onerror = () => { if (activeUtteranceRef.current === utterance) { activeUtteranceRef.current = null; setIsSpeaking(false); } };
     window.speechSynthesis.speak(utterance);
   }
 
   function handleSpeakerClick() {
+    stopListening();
+    activeUtteranceRef.current = null;
+    clearSpeechWatchdog();
+    window.speechSynthesis.cancel(); // also cancel queued audio before onstart
+    setIsSpeaking(false);
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
       return;
     }
     setBlockedSpeechText(null);
@@ -424,71 +492,70 @@ export default function ChatView() {
     }, SILENCE_STOP_MS);
   }
 
+  function stopLocalMedia() {
+    stopListening();
+    activeUtteranceRef.current = null;
+    if (speechSynthesisSupported) window.speechSynthesis.cancel();
+    clearSpeechWatchdog();
+    setIsSpeaking(false);
+    setBlockedSpeechText(null);
+    outputPermissionRef.current = null;
+  }
+
   function stopListening() {
+    mediaEpochRef.current++;
     clearSilenceTimer();
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // already stopped
-    }
-    // Belt-and-suspenders: onend should fire and do this too, but a tap-to-stop
-    // must always feel immediate regardless of current recognition internal state.
+    if (voiceDeadlineRef.current) clearTimeout(voiceDeadlineRef.current);
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    try { recognition?.abort(); } catch { /* already ended */ }
     setListening(false);
   }
 
-  function startListening() {
+  async function startListening() {
+    stopListening();
+    activeUtteranceRef.current = null;
+    clearSpeechWatchdog();
+    window.speechSynthesis?.cancel(); // explicit barge-in; no model/tool replay
+    setIsSpeaking(false);
+    setBlockedSpeechText(null);
     setVoiceError(null);
-    const recognition = new SpeechRecognitionCtor();
-    recognition.lang = VOICE_LANG;
-    recognition.interimResults = true;
-    recognition.continuous = true;
-
-    let finalTranscript = "";
-    const baseInput = input.trim();
-
-    recognition.onresult = (event: any) => {
-      armSilenceTimer();
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const result = event.results[i];
-        if (result.isFinal) {
-          finalTranscript += (finalTranscript ? " " : "") + result[0].transcript;
-        } else {
-          interim += result[0].transcript;
+    const epoch = mediaEpochRef.current;
+    setListening(true); // a second tap also cancels pending capability checks
+    try {
+      const [settings] = await Promise.all([getPersonaSettings(), mediaPermission("voice_input")]);
+      if (settings.voice_mode === "off") throw new Error("Voice input is turned off in Settings.");
+      const recognition = await prepareLocalRecognition(SpeechRecognitionCtor, VOICE_LANG);
+      if (epoch !== mediaEpochRef.current || !mediaAliveRef.current || document.visibilityState === "hidden") { recognition.abort(); return; }
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      let finalTranscript = "";
+      const baseInput = input.trim();
+      recognition.onresult = (event: any) => {
+        if (epoch !== mediaEpochRef.current || recognitionRef.current !== recognition) return;
+        armSilenceTimer();
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalTranscript += (finalTranscript ? " " : "") + event.results[i][0].transcript;
+          else interim += event.results[i][0].transcript;
         }
-      }
-      const pieces = [baseInput, finalTranscript, interim].filter(Boolean);
-      setInput(pieces.join(" "));
-    };
-
-    recognition.onerror = (event: any) => {
-      clearSilenceTimer();
-      if (event.error === "no-speech") {
-        setVoiceError("Didn't catch any speech — try again.");
-      } else if (event.error === "audio-capture") {
-        setVoiceError("No microphone found.");
-      } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        setVoiceError("Microphone access was denied.");
-      } else {
-        setVoiceError(`Voice input error: ${event.error}`);
-      }
-      setListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognition.onend = () => {
-      clearSilenceTimer();
-      setListening(false);
-      recognitionRef.current = null;
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
-    // Also arm on start, not just after the first result — otherwise a session
-    // with genuinely zero speech would rely solely on the no-speech error event,
-    // which not all browsers fire promptly.
-    armSilenceTimer();
+        setInput([baseInput, finalTranscript, interim].filter(Boolean).join(" ")); // draft only; never auto-send
+      };
+      recognition.onerror = () => {
+        if (epoch !== mediaEpochRef.current) return;
+        stopListening();
+        setVoiceError("On-device voice input stopped. Check microphone access or use typing.");
+      };
+      recognition.onend = () => { if (recognitionRef.current === recognition) stopListening(); };
+      recognitionRef.current = recognition;
+      recognition.start();
+      armSilenceTimer();
+      voiceDeadlineRef.current = setTimeout(stopListening, 30000);
+    } catch (error) {
+      if (epoch !== mediaEpochRef.current || !mediaAliveRef.current) return;
+      stopListening();
+      setVoiceError(error instanceof Error ? error.message : "On-device voice input is unavailable.");
+    }
   }
 
   function toggleListening() {
@@ -504,10 +571,10 @@ export default function ChatView() {
       stopListening();
       return;
     }
-    startListening();
+    void startListening();
   }
 
-  function handleFilesSelected(fileList: FileList | null) {
+  function handleFilesSelected(fileList: FileList | File[] | null) {
     if (!fileList || fileList.length === 0) return;
     const combined = [...attachedFiles, ...Array.from(fileList)];
     const totalBytes = combined.reduce((sum, f) => sum + f.size, 0);
@@ -518,17 +585,24 @@ export default function ChatView() {
       return;
     }
     setAttachmentError(null);
+    setAnalyzeMedia(false);
     setAttachedFiles(combined);
   }
 
   function removeAttachedFile(index: number) {
+    setAnalyzeMedia(false);
     setAttachedFiles((prev) => prev.filter((_, i) => i !== index));
     setAttachmentError(null);
   }
 
   async function handleSend() {
+    stopLocalMedia();
+    setShowCamera(false);
+    const responseEpoch = mediaEpochRef.current;
     const text = input.trim();
     if ((!text && attachedFiles.length === 0) || sending) return;
+    const analyzeThisTurn = analyzeMedia;
+    setAnalyzeMedia(false);
     const filesToSend = attachedFiles;
     setInput("");
     setAttachedFiles([]);
@@ -566,11 +640,12 @@ export default function ChatView() {
     setMessages((prev) => [...prev, optimisticUser]);
 
     if (filesToSend.length > 0) {
-      const result = await runSendWithFiles(text, provider, filesToSend, conversationId);
+      const result = await runSendWithFiles(text, provider, filesToSend, conversationId, analyzeThisTurn);
       if (!result) return;
+      if (responseEpoch === mediaEpochRef.current) expectedReplyConversationRef.current = result.conversation_id;
       selectConversation(result.conversation_id);
       setMessages((prev) => [...prev, { ...result.message, memory_update: null }]);
-      speak(result.message.content);
+      if (responseEpoch === mediaEpochRef.current) void speak(result.message.content);
       refreshConversations();
       return;
     }
@@ -581,6 +656,7 @@ export default function ChatView() {
     if (localIntelligenceEnabled && (provider === "auto" || provider === "ollama")) {
       const result = await runSend(text, provider, conversationId, goalId || undefined);
       if (!result) return;
+      if (responseEpoch === mediaEpochRef.current) expectedReplyConversationRef.current = result.conversation_id;
       selectConversation(result.conversation_id);
       setMessages((prev) => [
         ...prev,
@@ -604,7 +680,7 @@ export default function ChatView() {
           created_at: new Date().toISOString(),
         },
       ]);
-      speak(result.content);
+      if (responseEpoch === mediaEpochRef.current) void speak(result.content);
       refreshConversations();
       return;
     }
@@ -651,6 +727,7 @@ export default function ChatView() {
           );
         },
         onDone: (data: StreamDoneEvent) => {
+          if (responseEpoch === mediaEpochRef.current) expectedReplyConversationRef.current = data.conversation_id;
           selectConversation(data.conversation_id);
           setMessages((prev) =>
             prev.map((m) =>
@@ -677,7 +754,7 @@ export default function ChatView() {
                 : m
             )
           );
-          speak(data.content);
+          if (responseEpoch === mediaEpochRef.current) void speak(data.content);
           refreshConversations();
           setIsStreaming(false);
           streamAbortRef.current = null;
@@ -925,6 +1002,12 @@ export default function ChatView() {
               {attachmentError}
             </div>
           )}
+          {attachedFiles.some((f) => /^(image|audio|video)\//.test(f.type)) && (
+            <label className="mb-2 flex items-center gap-2 text-xs text-zinc-300">
+              <input type="checkbox" checked={analyzeMedia} onChange={(e) => setAnalyzeMedia(e.target.checked)} />
+              Analyse media locally on Send (up to 30 seconds; videos use at most two visual samples)
+            </label>
+          )}
           {visionWarning && (
             <div className="mb-2 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-1.5 text-xs text-amber-300">
               ⚠ {visionWarning}
@@ -935,6 +1018,8 @@ export default function ChatView() {
               {voiceError}
             </div>
           )}
+          {showCamera && <LocalCamera key={conversationId ?? "new"} visionAvailable={visionAvailable === true}
+            onAttach={(file) => handleFilesSelected([file])} onClose={() => setShowCamera(false)} />}
           {blockedSpeechText && (
             <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-900 bg-amber-950/30 px-3 py-1.5 text-xs text-amber-200">
               <span>Your browser blocked automatic audio.</span>
@@ -987,6 +1072,7 @@ export default function ChatView() {
               onAttachFile={() => fileInputRef.current?.click()}
               onToggleVoice={toggleListening}
               onGenerateImage={handleGenerateImage}
+              onOpenCamera={() => { stopLocalMedia(); setShowCamera(true); }}
               voiceUnavailableReason={voiceUnavailableReason}
               listening={listening}
               canGenerateImage={canGenerateImage}
@@ -994,7 +1080,7 @@ export default function ChatView() {
             />
             <textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => { if (listening) stopListening(); setInput(e.target.value); }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
