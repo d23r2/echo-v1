@@ -49,6 +49,17 @@ class ToolSpec:
 
 # Fixed reviewed pin of calculator + replay source, not an automatically trusted digest.
 _DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23cf29c"
+_REPORT_REVISION = "8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b"
+
+
+def _handle_report_preview(db: Session, input: dict) -> dict:
+    from app.services.report_preview import preview
+    return preview(input, expected_revision=_REPORT_REVISION, calculation_revision=_DECIMAL_REVISION)
+
+
+def _verify_report_preview(input: dict, output: dict) -> bool:
+    from app.services.report_preview import verify
+    return verify(input, output, expected_revision=_REPORT_REVISION, calculation_revision=_DECIMAL_REVISION)
 
 
 def _handle_decimal(db: Session, input: dict) -> dict:
@@ -119,6 +130,11 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("report_preview", "Markdown/CSV report preview", "Bounded supplied text and verified decimal cells; no export.",
+                 "report", _handle_report_preview, permission_key="code_execution", requires_confirmation=True,
+                 input_schema={"report_json": "str"}, durable=True, replay_safe=True, cacheable=False,
+                 output_keys=("contract", "markdown", "csv", "provenance", "receipt_sha256"),
+                 output_verifier=_verify_report_preview, contract_revision=_REPORT_REVISION, model_free=True),
         ToolSpec("decimal_calculate", "Bounded decimal calculation", "Pure decimal-l0/1 receipt; no arbitrary code.",
                  "mathematics", _handle_decimal, permission_key="code_execution",
                  input_schema={"operation": "str", "left": "str", "right": "str"},

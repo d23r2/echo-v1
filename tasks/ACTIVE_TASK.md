@@ -1,17 +1,58 @@
-# ECHO-STAB-015 — capability-gap assessment only
+# ECHO-STAB-015 — Phase02 deterministic report preview
 
-Status: Verified — owner-authorised independent local GAUGE-criteria acceptance PASS; uncommitted
+Status: Verified — independent Phase02 PASS; uncommitted
 Owner: User
 Role: Implementer
 Implementer: Codex
-Reviewer: Codex independent bounded assessment and Phase01 planning reviewer (/root/task15_assessment_review)
+Reviewer: /root/task15_phase02_review (separate read-only context)
 Base branch: master
-Base commit: 24c08d14e262265195e7c5b590a4d9b41974619d
-Branch: codex/task15-phase01-decimal
-Worktree: C:/Users/newte/echo v1.worktrees/task15-capability-assessment
-Implementation: Bounded Phase01 authorised by latest owner instruction; no push/deployment/acquisitions
+Base commit: dbc6f7f1710d6bc66311fb862925fa593d2a21ae
+Branch: codex/task15-phase02-report-preview
+Worktree: C:/Users/newte/echo v1.worktrees/task15-report-preview
+Implementation: Owner-approved Phase02 local commit only; no push/deployment/external calls/dependencies
+
+## Current Phase02 authority, scope and implementation map
+
+Local commit map (owner approved): hash-check frozen source/tests/PLAN and saved
+68-test/GFM/security evidence; stage only six allowed paths, commit locally,
+then verify exact immutable blobs and save protected commit/evidence receipt.
+No source changes, repeated tests, push, merge, deployment or Phase03 authorised.
+
+Owner approves bounded deterministic Markdown/CSV preview against merged PR15.
+This section supersedes historical Phase01/assessment authority and allowed paths
+below; history remains preserved. Primary private checkout and earlier worktrees
+are untouched. No other agent edits this worktree; independent reviewer reads only
+after handoff. Phase01 local independent PASS and historical external source-free
+HOLD remain separate; merge/tree evidence stays protected outside Git.
+
+Allowed paths: this task record, PROGRESS.md, backend/app/services/report_preview.py,
+backend/app/services/tool_registry.py, backend/tests/test_report_preview.py,
+docs/development/task15_phase02/PLAN.md. All other paths remain read-only.
+
+Map: define bounded JSON table/text and explicit embedded verified calculation
+cells; deterministic escaped Markdown/neutralised CSV and canonical receipt with
+fixed source revision; register using existing permission/zero-call/durable host;
+test hostile inputs, output tampering and Task13 authority/replay, then independent
+review. No general document framework, router, export path or automatic data lookup.
+
+Acceptance: strict size/type/shape/UTF8 limits, reject unknown/duplicate fields and
+truncation; deterministic hashes and output verification; text marked unverified,
+only valid pinned decimal receipts labelled verified; Markdown injection escaped,
+CSV formulas neutralised with transformations recorded; no citations invented,
+unsupported citation/file/source inputs rejected. Existing registry confirmation,
+revocation/disabled tools, deadlines, cancellation, budgets and replay apply.
+
+Verification: existing Python3.12 venv, offline synthetic conftest, targeted new
+report + registry + skill/recovery + decimal tests; scoped Ruff, git diff --check
+and existing secret scanner as applicable. No full suite/frontend build (backend
+only), models, downloads or live data. Independent reviewer assesses exact diff and
+saved evidence; no self-approval. Stop Ready for review, then record reviewer verdict.
+Task14 deferrals/LEIA/Constitution/12R13/cloud-disabled/loopback safeguards unchanged.
 
 ## Objective and authority
+
+Historical sections below preserve Phase01/assessment evidence. Current authority,
+scope, branch and verification are the Phase02 block above and final checkpoint.
 
 Inventory existing engineering, mathematics, document, software and computer-control
 capabilities at the approved base. Prioritise reusable deterministic skills under
@@ -520,3 +561,121 @@ Local independent GAUGE-criteria PASS resolves the owner-approved local review
 route; historical external GAUGE HOLD remains an evidence-access verdict.
 After commit, save exact commit/tree and six-blob/evidence verification receipt
 under protected Task15/phase01/local-commit-01. No push, merge, deployment or Phase02.
+
+### Phase02 implementation evidence — current
+
+Added only report_preview.py and registry adapter/pin, synthetic report tests and
+Phase02 documentation/status. Existing Library register_item writes files/rows;
+preview therefore returns text through the existing host without calling it.
+Existing scientific_research.dossier/verify retain Atlas authority; this increment
+explicitly rejects citation/source/path fields and certifies no supplied prose.
+
+Initial new-file test run:56passed/3failed14.82s, all three fixture errors: output
+expansion below the cap; cancelled resume correctly raised; verifier changed after
+plan approval invalidated revision. Corrected fixtures without weakening assertions.
+Integrated run:145passed75.65s. Exact command (cwd isolated backend, existing
+C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -m):
+pytest tests/test_report_preview.py tests/test_tool_registry.py
+tests/test_calculation_receipts.py tests/test_phase01_adversarial.py
+tests/test_skill_execution.py tests/test_skill_recovery.py -q -p no:cacheprovider
+Environment HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false;
+existing conftest isolated disposable data/auth and external Python socket denial.
+
+Diff review caught9existing em-dash strings misdecoded by a local pin-edit command.
+Restored exact base strings with explicit UTF8; all existing registry function/class
+ASTs now match HEAD. Report module/test/new adapter bytes unchanged. One follow-up
+attempt used wrong root-relative path from backend; stopped that run, no PASS claim.
+Corrected final registry/recovery-only rerun:51passed44.07s (same offline environment,
+pytest tests/test_tool_registry.py tests/test_skill_execution.py
+tests/test_skill_recovery.py -q -p no:cacheprovider). Preserve all failure/interruption
+logs. The145pass integration run still covers unchanged report/arithmetic/adversarial
+bytes; final51pass run covers restored legacy registry/recovery code. Counts overlap.
+No full-suite or frontend gate (backend only). Scoped three-file Ruff and diff check
+PASS. Existing pwsh secret scanner with disposable alternate index652trackedfiles/
+24approvedsyntheticmatches, no likely secrets; real index unchanged. Final status
+docs add no credentials. Protected evidence: Task15/phase02 on secure D: location.
+
+### Phase02 implementation handoff / compact resume checkpoint
+
+Role Implementer; Ready for review, isolated codex/task15-phase02-report-preview at
+dbc6f7f1710d6bc66311fb862925fa593d2a21ae. Six allowed paths only; no source editing
+by another agent. Independent reviewer gets frozen review-snapshot-01 with files,
+actual tracked diff, base identity, linking manifest and145/51pass logs. Review
+without new tests or external calls unless a confirmed gap invalidates evidence.
+Report source pin b24a997dc8a6722955d4b92be44d3bbb59d2792f0c5a195668e77b7e6f350753.
+Implementation stops now; do not self-approve. Next: independent bounded acceptance.
+No commit/push/deployment/dependencies/providers/live data or settings changes.
+Task14 deferrals and Constitution/LEIA/12R13 preserved. Phase01 merged via PR15;
+independent local PASS and historical external source-free HOLD remain attributed.
+
+### Phase02 independent review — Changes requested
+
+Reviewer directly matched all11manifestentries/sixfiles and recomputed fixed pin;
+reviewed actual parser/render/receipt/host logic and saved145/51pass evidence.
+Confirmed P2: bare protocol URLs remain unchanged and GFM can create active links;
+explicit link/HTML tests missed this. No other material in-scope finding. Review
+used source only, no tests/externalcalls/edits. Fix map: escape colon/slash/at-sign
+syntax in Markdown values, add bare URL/email regression, use installed GFM renderer
+to verify no anchor/image elements, repin and run report-targeted checks only.
+Then frozen delta and saved evidence go to same independent reviewer for rereview.
+
+### Phase02 autolink correction handoff
+
+Backslash-only fix yielded62passing Python tests but actual installed ReactMarkdown/
+remark-gfm renderer still linked email/www after decoding. It was not accepted.
+Final correction renders supplied text in literal code spans using longer-than-input
+backtick delimiters; pipe/LF/tab become inert entities outside spans. Safe display
+of HTML/link syntax and table structure now validated in the actual installed stack.
+Final report pin8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b.
+
+Same offline backend command/environment as above, only tests/test_report_preview.py
+-q -p no:cacheprovider:68passed14.45s (literal-report-final.log). Includes final
+numeric receipt/forgery, permissions/zero-calls/deadlines and durable report checks.
+Existing145integration/51legacy passes retained narrowly; shared host unchanged.
+No unrelated suite repeated. Scoped Ruff and git diff --check PASS.
+Standalone local verification used existing primary frontend node_modules only:
+ReactMarkdown + remark-gfm + react-dom/server renderToStaticMarkup. Baseline synthetic
+URLs produced3anchors; final report including backtick/pipe/newline traps produced
+0anchors/0images/0scripts. gfm-renderer-verification.json and synthetic HTML/Markdown
+are protected evidence, no app/browser/provider/network activity or dependency install.
+Formatter source/tests and registry pin frozen for focused independent rereview.
+
+### Phase02 reviewer report / final resume checkpoint
+
+Independent reviewer /root/task15_phase02_review returned **Verified / PASS —
+bounded Phase02 acceptance**. P2 autolink finding resolved; no further material
+findings. Direct read/hash inspection matched15snapshot02entries and all6current
+scoped files; recomputed pin matches8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b.
+Reviewer inspected actual saved GFM output:3baselineanchors,0finalanchors/images/
+scripts. Saved68passed14.45s covers final report/host integration; prior145/51
+passes apply only to unchanged code and overlap. Scanner652files/24synthetic,
+no likely secrets. Reviewer performed no tests/imports/edits/externalcalls.
+
+Protected Task15/phase02/INDEPENDENT_REVIEW.md records the attributed verdict;
+review-snapshot-02 is the frozen code/test/evidence anchor. Only task/PROGRESS
+workflow wording updated after rereview; no source, tests, dependency or pin change.
+Six allowed paths changed; isolated branch codex/task15-phase02-report-preview,
+base dbc6f7f1710d6bc66311fb862925fa593d2a21ae. Real index empty; no commit/push.
+No runtime deployment/cloud/remote activation or private data reads/writes.
+
+Limitations: supplied text unverified; citations/source lookup and disk/Library
+export unsupported, formatter-only text via existing authenticated JSON APIs;
+literal Markdown formatting, CSV formula prefixes recorded. Synthetic rendering
+evidence is not a live device/frontend build claim. Hashes not signatures; existing
+cooperative deadlines/cancellation are not process preemption/OS sandboxing.
+Task14 deferred gates and Phase01 local PASS/external historical HOLD retained.
+Next: await owner checkpoint/publication/next-scope instruction. Do not auto-start
+Phase03, later tasks, acquisitions, deployment, provider calls or full suites.
+
+### Approved Phase02 local implementation commit
+
+Owner authorises isolated implementation commit on this branch. Preserve final
+independent PASS, literal-span/GFM and CSV formula safeguards, fixed revision pin,
+explicit citation verification/file export deferrals and all12R13/Task14 limits.
+Only task/PROGRESS authority wording changes after independent review; the three
+source/test files and PLAN must match review-snapshot-02 exactly. Saved68pass log,
+actual synthetic GFM evidence and final scanner remain applicable via their hashes.
+Commit verification receipt will record immutable commit/tree and blob bindings
+under protected Task15/phase02/local-commit-01, without putting raw evidence in Git.
+Stop after local checkpoint: publication requires separate approval; no Phase03.
