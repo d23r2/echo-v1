@@ -53,6 +53,19 @@ _DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23
 _REPORT_REVISION = "8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b"
 _INSPECTION_REVISION = "d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b"
 _ENGINEERING_REVISION = "13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58"
+_SCENARIO_REVISION = "3f4a5b262e34e9b6f26d605bd09ef2db43b1673baba5f7b221288c0340aa19f1"
+
+
+def _handle_scenario_report(db: Session, input: dict) -> dict:
+    from app.services.scenario_report import render
+    return render(input, expected_revision=_SCENARIO_REVISION, calculation_revision=_DECIMAL_REVISION,
+                  engineering_revision=_ENGINEERING_REVISION, report_revision=_REPORT_REVISION)
+
+
+def _verify_scenario_report(input: dict, output: dict) -> bool:
+    from app.services.scenario_report import verify
+    return verify(input, output, expected_revision=_SCENARIO_REVISION, calculation_revision=_DECIMAL_REVISION,
+                  engineering_revision=_ENGINEERING_REVISION, report_revision=_REPORT_REVISION)
 
 
 def _handle_engineering(db: Session, input: dict) -> dict:
@@ -155,6 +168,11 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("dc_sweep_report", "DC power scenario report", "At most eight supplied current scenarios, verified DC arithmetic and safe preview; no design certification.",
+                 "engineering", _handle_scenario_report, permission_key="code_execution", requires_confirmation=True,
+                 input_schema={"scenario_json": "str"}, durable=True, replay_safe=True, cacheable=False,
+                 output_keys=("contract", "scenarios", "report", "receipt_sha256"),
+                 output_verifier=_verify_scenario_report, contract_revision=_SCENARIO_REVISION, model_free=True),
         ToolSpec("engineering_calculate", "Bounded engineering calculation", "Exact metric prefixes or DC watts from volts/amperes; no design certification.",
                  "engineering", _handle_engineering, permission_key="code_execution", requires_confirmation=True,
                  input_schema={"engineering_json": "str"}, durable=True, replay_safe=True, cacheable=False,
