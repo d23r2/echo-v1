@@ -1,15 +1,52 @@
-# ECHO-STAB-015 — Phase02 deterministic report preview
+# ECHO-STAB-015 — Phase03 read-only repository inspection
 
-Status: Verified — independent Phase02 PASS; uncommitted
+Status: Verified — independent Phase03 PASS; local checkpoint commit approved
 Owner: User
 Role: Implementer
 Implementer: Codex
-Reviewer: /root/task15_phase02_review (separate read-only context)
+Reviewer: /root/task15_phase03_review (separate read-only context)
 Base branch: master
-Base commit: dbc6f7f1710d6bc66311fb862925fa593d2a21ae
-Branch: codex/task15-phase02-report-preview
-Worktree: C:/Users/newte/echo v1.worktrees/task15-report-preview
-Implementation: Owner-approved Phase02 local commit only; no push/deployment/external calls/dependencies
+Base commit: 5f1a162ec145fa73c077a26e45de5d6a3c462bed
+Branch: codex/task15-phase03-repository-inspection
+Worktree: C:/Users/newte/echo v1.worktrees/task15-repository-inspection
+Implementation: Owner-approved Phase03 local commit only; no push/deployment/external calls/dependencies
+
+## Current Phase03 authority, scope and implementation map
+
+Local commit map (owner approved): verify six frozen implementation/test/PLAN
+files and210test/log bindings, stage only8allowedpaths, commit locally, then verify
+immutable blobs/source pin and save protected commit receipt. Status wording only
+changes after review; no tests repeated or implementation changes. No publication.
+
+Latest owner approves bounded reusable read-only repository inspection at merged
+PR16. This block supersedes historical Phase01/02 scope below; history is retained.
+Implementer Codex; no other agent edits this new isolated worktree. Independent
+read-only reviewer follows frozen handoff. Primary/private prior worktrees untouched.
+
+Allowed paths: tasks/ACTIVE_TASK.md, PROGRESS.md,
+backend/app/services/repository_inspection.py, backend/app/services/tool_registry.py,
+backend/app/services/skill_execution.py, backend/app/services/maintenance_code_access.py,
+backend/tests/test_repository_inspection.py, docs/development/task15_phase03/PLAN.md.
+
+Map: reuse owner ApprovedRepository, maintenance reads and existing permission keys;
+add bounded scope-description/explicit-file metadata receipts with HEAD/policy/source
+bindings; add optional DB-context output verifier for fresh recovery authority and
+file hashes without changing old tool revisions; cap existing file reads at limit+1
+against file-growth races. No source output, broad scan, arbitrary root/argv, shell,
+test/build execution, new store or automatic live repository registration/activation.
+
+Acceptance: strict bounded JSON/selected paths and safe errors; existing containment,
+secret scans plus reparse/blocked-pattern checks; fixed read-only Git metadata only;
+approved branches, exact HEAD/policy and helper-source pin checked; receipts
+deterministic for same selected state, rehashed forgeries/stale source denied.
+Fresh permission/mode/enabled checks on dispatch and recovery, zero model budget,
+original deadlines/cancellation/attempts preserved. Cache off, no blind stale replay.
+
+Verification: existing isolated/offline backend fixtures, synthetic temporary repos,
+new inspection tests + directly affected maintenance/registry/skill/recovery and
+receipt regressions; scoped Ruff/diff/scanner, then independent review. No full-suite,
+frontend gate (backend-only), models/acquisitions/cloud/live data/settings or Phase04.
+Reuse prior immutable evidence only where unchanged. Stop before publication.
 
 ## Current Phase02 authority, scope and implementation map
 
@@ -679,3 +716,101 @@ actual synthetic GFM evidence and final scanner remain applicable via their hash
 Commit verification receipt will record immutable commit/tree and blob bindings
 under protected Task15/phase02/local-commit-01, without putting raw evidence in Git.
 Stop after local checkpoint: publication requires separate approval; no Phase03.
+
+### Phase03 implementation checkpoint — current
+
+Owner-approved isolated base5f1a162ec145fa73c077a26e45de5d6a3c462bed, branch
+codex/task15-phase03-repository-inspection. Eight allowed paths; no other agent
+edits. Existing maintenance has read/hash/status/manifest/list helpers; adapter
+reuses safe reads/metadata Git rather than broad listing/status/source disclosure.
+Explicit scope digest + HEAD and <=16 selected files/16KiB each. Registry optional
+context verifier reuses attached ToolRun session; missing context fails closed.
+No existing tool revision keys added unless the new context verifier is present.
+Actual reads capped at limit+1, preserving original default call signature.
+Phase01/02 report/arithmetic/verifier bytes unchanged against approved base.
+
+Initial new-file run61passed/2setup-teardown errors43.54s: one Unicode payload's
+pytest-generated ID exceeded Windows32767-character environment-value limit before
+test execution. Fixed only explicit short IDs; input/assertion unchanged. Initial
+lint test formatting/unused import corrected before running. Integrated run pending.
+Exact command cwd isolated backend, existing primary backend/.venv Python3.12:
+python -m pytest tests/test_repository_inspection.py tests/test_supervised_maintenance.py
+tests/test_supervised_maintenance_adversarial.py tests/test_tool_registry.py
+tests/test_skill_execution.py tests/test_skill_recovery.py
+tests/test_calculation_receipts.py tests/test_report_preview.py -q -p no:cacheprovider
+Environment HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false;
+existing conftest redirects disposable auth/SQLite/Chroma/attachments and denies
+external Python sockets. Only synthetic temporary repos written by new tests.
+Scoped five-file Ruff and git diff --check PASS. No frontend/full-suite/model runs.
+Protected evidence Task15/phase03 on secure D:. No commit/push/deployment.
+
+Confirmed integration correction map:257-case run256passed/1failed159.43s. Existing
+legacy-revision test identified the new second verifier field as an old-style tool.
+Reuse existing output_verifier with optional verifier_uses_db flag instead, preserving
+all assertions and old hash construction; no test exclusion/allowed-path expansion.
+Recheck affected registry/skill/receipt adapters; unchanged maintenance passes reused.
+
+### Phase03 implementation handoff / compact resume checkpoint
+
+Final affected integration:210passed115.32s. Same offline environment/venv/backend
+cwd; command above minus the two unchanged maintenance test files. Log:
+Task15/phase03/verifier-integration-final.log. Existing maintenance/containment
+checks from prior257-case run apply because only verifier metadata changed afterward.
+Counts overlap; no combined/full-suite/hosted-CI claim. Legacy revision assertion
+now passes unchanged. Existing output_verifier reused with verifier_uses_db only for
+new tool; old contract hash construction unchanged. No test deletion/skip/weakening.
+
+Final five-file scoped Ruff and git diff --check PASS. Scanner rerun on final source
+below, using existing pwsh/alternate disposable index, no real staging. No frontend
+build applicable (backend only), no model/network/provider/remote checks.
+Fixed inspected helper pin d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b.
+Freeze8allowedpaths plus logs and manifest in protected phase03/review-snapshot-01.
+Next independent read-only review of actual code/diff/evidence; implementation stops.
+No commits/push/deployment/acquisitions/settings/data changes. Preserve private
+worktrees, merged Phase01/02 guarantees, Task14 gates, LEIA/Constitution/12R13.
+
+### Phase03 reviewer report / final resume checkpoint
+
+Independent reviewer /root/task15_phase03_review returned **Verified / PASS —
+bounded Phase03 acceptance**, no material findings. Directly inspected actual final
+diff/new files, maintenance/permission and recovery interfaces. All13frozen manifest
+entries and8current scoped files match; tracked diff equals snapshot tracked.patch.
+Independently recomputed pin matchesd1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b.
+
+Verified explicit selections/containment/private paths/bounded reads/metadata-only
+output; HEAD/policy/source binding and fresh authority/receipt recomputation; attached
+session recovery context/missing-context denial/old revisions/cacheoff; existing
+zero-model, confirmation/deadlines/cancellation/attempts/leases preserved.
+Saved210passed115.32s evidence accepted; prior256passes apply narrowly to unchanged
+maintenance paths, final run covers corrected verifier. Counts overlap. Scanner
+655files/24synthetic/no likelysecrets. Reviewer ran no tests/imports/app/external
+calls or edits. Lint/diff results remain actual implementer evidence, not reruns.
+
+Protected phase03/INDEPENDENT_REVIEW.md records verdict; review-snapshot-01 remains
+source/test/evidence anchor. Only task/PROGRESS status updated after review; no
+implementation or pin changes. Eight allowed paths, real index empty/uncommitted.
+Branch codex/task15-phase03-repository-inspection; base5f1a162e. No private primary
+checkout or live settings/data touched. Existing maintenance flags remain required,
+no live repository or executable skill installed/activated by these source changes.
+
+Limits: selected-file metadata only; broad discovery/status/source export and
+arbitrary roots/commands deferred. Filename classifications not test results or
+dependency audits. No full-suite/frontend/hosted/live acceptance claimed. Cooperative
+filesystem/deadline checks not atomic OS snapshots/preemption; hashes not signatures.
+Preserve Phase01/02 injection/receipt guarantees, citation/export deferrals, Task14
+gates and Constitution/LEIA/12R13/cloud-disabled/loopback. OverallTask15 not Completed.
+Next: await owner checkpoint/publication/next-scope instruction. No automatic commit,
+push, acquisitions, deployment, provider calls or later-phase work.
+
+### Approved Phase03 local implementation commit
+
+Owner authorises isolated local checkpoint only. Preserve independent PASS,
+containment/permission revalidation/recovery/zero-call/original deadline controls,
+private changes, deferred gates and12R13. Six implementation/test/PLAN files must
+match review-snapshot-01; saved210passed115.32s log and scanner hashes retain their
+binding. Only task/PROGRESS authority wording updated after independent review.
+Exact immutable commit/tree and file/evidence bindings will be saved under protected
+Task15/phase03/local-commit-01/COMMIT_VERIFICATION.json, outside Git.
+Next: await separate publication approval. No push/merge/acquisitions/deployment,
+provider calls, runtime/data/settings changes or Phase04.

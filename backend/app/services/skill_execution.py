@@ -16,7 +16,7 @@ from datetime import timedelta
 
 from sqlalchemy import case, or_
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app import schemas
 from app.models import Plan, PlanDependency, PlanStep, SkillPattern, ToolRun, _now
@@ -44,6 +44,8 @@ def tool_revision(name: str) -> str:
         contract["contract_revision"] = spec.contract_revision
     if spec.model_free:
         contract["model_free"] = True
+    if spec.verifier_uses_db:
+        contract["verifier_uses_db"] = True
     return digest(contract)
 
 
@@ -158,7 +160,7 @@ def _verified(run: ToolRun | None, spec, fingerprint: str) -> bool:
                 and isinstance(run.output_json, dict) and run.output_json.get("available") is not False
                 and all(k in run.output_json for k in spec.output_keys)
                 and run.verified_output_hash == digest(run.output_json)
-                and registry.output_verified(spec, run.input_json, run.output_json))
+                and registry.output_verified(spec, run.input_json, run.output_json, db=object_session(run)))
 
 
 def _process_birth(pid: int) -> str | None:

@@ -1,5 +1,20 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-12 — Task15 Phase03 selected repository inspection (independently verified)
+
+Added metadata-only repository_inspect adapter over existing ApprovedRepository,
+maintenance reads, permissions and Task13 records. Explicit selected paths bind
+HEAD/scope and helper-source revision; fresh database-context verification checks
+recovery authority and file hashes. No source text, broad scan or arbitrary commands.
+Existing read service caps actual reads against growth; adapter denies reparse
+paths and private/generated segments. Zero-model, deadline/cancellation and receipt
+boundaries reuse12R13; cache remains off. No live registration/activation, data/settings
+changes, dependency, provider or deployment. Final210affected checks passed; prior
+maintenance evidence reused narrowly. Independent read-only review PASS, no material
+findings. Lint/diff/scanner passed; counts/limits in ACTIVE_TASK. Preserve Phase01/02
+and Task14 deferred gates. Owner approves isolated local checkpoint commit only;
+no push/merge/acquisitions/deployment or Phase04. Commit binding in protected evidence.
+
 ## 2026-12-11 — Task15 Phase02 bounded report preview (independently verified)
 
 Added deterministic report-preview/1 through existing registry and Task13 records:

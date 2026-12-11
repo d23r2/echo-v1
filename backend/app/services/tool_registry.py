@@ -42,14 +42,26 @@ class ToolSpec:
     replay_safe: bool = False
     cacheable: bool = False
     output_keys: tuple[str, ...] = ()
-    output_verifier: Callable[[dict, dict], bool] | None = None
+    output_verifier: Callable[..., bool] | None = None
     contract_revision: str | None = None
     model_free: bool = False
+    verifier_uses_db: bool = False
 
 
 # Fixed reviewed pin of calculator + replay source, not an automatically trusted digest.
 _DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23cf29c"
 _REPORT_REVISION = "8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b"
+_INSPECTION_REVISION = "d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b"
+
+
+def _handle_repository_inspection(db: Session, input: dict) -> dict:
+    from app.services.repository_inspection import inspect
+    return inspect(db, input, expected_revision=_INSPECTION_REVISION)
+
+
+def _verify_repository_inspection(db: Session, input: dict, output: dict) -> bool:
+    from app.services.repository_inspection import verify
+    return verify(db, input, output, expected_revision=_INSPECTION_REVISION)
 
 
 def _handle_report_preview(db: Session, input: dict) -> dict:
@@ -84,12 +96,14 @@ def _tool_execution_scope(spec: ToolSpec, db: Session | None = None):
     return execution_scope(state=state, max_calls=0, db=db)
 
 
-def output_verified(spec: ToolSpec, input: dict, output: dict) -> bool:
+def output_verified(spec: ToolSpec, input: dict, output: dict, *, db: Session | None = None) -> bool:
     """Optional semantic boundary; existing tools retain their original contract."""
     if spec.output_verifier is None:
-        return True
+        return not spec.verifier_uses_db
     try:
-        with _tool_execution_scope(spec):
+        with _tool_execution_scope(spec, db):
+            if spec.verifier_uses_db:
+                return db is not None and spec.output_verifier(db, input, output) is True
             return spec.output_verifier(input, output) is True
     except Exception:  # noqa: BLE001 -- failed verifier never certifies output
         return False
@@ -130,6 +144,13 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("repository_inspect", "Read-only repository inspection", "Selected approved-file metadata; no source export or execution.",
+                 "engineering", _handle_repository_inspection, permission_key="supervised_maintenance_read_code",
+                 requires_confirmation=True, input_schema={"inspection_json": "str"},
+                 durable=True, replay_safe=True, cacheable=False, model_free=True,
+                 output_keys=("contract", "repository_id", "head", "approval_sha256", "files", "receipt_sha256"),
+                 output_verifier=_verify_repository_inspection, verifier_uses_db=True,
+                 contract_revision=_INSPECTION_REVISION),
         ToolSpec("report_preview", "Markdown/CSV report preview", "Bounded supplied text and verified decimal cells; no export.",
                  "report", _handle_report_preview, permission_key="code_execution", requires_confirmation=True,
                  input_schema={"report_json": "str"}, durable=True, replay_safe=True, cacheable=False,
@@ -281,7 +302,7 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
             if spec.model_free:
                 check_execution_deadline()
             output = spec.handler(db, input)
-            if not output_verified(spec, input, output):
+            if not output_verified(spec, input, output, db=db):
                 raise ValueError("Tool output failed semantic verification")
             if spec.model_free:
                 check_execution_deadline()
