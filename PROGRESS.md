@@ -1,5 +1,21 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-11 — Task15 Phase02 bounded report preview (independently verified)
+
+Added deterministic report-preview/1 through existing registry and Task13 records:
+supplied text tables plus explicit reverified decimal cells return escaped Markdown
+and formula-neutralised CSV with provenance and exact receipt hashes. Strict input/
+output bounds reject truncation and unsupported citations/paths. No files, Library
+items or Atlas content are retrieved/exported. Explicit confirmation/permissions,
+zero-model/deadline/cancellation/replay safeguards reuse existing host infrastructure.
+Initial integrated targeted run145passed; restored legacy registry/recovery51passed.
+Independent review found GFM autolinks; literal spans fixed them. Final68report/host
+checks passed and installed GFM produced0active links/images/scripts; independent
+rereview PASS. Counts overlap; full evidence in ACTIVE_TASK. Owner now approves
+isolated local implementation commit only. No dependencies, external calls, runtime
+changes, push/deployment or Phase03. Preserve all Task14 deferred gates and Phase01
+local PASS versus historical external source-free HOLD distinction.
+
 ## 2026-12-11 — Task15 Phase01 local decimal integration (independently verified)
 
 Owner-supplied decimal-l0/1 candidate and repaired adversarial suite now use the
