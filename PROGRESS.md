@@ -1,5 +1,17 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-12 — Task15 Phase04 bounded engineering quantities (independently verified)
+
+Added fixed metric/electrical prefix conversion and ideal DC P=V*I through existing
+Phase01 decimal arithmetic, registry and Task13 host. One operation prevents
+intermediate rounding; receipts bind units/rule/result/flags with independent
+arithmetic replay and fixed helper-source pin. Strict1024byteJSON/no expressions;
+existing permissions/confirmation, zero calls, deadlines and recovery retained.
+Single targeted run209passed86.35s, scoped lint/diff/scanner passed. Independent
+read-only review PASS, no material findings. No dependencies/external calls/live activation/deployment.
+Private changes and Phase01–03/Task14 deferrals remain. Owner approves isolated
+local Phase04 checkpoint commit; no push, deployment or next phase authorised.
+
 ## 2026-12-12 — Task15 Phase03 selected repository inspection (independently verified)
 
 Added metadata-only repository_inspect adapter over existing ApprovedRepository,

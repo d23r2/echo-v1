@@ -52,6 +52,17 @@ class ToolSpec:
 _DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23cf29c"
 _REPORT_REVISION = "8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b"
 _INSPECTION_REVISION = "d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b"
+_ENGINEERING_REVISION = "13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58"
+
+
+def _handle_engineering(db: Session, input: dict) -> dict:
+    from app.services.engineering_calculation import calculate
+    return calculate(input, expected_revision=_ENGINEERING_REVISION, calculation_revision=_DECIMAL_REVISION)
+
+
+def _verify_engineering(input: dict, output: dict) -> bool:
+    from app.services.engineering_calculation import verify
+    return verify(input, output, expected_revision=_ENGINEERING_REVISION, calculation_revision=_DECIMAL_REVISION)
 
 
 def _handle_repository_inspection(db: Session, input: dict) -> dict:
@@ -144,6 +155,11 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("engineering_calculate", "Bounded engineering calculation", "Exact metric prefixes or DC watts from volts/amperes; no design certification.",
+                 "engineering", _handle_engineering, permission_key="code_execution", requires_confirmation=True,
+                 input_schema={"engineering_json": "str"}, durable=True, replay_safe=True, cacheable=False,
+                 output_keys=("contract", "quantity", "arithmetic", "receipt_sha256"),
+                 output_verifier=_verify_engineering, contract_revision=_ENGINEERING_REVISION, model_free=True),
         ToolSpec("repository_inspect", "Read-only repository inspection", "Selected approved-file metadata; no source export or execution.",
                  "engineering", _handle_repository_inspection, permission_key="supervised_maintenance_read_code",
                  requires_confirmation=True, input_schema={"inspection_json": "str"},

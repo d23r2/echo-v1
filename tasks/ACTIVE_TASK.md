@@ -1,5 +1,122 @@
 # ECHO-STAB-015 — Phase03 read-only repository inspection
 
+## Current Phase04 authority and agent implementation notes
+
+Owner-approved isolated commit map: compare four frozen implementation/test/PLAN
+files and two saved logs with independent PASS manifest, stage only six allowed
+paths, commit locally, then compare immutable blobs after LF normalization and
+recompute pinned source from committed blobs. No tests, push or Phase05.
+
+Current authority: owner approves isolated local Phase04 commit only. Independent
+PASS and209test evidence remain applicable: four frozen implementation/test/PLAN
+files exactly match reviewed snapshot; both evidence hashes verified unchanged.
+Only two workflow documents changed after review. No source/test edits or reruns.
+Commit exactly six allowed paths; protected local-commit-01/COMMIT_VERIFICATION.json
+will bind immutable blobs, source pin and evidence to final commit. Stop after
+local checkpoint/publication-readiness report; no push/merge/acquisitions/deployment
+or Phase05. Existing numerical reuse, receipts,12R13 and design-certification
+deferrals remain unchanged. This block supersedes older no-commit instructions.
+
+Owner approves Phase04 implementation against f8eee390b62cd93e3a856561b790ec7cfe8ae7f5.
+Status: Verified — independent local PASS. Role Implementer: Codex; independent reviewer
+/root/task15_phase04_review (read-only separate context). Branch codex/task15-phase04-engineering; isolated worktree
+C:/Users/newte/echo v1.worktrees/task15-engineering-calculation. No concurrent editor.
+Prior Phase03 merged at f8eee390, exact tree36f1d9ef; eight hosted jobs passed.
+Primary/private checkout and previous uncommitted checkpoint remain untouched.
+
+Implementation map: add one bounded engineering_calculate adapter: exact-table
+metric/electrical conversions and DC P=V*I via one Phase01 arithmetic operation;
+reuse arithmetic replay, canonical receipts, fixed source pins and existing
+registry/Task13 execution/permission/deadline/recovery boundaries. Add synthetic
+tests for dimensions, rounding, forged receipts, source pins and host recovery;
+run affected offline tests/lint/scanner and independent read-only verification.
+Allowed paths: tasks/ACTIVE_TASK.md, PROGRESS.md, backend/app/services/tool_registry.py,
+backend/app/services/engineering_calculation.py, backend/tests/test_engineering_calculation.py,
+docs/development/task15_phase04/PLAN.md. Other paths read-only.
+Required context: AGENTS.md, canonical plan Task15/LEIA, DUAL_AGENT_WORKFLOW,
+DECISIONS, DEVELOPMENT.md, backend/tests/README.md, Phase01 PLAN/calculation_receipts,
+current registry and relevant skill/recovery tests. Read before implementation.
+No dependencies/acquisitions/external calls, commit/push/merge/deployment or Phase05.
+Preserve Constitution,12R13, cloud-disabled/loopback, private records and all deferred gates.
+Historical Phase01–03 authority below is retained, superseded by this block.
+
+### Phase04 implementation handoff and resume checkpoint
+
+Six allowed paths changed: engineering_calculation.py/new synthetic tests/PLAN,
+registry additions, this checkpoint and additive PROGRESS. No legacy source edits.
+Capability: one fixed-table prefix conversion or ideal DC volts*amperes calculation;
+one existing Phase01 multiply, scale6/half-even and truthful flags. Strict bounded
+1024byteJSON, exact mode keys/types, no duplicate fields, no expression/unit guessing.
+Metadata/quantity receipts bind parsed request/dimension/rule/units/policy, nested
+Phase01 arithmetic, fixed engineering+decimal source pins and canonical hashes.
+Existing independent rational replay rejects rehashed false arithmetic; reconstructed
+semantics reject unit relabelling. Existing permission/confirmation/zero-call scope,
+original deadlines/cancellation/budgets/attempts/leases/recovery reused; cacheoff.
+No live permissions/settings/SkillPattern rows changed. Registry registration only
+occurs through existing access flow; source not deployed. No new endpoint or UI.
+
+Actual verification (12December2026), Python C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe,
+cwd C:/Users/newte/echo v1.worktrees/task15-engineering-calculation/backend:
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+- python -m pytest tests/test_engineering_calculation.py tests/test_calculation_receipts.py
+  tests/test_tool_registry.py tests/test_skill_execution.py tests/test_skill_recovery.py
+  tests/test_report_preview.py -q:209passed86.35s. Single run, no failures/retries.
+  Protected D:/EchoSecureBackups/Task15/phase04-targeted.log.
+- python -m ruff check app/services/engineering_calculation.py app/services/tool_registry.py
+  tests/test_engineering_calculation.py:All checks passed.
+- git diff --check from isolated root:PASS.
+- ./scripts/check_secrets.ps1 from isolated root, disposable GIT_INDEX_FILE loaded
+  from HEAD + three new paths, real index untouched:658files/24approvedsynthetic/
+  no likelysecrets. Protected phase04-secret-scan.log. Later workflow prose contains
+  no credentials. No frontend changes/build needed; no full-suite/hosted/live claim.
+All43supported conversion pairs checked at three signed/tiny/maximum values via
+independent rational SI oracle; goldens check ties/zero/digit-discard/max product.
+Bounds, Unicode/types, duplicates, nested rehashing, revisions, effects, ambient and
+32concurrent calls; host disabled/revoked/confirmation, zero model dispatch, deadline,
+cancellation, receipt recovery and zero-attempt admission all covered.
+
+Engineering source pin13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58.
+Fixed Phase01 pin unchanged. Review pending. Next action: assess independent report,
+repair only confirmed in-scope findings and rerun only invalidated checks. Then stop
+before commit/publication/next phase. Protected review snapshot links source/logs.
+Limits: finite prefix table/DC only; input measurements/conditions unverified,
+no design certification, offset/compound units, arbitrary formulas, engineering
+report embedding/citation/export. Source reads host provenance; hashes not signatures,
+cooperative deadlines not hard preemption. All Task14 and12R13 limitations preserved.
+Rollback scoped module/tests/PLAN+registry additions only, retain historic receipts
+and user data; no dependencies/migration/live settings to undo. Full PLAN documents it.
+
+### Phase04 independent reviewer report / final resume checkpoint
+
+Reviewer /root/task15_phase04_review: **PASS — bounded Phase04 acceptance.
+No material findings.** Reviewer workflow map: record the completed verdict in
+this Phase04 block and PROGRESS, save the full protected report, preserve frozen
+implementation/tests/PLAN and all historical blocks; no further tests or review.
+
+Direct source review confirmed fixed dimensions/exact prefix factors, one decimal
+multiplication/final half-even quantisation, nested independent arithmetic replay
+and reconstructed dimensional semantics. Rehashed forgeries, changed units/flags/
+policy/request and wrong pins fail verification. Existing permission/confirmation,
+zero-model, original deadline/cancellation, recovery/attempt/lease controls remain.
+No shared host changes, dependencies, external calls or parallel storage.
+
+All six current scoped files and six snapshot copies matched review-snapshot-01/
+MANIFEST.json; both linked evidence log hashes matched. Independently recomputed
+engineering pin13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58.
+Saved targeted evidence:209passed86.35s. Scanner:658files/24approvedsyntheticmatches,
+no likelysecrets. Scoped Ruff/diff results accepted as implementer evidence, not
+reviewer reruns. No reviewer tests, application imports, edits during assessment
+or external calls; only the two workflow docs changed after the completed review.
+Implementation/tests/PLAN remain frozen; original manifest remains handoff anchor.
+Full attributed report:protected Task15/phase04/INDEPENDENT_REVIEW.md.
+
+Limits: finite prefix conversion/ideal DC arithmetic only; input measurements and
+operating conditions unverified. No design certification/export/live activation,
+full-suite/frontend/hosted-CI claim. Hashes are integrity checks, deadlines remain
+cooperative. Preserve all Task14/12R13 deferrals. Overall Task15 not Completed.
+Stop before commit/publication/next phase; await separate owner instruction.
+
 Status: Verified — independent Phase03 PASS; local checkpoint commit approved
 Owner: User
 Role: Implementer
