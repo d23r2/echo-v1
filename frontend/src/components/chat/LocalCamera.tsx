@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaPermission, stopMediaTracks } from "../../lib/localMedia";
 
 const pageHidden = () => document.visibilityState === "hidden";
 
 /** Local pixel preview/frame capture only. Upload is the existing explicit Send. */
 export default function LocalCamera({ onAttach, onClose, visionAvailable = false }: { onAttach: (file: File) => void; onClose: () => void; visionAvailable?: boolean }) {
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const setVideo = useCallback((node: HTMLVideoElement | null) => {
+    // React detaches refs before passive unmount cleanup can read the old node.
+    if (video.current && video.current !== node) video.current.srcObject = null;
+    video.current = node;
+  }, []);
   const stream = useRef<MediaStream | null>(null);
   const operation = useRef(0);
   const alive = useRef(true);
@@ -121,7 +126,7 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
   return <section aria-label="Local camera" className="mb-2 rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-200">
     <p>Preview stays on this device. Capture a frame, then choose Attach and Send to upload it.</p>
     <p className="mt-1 text-xs text-zinc-400">{visionAvailable ? "Choose local media analysis on Send for an unverified visual interpretation." : "Image understanding is unavailable until a supported local vision model is enabled."} No microphone or background recording.</p>
-    <video ref={video} muted playsInline onLoadedMetadata={() => {
+    <video ref={setVideo} muted playsInline onLoadedMetadata={() => {
       if (!alive.current || !stream.current || !video.current) return;
       if (video.current.videoWidth > 1920 || video.current.videoHeight > 1080) { stopAll(); setError("Camera resolution exceeds local preview limits."); }
       else setReady(video.current.videoWidth > 0 && video.current.videoHeight > 0);
