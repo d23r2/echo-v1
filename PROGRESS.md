@@ -1,5 +1,22 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-11 — Task15 Phase01 local decimal integration (independently verified)
+
+Owner-supplied decimal-l0/1 candidate and repaired adversarial suite now use the
+existing registry/Task13 run records. Arithmetic replay and a fixed helper-source
+pin reject rehashed forgeries; numeric execution/recovery enforces zero model
+calls with existing12R scopes. Legacy tool revisions, permissions, deadline and
+cancellation boundaries remain. Recovered74-test evidence is reused; final27
+affected numeric tests passed, including real process interruption/recovery.
+Independent local review caught late recovered-receipt acceptance; fixed with
+two reproducing regressions, then69affected numeric/skill/recovery tests passed.
+No dependencies, live data/settings, remote/cloud activation or deployment.
+Owner-authorised independent local GAUGE-criteria review directly inspected the
+frozen diff, manifests and synthetic replay evidence: PASS. Historical external
+source-free GAUGE HOLD remains separately attributed to limited evidence access.
+Owner approves isolated local implementation commit only; no push, deployment or
+further phase. See ACTIVE_TASK for exact evidence and protected commit receipt.
+
 ## 2026-12-05 — Resource admission and corrected Qwen source
 
 Controlled same-JPEG comparison proved the generic prompt exhausted128generated

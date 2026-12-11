@@ -33,11 +33,18 @@ def tool_revision(name: str) -> str:
     spec = registry.TOOLS.get(name)
     if spec is None or not spec.durable:
         raise ValueError("Tool has no reviewed durable execution contract")
-    return digest({"name": name, "implementation": inspect.getsource(spec.handler),
+    contract = {"name": name, "implementation": inspect.getsource(spec.handler),
                    "schema": spec.input_schema, "permission": spec.permission_key,
                    "risk": spec.risk_level, "confirm": spec.requires_confirmation,
                    "replay": spec.replay_safe, "cache": spec.cacheable,
-                   "outputs": spec.output_keys})
+                   "outputs": spec.output_keys}
+    # No new keys for legacy tools: existing approved revision digests stay stable.
+    if spec.output_verifier is not None or spec.contract_revision is not None:
+        contract["output_verifier"] = inspect.getsource(spec.output_verifier) if spec.output_verifier else None
+        contract["contract_revision"] = spec.contract_revision
+    if spec.model_free:
+        contract["model_free"] = True
+    return digest(contract)
 
 
 def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) -> dict:
@@ -150,7 +157,8 @@ def _verified(run: ToolRun | None, spec, fingerprint: str) -> bool:
     return bool(run and run.status == "completed" and run.execution_fingerprint == fingerprint
                 and isinstance(run.output_json, dict) and run.output_json.get("available") is not False
                 and all(k in run.output_json for k in spec.output_keys)
-                and run.verified_output_hash == digest(run.output_json))
+                and run.verified_output_hash == digest(run.output_json)
+                and registry.output_verified(spec, run.input_json, run.output_json))
 
 
 def _process_birth(pid: int) -> str | None:
@@ -327,7 +335,10 @@ def _resume_claimed(db, plan_id, token, confirm):
                               "dependencies": [db.get(PlanStep, d.from_step_id).execution_json.get("output_hash") for d in deps]})
         result = db.get(ToolRun, state.get("result_run")) if state.get("result_run") else None
         if step.status == "completed":
-            if not _verified(result, spec, fingerprint):
+            verified = _verified(result, spec, fingerprint)
+            if time.time() >= plan.execution_json["deadline"]:
+                return _stop(db, plan, "deadline_exceeded", token)
+            if not verified:
                 return _stop(db, plan, "checkpoint_integrity_failed", token)
             continue
         runs = [db.get(ToolRun, rid) for rid in state["runs"]]
@@ -336,7 +347,10 @@ def _resume_claimed(db, plan_id, token, confirm):
         if runs:
             last = runs[-1]
             # A crash between tool completion and step commit needs no redispatch.
-            if _verified(last, spec, fingerprint):
+            verified = _verified(last, spec, fingerprint)
+            if time.time() >= plan.execution_json["deadline"]:
+                return _stop(db, plan, "deadline_exceeded", token)
+            if verified:
                 _complete(db, step, last, False, plan_id, token)
                 continue
             if last.status == "pending":
