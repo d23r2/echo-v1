@@ -13,11 +13,13 @@ Action System (camera/voice foundations).
 import logging
 import time
 from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
 from app.models import Project, Task, ToolDefinition, ToolRun, _now
+from app.providers.base import ExecutionState, check_execution_deadline, current_execution, execution_scope
 from app.services import action_system, permission_center
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,46 @@ class ToolSpec:
     replay_safe: bool = False
     cacheable: bool = False
     output_keys: tuple[str, ...] = ()
+    output_verifier: Callable[[dict, dict], bool] | None = None
+    contract_revision: str | None = None
+    model_free: bool = False
+
+
+# Fixed reviewed pin of calculator + replay source, not an automatically trusted digest.
+_DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23cf29c"
+
+
+def _handle_decimal(db: Session, input: dict) -> dict:
+    from app.services.calculation_receipts import calculate
+    return calculate(input, expected_revision=_DECIMAL_REVISION)
+
+
+def _verify_decimal(input: dict, output: dict) -> bool:
+    from app.services.calculation_receipts import verify
+    return verify(input, output, expected_revision=_DECIMAL_REVISION)
+
+
+def _tool_execution_scope(spec: ToolSpec, db: Session | None = None):
+    if not spec.model_free:
+        return nullcontext()
+    # Zero calls cannot enlarge an outer budget. Use a separate zero-call state
+    # so a pure tool does not permanently clamp its caller's remaining budget.
+    state = ExecutionState(max_calls=0)
+    parent = current_execution()
+    if parent is not None:
+        state.deadline = min(state.deadline, parent.deadline)
+    return execution_scope(state=state, max_calls=0, db=db)
+
+
+def output_verified(spec: ToolSpec, input: dict, output: dict) -> bool:
+    """Optional semantic boundary; existing tools retain their original contract."""
+    if spec.output_verifier is None:
+        return True
+    try:
+        with _tool_execution_scope(spec):
+            return spec.output_verifier(input, output) is True
+    except Exception:  # noqa: BLE001 -- failed verifier never certifies output
+        return False
 
 
 def _camera_capture_placeholder(db: Session, input: dict) -> dict:
@@ -77,6 +119,14 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("decimal_calculate", "Bounded decimal calculation", "Pure decimal-l0/1 receipt; no arbitrary code.",
+                 "mathematics", _handle_decimal, permission_key="code_execution",
+                 input_schema={"operation": "str", "left": "str", "right": "str"},
+                 durable=True, replay_safe=True, cacheable=False,
+                 output_keys=("contract", "request", "policy", "result", "inexact", "rounded",
+                              "implementation_revision", "input_sha256", "receipt_sha256"),
+                 output_verifier=_verify_decimal, contract_revision=_DECIMAL_REVISION,
+                 model_free=True),
         ToolSpec("atlas_search", "Atlas memory search", "Search Atlas memory.", "memory", action_system._handle_search_atlas, input_schema={"query": "str"}),
         ToolSpec(
             "previous_conversation_search",
@@ -211,10 +261,19 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
         db.commit()
         return run
     try:
-        output = spec.handler(db, input)
+        with _tool_execution_scope(spec, db):
+            if spec.model_free:
+                check_execution_deadline()
+            output = spec.handler(db, input)
+            if not output_verified(spec, input, output):
+                raise ValueError("Tool output failed semantic verification")
+            if spec.model_free:
+                check_execution_deadline()
+                if deadline is not None and time.time() >= deadline:
+                    raise ValueError("deadline_exceeded")
         run.status = "completed"
         run.output_json = output
-        if prepared_run_id and isinstance(output, dict) and output.get("available") is not False and all(k in output for k in spec.output_keys):
+        if (prepared_run_id or spec.output_verifier is not None) and isinstance(output, dict) and output.get("available") is not False and all(k in output for k in spec.output_keys):
             from app.services.skill_execution import digest
             run.verified_output_hash = digest(output)
     except Exception as exc:  # noqa: BLE001
