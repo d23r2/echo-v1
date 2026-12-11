@@ -201,7 +201,7 @@ def list_repository_files(repository: ApprovedRepository, subpath: str = "") -> 
     return entries
 
 
-def read_repository_file(repository: ApprovedRepository, relative_path: str) -> FileContent:
+def read_repository_file(repository: ApprovedRepository, relative_path: str, *, max_bytes: int | None = None) -> FileContent:
     _check_mode(repository)
     resolved = _validate_and_resolve(repository, relative_path)
     if not resolved.exists():
@@ -210,9 +210,16 @@ def read_repository_file(repository: ApprovedRepository, relative_path: str) -> 
     if not stat_module.S_ISREG(st.st_mode):
         raise CodeAccessRejectedError("Not a regular file (device/pipe/socket/directory paths are rejected).")
     limit = get_settings().supervised_maintenance_max_read_bytes
+    if max_bytes is not None:
+        if type(max_bytes) is not int or max_bytes < 1:
+            raise CodeAccessRejectedError("Invalid read limit.")
+        limit = min(limit, max_bytes)
     if st.st_size > limit:
         raise CodeAccessRejectedError(f"File exceeds the {limit}-byte read limit.")
-    raw = resolved.read_bytes()
+    with resolved.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise CodeAccessRejectedError(f"File exceeds the {limit}-byte read limit.")
     if b"\x00" in raw[:_BINARY_SNIFF_BYTES]:
         raise CodeAccessRejectedError("Binary files are not readable by default.")
     text = raw.decode("utf-8", errors="replace")
