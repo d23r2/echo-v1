@@ -365,7 +365,10 @@ def resume(db: Session, plan_id: str, *, confirm: bool = False) -> dict:
     token = str(uuid.uuid4())
     _claim(db, plan_id, token)
     try:
-        return _resume_claimed(db, plan_id, token, confirm)
+        # Reuse isolated L0 enforcement without mutating a reasoning caller's state.
+        remaining_ms = max(0, (plan.execution_json["deadline"] - time.time()) * 1000)
+        with registry.l0_execution_scope(db, latency_ms=remaining_ms):
+            return _resume_claimed(db, plan_id, token, confirm)
     finally:
         db.rollback()
         db.query(Plan).filter(Plan.id == plan_id, Plan.execution_token == token).update(

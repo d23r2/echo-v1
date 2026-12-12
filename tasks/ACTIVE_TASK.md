@@ -1,3 +1,109 @@
+# ECHO-STAB-015 — bounded legacy L0 isolation repair
+
+Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/legacy_l0_independent_review.
+Branch codex/task15-legacy-l0-isolation; worktree
+C:/Users/newte/echo v1.worktrees/task15-legacy-l0-isolation.
+Base da0c51d353d276dd62e405659a88df8abf44b38c: PR21 merged by owner authority
+at unchanged7bed308 and eight CI successes(run48943701827). Merged master tree
+2eb3ddda73472a1550ebb8fcefef6f090c779d45 equals approved tree; diff exit0.
+Composition increment completed, not wholeTask15. Primary private master and old
+worktree audit/task changes preserved in place; no concurrent editor here.
+
+## Agent implementation notes
+
+Owner-approved isolated commit map: bind four non-workflow files to independent
+PASS snapshot01 and eight saved evidence entries including62passed47.33s; stage
+only six allowed paths, inspect staged scope, commit locally and verify immutable
+blobs/tree/evidence. Only workflow authority records may differ after review.
+No tests/source changes. Preserve cumulative12R accounting, isolated deadlines,
+cancellation/recovery/composition integrity/private changes and historical external
+HOLD separately. This supersedes prior no-commit boundary only; no push/acquisitions/
+deployment/further implementation. Await publication approval after checkpoint.
+
+
+Reviewer workflow map: reuse completed independent source/interface/test assessment;
+bind frozen files, invocation hashes and saved logs, then record bounded local verdict
+and reviewer-only workflow status. No source/tests/imports/provider or external calls.
+
+Reproduce legacy parent call/deadline clamping, extract existing registry isolated
+zero-call scope for reuse, and wrap Task13 L0 resume without altering the pinned
+composed execution body/revision or generic12R provider accounting. Bound child to
+original plan remaining time and parent deadline; parent identity/history/limits
+must survive normal/failure/cancel paths. Targeted regressions, then focused existing
+skill/recovery/registry/composition/receipt checks and independent frozen review.
+No unrelated capabilities/refactor, dependencies/acquisitions/cloud/remote activation,
+commit/push/deployment. Historical external HOLD/Task14 and other deferrals retained.
+
+Allowed paths: this file, PROGRESS.md, backend/app/services/skill_execution.py,
+backend/app/services/tool_registry.py, backend/tests/test_legacy_l0_isolation.py,
+docs/development/task15_composition/LEGACY_L0_REPAIR.md. All others read-only.
+Required context reused: ownerAGENTS, canonicalplan/LEIA/12R13, workflow/DECISIONS,
+DEVELOPMENT/testsREADME, audit R0, provider execution_scope, registry L0scope,
+Task13 resume/recovery and existing skill/composition/calculation tests. Prior audit
+remains in old worktree, not copied into this focused patch. No new audit.
+Verification commands: new isolation tests first (red before fix); affected offline
+skill_execution/skill_recovery/tool_registry/skill_composition/calculation_receipts
+plus new file once after fix; scoped Ruff, diff and existing secret scanner.
+No frontend build applies; no full-suite/new model/deployment/CI run.
+Protected evidence D:/EchoSecureBackups/Task15/legacy-l0-isolation.
+
+## Compact resume checkpoint
+Merge prerequisite satisfied. Three red legacy state cases reproduced max_calls3->0
+and parent deadline shortening (3failed/7deselected4.93s); root-cwd command initially
+found no file/ran no tests, preserved separately. Shared registry helper extraction
+and resume wrapper preserve pinned composed body/revision. Initial affected run:
+137passed/1failed114.06s; existing and new isolation cases passed except expired
+parent was ignored by legacy prepared handler. Confirmed related deadline gap fixed
+by pre/post execution-deadline checks for prepared runs (direct legacy calls unchanged).
+Added late-write ambiguity/no-replay regression, preserving all old assertions.
+Final affected run completed before interruption:62passed47.33s, exact command
+cwd isolated backend, existing primary backend/.venv Python3.12:
+python -m pytest tests/test_legacy_l0_isolation.py tests/test_skill_execution.py
+ tests/test_skill_recovery.py tests/test_tool_registry.py -q -p no:cacheprovider.
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+INVOCATION-02.json captured source/test hashes and environment before execution;
+current files match them. Saved affected-final-02.log is final repaired evidence.
+Earlier composition48/calculation passes remain applicable: second source delta
+only ORs prepared_run_id into existing model_free pre/post checks, no effect when
+model_free was already true. Shared scope/pins remain unchanged after first run;
+new exact composed-revision regression passes. Counts overlap, not a full-suite sum.
+Scoped Ruff on two sources/new test and diff passed after repair. Existing scanner
+668files/24approvedsynthetic/no likelysecrets; narrow later delta (two deadline
+conditions and synthetic late-write case) inspected for reuse, no new credential
+values or paths. No frontend/build/full suite/new model/CI check applies.
+Reviewer /root/legacy_l0_independent_review completed separate read-only source/
+interface/test assessment with no scoped blockers, then hit usage limit before
+final evidence binding/status. Resumption completed frozen six-file/eight-evidence
+binding and independent local PASS below; no repeated tests/code.
+Historical external GAUGE HOLD remains separate. No source changes during runs;
+private primary/audit changes preserved. No commit/push/acquisitions/deployment.
+
+## Independent local reviewer report — legacy L0 repair
+
+Reviewer /root/legacy_l0_independent_review: **PASS; no outstanding scoped blockers.**
+Independent source/interface/test review accepts isolated zero-call child, bounded
+parent/original-plan deadline and prepared-handler pre/post checks. Late writes remain
+ambiguous without replay. Generic12R, parent accounting/identity/recovery binding,
+permissions, leases, cancellation, old hashes and composed revision are preserved.
+Before workflow edits all six live/snapshot files, eight original/snapshot evidence
+entries, tracked.patch hash and normalized live diff matched snapshot01 MANIFEST.
+Manifest SHA256 c152f3802e5ea8149c2b7b918977f3d1719b8b99cfd0ac79baa2ae8ca5a6064e.
+INVOCATION-02 source/test hashes match; final affected log records62passed47.33s.
+Earlier137pass/1expired-parent failure and red failures retained. Earlier composition48/
+calculation passes reused narrowly: later prepared_run_id conditions leave already-true
+model_free paths unchanged. Exact revision regression passes. Scoped Ruff/diff accepted
+as attributed implementer evidence; reviewer diff check independently passed. Scanner
+668files/24synthetic/no secrets reused with inspected two-condition/synthetic-test delta.
+No reviewer tests/imports/application/provider/external calls or source/test edits.
+Protected full report: D:/EchoSecureBackups/Task15/legacy-l0-isolation/INDEPENDENT_REVIEW.md.
+Evidence is snapshot integrity plus attributed execution, not execution attestation or
+external certification. Historical external GAUGE HOLD and all deferrals remain separate.
+Only reviewer workflow records changed after snapshot. Task15 is not Completed;
+no commit/push/deployment/acquisitions or further implementation authorised here.
+
+## Historical composition checkpoint (preserved)
+
 # ECHO-STAB-015 — bounded safe skill composition
 
 Status: Verified — independent local PASS after repair. Implementer: Codex. Reviewer: /root/task15_composition_review.
