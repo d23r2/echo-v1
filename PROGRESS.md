@@ -1,5 +1,18 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-12 — Task15 Phase06 rectangle CAD candidate (independently verified)
+
+Installed Inventor2024.2/AutoCAD2024.1.2 detected through read-only metadata;
+no native adapter/runtime acceptance inferred. Added bounded mm rectangle vertices,
+verified decimal area/perimeter receipts and deterministic fixed-subset DXF text
+through existing registry/Task13. No application launch, file save, dependency,
+provider or live change.147distinct checks verified:140initial passes plus7host
+cases after correcting a too-short synthetic fixture key; no assertions weakened.
+Lint/diff/scanner passed; independent read-only review PASS, no material findings. Native import/roundtrip,
+Inventor control/solid features/design certification and previous deferrals remain
+unaccepted. Preserve LEIA/Constitution/private records/12R13. Owner approves isolated
+local Phase06 checkpoint commit; no push/deployment or later-phase implementation.
+
 ## 2026-12-12 — Task15 Phase05 DC scenario reports (independently verified)
 
 Composes unchanged Phase04 DC quantities, Phase01 arithmetic replay and Phase02
