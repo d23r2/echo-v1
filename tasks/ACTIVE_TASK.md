@@ -1,4 +1,322 @@
-# ECHO-STAB-015 — shared editable artifacts
+# CI efficiency — minimal master-allocation revision
+
+Status: Verified — bounded independent local minimal-revision acceptance. Implementer: Codex; Reviewer: /root/minimal_ci_revision_review.
+Branch codex/ci-efficiency; isolated worktree C:/Users/newte/echo v1.worktrees/ci-efficiency.
+Base5ed1a0df69c98c34523169f05c398037c258f723. PR24 merged approved5a32a636,
+8CIjobs successful; mastertreec3e8198b2f21fa2f35f06aabea8aefe28b240fc9 exactlyapproved.
+Private checkout/worktrees unchanged. Previous Task15 evidence/history below retained.
+
+## Agent implementation notes — CI only
+
+Owner-approved minimal-revision commit map: verify live source/deletion states
+against revision-02 independent PASS snapshot and all four saved evidence hashes;
+bind authorised reviewer checkpoint separately, stage only six approved changed
+paths and inspect immutable staged blobs/scope. Commit locally on existing isolated
+codex/ci-efficiency, then verify committed blobs, parent/tree, clean index/worktree
+and preserved private HEAD/raw-status hashes. Record exact commit/hash bindings
+in protected revision-02/local-commit-02 evidence. Reuse12checks; no tests, push,
+merge, acquisition, deployment or further implementation. HistoricalexternalHOLD
+remains separate; hosted telemetry/grouping/cache acceptance remains pending.
+
+Independent minimal-revision reviewer map (/root/minimal_ci_revision_review):
+read frozen source/diff and saved checks, independently bind hashes and reconstruct
+master stride/2465-node/model coverage, inspect telemetry failure/privacy contracts;
+record bounded local verdict only, with no tests/imports/network/source changes.
+
+Current approved revision map: restore exact master sortedfiles[shard::6], remove
+casecount profile/semantic relocation, retain single global Ruff and frontend
+typedbuild dedup. MiniLM cache only on actual marker-bearing shards; exact master
+placement requires multiple restores (no relocation to force1job). Add built-in
+pytest hook aggregation of complete per-file setup/call/teardown durations and
+counts to existing job logs, metadata-only/no captured payloads/new dependencies.
+Verify changed selector/telemetry with focused synthetic tests and saved2465node
+evidence; freeze scoped delta for independent review. No application reruns,
+acquisitions/commit/push/merge/deployment. PR25 remotely remains18ac30db anddraft.
+Same7allowedpaths, including removal of scripts/ci_backend_timings.json. Allold
+review/hosted evidence below is historical and does not approve this new delta.
+
+Owner-requested hosted verification map: inspect completed PR25 run at unchanged
+18ac30db; bind8jobs,actualpassedcounts/fileallocations/cache/offline/security gates
+and timing comparisons to savedPR23/24 baseline. Record reductions AND regressions
+honestly with runner/single-sample limitations. Read-onlysource, checkpoint/evidence
+only; no tests/benchmarks/merge/acquisitions/deployment or code changes.
+
+Owner-approved publication map: push ONLY unchanged18ac30db from isolated
+codex/ci-efficiency; reuse/create one draftPR and check hostedCI once. Compare any
+available coverage/shard/cache/timing evidence with savedPR23/24; unfinished jobs
+remain pending, no prolonged polling or green/speedup claim. No localtests,
+merge/acquisitions/deployment; preserve all guards/private records/externalHOLD.
+
+Owner-approved isolated commit map: bind6CI/helper/test/doc files to independent
+PASS snapshot01 and10saved evidence entries; only this task authority/checkpoint
+record changes. Stage exactly7allowedpaths, inspect immutable blobs/scope, commit
+locally and verify tree/files/evidence/private snapshots. No tests, push,
+acquisitions/deployment/further implementation; hosted acceptance stays pending.
+
+Reviewer map: inspect frozen scoped source/guards and saved evidence, independently
+recompute bindings/coverage/metrics, then record local verdict and remaining hosted gate.
+
+Use PR23/24 actual job timestamps/logs, no test reruns for investigation. Preserve
+6Windows shards,8required job identities,fail-fast=false, realMiniLM and alloffline/
+security/audit/configuration gates. Remove demonstrably duplicated lint/typecheck;
+assess cache/setup overhead without unsafe installed-environment caching or installs.
+Balance selected whole testfiles deterministically only with measured evidence;
+verify exact coverage including new files/real embedding tests. Record lowerbounds,
+replay projections and actual measurements separately from unrun hosted gains.
+Run focused stdlib selector/workflow regressions and collection-only checks as
+needed; independent local review before final handoff. No fullsuite/new pushes/
+commit/acquisitions/deployment, no product changes or deferred capability activation.
+Allowed paths: tasks/ACTIVE_TASK.md,.github/workflows/ci.yml,scripts/ci_backend.py,
+scripts/tests/test_ci_backend.py,scripts/ci_backend_timings.json,
+docs/testing/ci_stabilisation_checkpoint.md,backend/tests/README.md.
+Required context:AGENTS/PROGRESS/DUAL_AGENT_WORKFLOW/DECISIONS,canonicalplanLEIA,
+existingCI,DEVELOPMENT/testsREADME,priorCIcheckpoint and saved run metadata/logs.
+No other agent editing this tree. Durable evidence D:/EchoSecureBackups/CI/efficiency.
+
+## Compact resume checkpoint — CI
+
+### Owner-approved isolated revision commit — 13 December 2026
+
+Publication readiness: independently Verified minimal revision, approved for local
+commit only. Commit contains exact reviewed helper/tests/docs, obsolete profile
+deletion and this additive authority/checkpoint record; workflow remains unchanged.
+Existing12targeted passes/Ruff/scanner/2465node coverage evidence applies to exact
+source. Master stride440/403/434/533/315/340, MiniLM shards0/2/4, singleRuff/frontend
+dedup, metadata-only fullphase capture and allsecurity/offline/12R13 guards retained.
+Historical external GAUGE HOLD is preserved separately from independent local PASS.
+Exact immutable commit/tree/file/evidence bindings saved outside Git at protected
+CI/efficiency/revision-02/local-commit-02/COMMIT_VERIFICATION.json after creation;
+this task record travels in that commit (resolve branch HEAD for exact revision).
+No product/dependency/private-data edits; private-worktree hashes must match saved
+baseline. No repeated tests, push, merge, acquisitions or deployment. PR25 remains
+remote draft/unmerged at18ac30db. Next normal authorised publication/CI must verify
+new timing logs, actual allocation/cache behaviour; no runtime gain claimed.
+
+### Approved minimal revision — current
+
+Reviewer report: **PASS / Verified — bounded local acceptance**, no scoped blockers.
+Reviewer /root/minimal_ci_revision_review independently matched seven live/frozen
+file states, four evidence hashes and exact HEAD diff before reviewer-only task edits.
+Manifest SHA256 f251538ffed5178d8c45f2fbb37ae0c248d1d308d1a6a5bef17849458a8660be.
+Reconstructed2465unique nodes/150files, exact master stride and original loads;
+actual model shards0/2/4 retain all6real tests. Reviewed complete-phase hooks,
+truthful failure/interrupt status, metadata privacy and unchanged workflow guards.
+Saved12passes0.530s/Ruff/scanner accepted for frozen bytes; no reviewer tests/imports/
+network/model/hosted reruns. Three private-worktree HEAD/status hashes still match.
+Protected revision-02/INDEPENDENT_REVIEW.md records evidence and limitations.
+Only this authorised task map/report/status changed after the snapshot; source and
+saved evidence unchanged. Verified is local, not Completed or new hosted acceptance.
+Next: owner direction; next normal authorised CI must verify telemetry/grouping/cache.
+No runtime gain claim, commit/push/merge/acquisitions/deployment; preserve12R13,
+native/subprocess/cold-cache limits and separate historical externalGAUGE HOLD.
+
+Implemented master exact sorted-file stride, removed case-weight profile and
+semantic relocation. Retain single Ruff/frontend typedbuild dedup and existing
+conditional cache workflow: actual needs_model=[true,false,true,false,true,false],
+6restores→3, not preliminary4. Original2465case loads440/403/434/533/315/340,
+150modules and all6genuine embeddingtests retained using saved collection evidence.
+Built-in pytest hooks emit per-file setup/call/teardown totals, counts/outcomes,
+completeness and exitstatus to normal CI logs; no captured payload/nodeids/private
+paths. Collection/session overhead unassigned; killed runs may lack summary.
+No new actions/dependencies, no coldcache policy/guards/application changes.
+PR25 remains draft/unmerged at18ac30db; this delta is local/uncommitted/unhosted.
+
+Implementation handoff: targeted12checks PASS (0.530s), Ruff PASS, YAML/unchanged
+workflow and guard checks PASS, saved2465node mapping PASS, diffcheck PASS,
+scanner676files/24approvedsynthetic/no likelysecrets PASS. Private3worktree HEAD+
+raw porcelain hashes match originalPRESERVATION.json; real index empty.
+Commands root except Ruff from backend, Python existing primarybackend/.venv,
+-B/PYTHONDONTWRITEBYTECODE=1; exact unittest command:
+python -B -m unittest discover -s scripts/tests -p test_ci_backend.py -v
+Ruff: python -B -m ruff check ../scripts/ci_backend.py ../scripts/tests/test_ci_backend.py
+Metadata: python -B D:/EchoSecureBackups/CI/efficiency/revision-02/verify_metadata.py
+Diff/scanner via disposable GIT_INDEX_FILE at protectedrevision-02/secret-index:
+git read-tree HEAD; git add -- exact6changedpaths; git diff --cached --check;
+pwsh -NoProfile -File scripts/check_secrets.ps1 (realindex untouched).
+No app/backend/frontend/model tests repeated; saved prior hosted evidence applies
+only to unchanged source/gates, not approval of this new helper delta. Focused
+synthetic pytest negative control intentionally fails internally; outer test
+asserts exit1 and complete timing reports. Initial targeted pass caught erroneous
+preliminary cache-count assumption and missing synthetic ini; repaired. Subsequent
+metadata assertion false alarms were line-ending/Windows default encoding issues,
+resolved using explicit UTF8+LF comparison. Final evidence under protectedrevision-02.
+Next independent reviewer inspect frozen delta and evidence, no repeated tests.
+Preserve historicalexternalHOLD, Task14/native/subprocess/dependency limitations.
+No commit/push/merge/acquisitions/deployment or runtime gain claim. Rollback only
+scoped delta to18ac30db; preserve private/unrelated files. Hosted gains pending
+next normal owner-authorised publication/CI, not a forced benchmarking rerun.
+
+### Completed PR25 hosted verification — latest
+
+Verified unchanged18ac30dbc1c4851f12f69ea71e5bf438ec9a191f in draft/open/unmerged
+PR25. All8jobs SUCCESS in run49018484685. Actual six log manifests match reviewed
+partition:150unique wholefiles exactlyonce; passed411/411/410/411/411/411 =2465,
+no failed/skipped summary. All4realmarker modules (6genuine embeddingtests) passed
+in shard0; all9selector regressions passed. Frontend67tests/9files,typedbuild and
+audits pass; productionaudit0,full dev9(8moderate1high) stillvisible. Allpipchecks,
+required globalRuff,Compose/scanner/harness gates successful; offlineflags/cloudoff
+verified in everybackendlog. Original native/subprocess isolation limitation stays.
+MiniLM:1cachehit unchangedkey,5restores skipped,onlineprovisioning skipped; recorded
+restore10s→1s aggregate versusPR24. Pipcache6/6hits; installs671s→720s aggregate.
+Ruff6→1executions (coarse stepmetadata4s→1s). No modeldownload needed in this run;
+coldcache/provisioningmiss remains unmeasured. Shardcase spread218→1; elapsedtest
+step spread627–1128s before,658–1157s now:case balancing is NOT runtime balancing.
+Nearest same-application PR24 baseline: frontend33→27s(-18.18%); slowest backend
+job1258→1310s(+52s/+4.13%); aggregatebackend5635→6210s(+10.20%); offline-test
+aggregate4811→5357s(+11.35%). Thus no overallbackend runtime gain demonstrated.
+OlderPR23slowest1815→1310s(-27.82%) is contextual only, not causal performance proof.
+Single-hosted-run/runner variance,weightproxy and1smetadataresolution limit claims.
+Protected HOSTED_VERIFICATION.json binds completedjobmetadata,7actualjoblogs and
+arithmetic. Fullactualcoverage/grouping/cache execution gates verified; end-to-end
+runtime improvement objective NOT met against nearest baseline. No new tuning.
+Checkpoint-only repo update; unchangedcommit/source/private records/12R13/security/
+offline/native deferrals and historicalexternalGAUGE HOLD preserved. No repeated
+tests/benchmarks/push/merge/acquisitions/deployment. Await owner next direction.
+
+### Approved source publication — latest / one CI snapshot
+
+Pushed ONLY codex/ci-efficiency unchanged18ac30dbc1c4851f12f69ea71e5bf438ec9a191f.
+Draft PR25 https://github.com/d23r2/echo-v1/pull/25; connector verifies exacthead,
+7files,draft/open/notmerged. Hostedrun49018484685:
+https://github.com/d23r2/echo-v1/actions/runs/49018484685. Checked ONCE; config
+SUCCESS14s (same14s asPR24),6backendjobs andfrontend IN_PROGRESS. Backend test,
+selector/cache/provisioning steps not yet reached in snapshot; frontendtests running.
+Actual hosted2465coverage/shardallocation/cache and completedruntime comparison
+PENDING, not verified or failed. Expected localcounts411/411/410/411/411/411 and
+2465total remain frozen reviewed evidence, not newhosted passes. PR24 baseline:
+backendjobs747–1258s/teststeps627–1128s/frontend33s; no speedup claim on partialrun.
+Protected CI/efficiency/HOSTED_PUBLICATION.json and jobs-pr25-initial.json retain
+PR/run/timestamp/step metadata and bounded comparison. Polling stopped.
+No localtests/benchmarks/collection repeated. Private records/security/offline/
+Constitution/LEIA/12R13 and historicalexternalGAUGE HOLD preserved; no merge,
+acquisitions/deployment/further implementation. Only this workflowcheckpoint
+uncommitted; no amendment/checkpoint push. Next: await requested bounded hostedCI
+follow-up; collect completed job/log coverage/cache/timing evidence then.
+
+### Verified isolated CI optimisation commit — latest
+
+Committed18ac30dbc1c4851f12f69ea71e5bf438ec9a191f on codex/ci-efficiency.
+Tree8ab17cd6d030408f6af2143b94bc73957a533a68; parent5ed1a0df69c98c34523169f05c398037c258f723.
+All7immutable blobs match inspected staging;6CI/helper/test/doc files match
+independent PASS snapshot01 after Git newline normalisation. Only task workflow
+authority/checkpoint differs. Ten saved evidence hashes and independent review/
+manifest bindings unchanged. Saved9regression checks,2465nodecoverage and timing
+measurements reused; no tests/collection/benchmarks repeated. Application/frontend/
+dependency source unchanged. Exact commit/tree/blobs/evidence in protected
+CI/efficiency/local-commit-01/COMMIT_VERIFICATION.json and COMMIT.patch.
+Private primary/audit/legacy HEAD/NUL-status snapshots unchanged. Index/worktree
+were clean at immutable verification; only this postcommit workflow checkpoint
+intentionally uncommitted. No amendment/push. All security/offline/real-model gates,
+Constitution/LEIA/12R13 and historical externalGAUGE HOLD retained.
+Publication-ready pending separate approval; changed grouping/cache/provisioning
+and end-to-end hosted wallclock still require actual successful hosted workflow.
+Local measured reductions are not a new greenCI or proven hosted speedup claim.
+No acquisitions/deployment/further implementation; await owner publication direction.
+
+### Approved isolated CI commit checkpoint
+
+Owner approves local CI optimisation commit only. Independent local PASS and
+9finalregressions,2465nodecoverage and timing evidence reused unchanged; no tests
+or benchmarks repeated. Six non-task files must match snapshot01; task-only
+authority/checkpoint updates preserved separately. Exact commit/tree/blobs/evidence
+binding will be recorded outsideGit under CI/efficiency/local-commit-01.
+All security/offline/model/build/audit/config gates, private changes,12R13 and
+historical externalGAUGE HOLD retained. Publication readiness is source-only;
+new hosted grouping/cache/runtime verification awaits separate approval.
+No push/acquisitions/deployment or further implementation.
+
+### Independent local reviewer report / resume checkpoint
+
+Reviewer /root/ci_efficiency_review: **PASS; no scoped source blockers.**
+Before this authorised reviewer-only task update, all seven live/frozen files,
+ten evidence hashes and frozen patch matched snapshot01 manifest independently.
+Manifest SHA256 e224bac9ba9b5fdc5f3b3cb5d6f48f6a78fe131b04d416339808746da3404aac.
+Independent saved-node/profile reconstruction confirms2465unique nodes/150files,
+exact whole-file coverage, old440/403/434/533/315/340 and new411/411/410/411/411/411;
+four real-marker modules/35cases on shard0 with all6real-model tests retained.
+Source review confirms6Windows/8requiredidentities, cache key/offline guard,
+required global Ruff, typed build, installs/pip checks, audits/scanner/config gates.
+Saved historicaljob timestamps and CLI arithmetic corroborate bounded claims;
+31.70%localCLI and22.89%largestcasebucket reductions are not hostedruntime gains.
+Final9stdlib passes0.291s, collection10.33s, Ruff/YAML/scanner and unchangedfrontend
+results are reused attributed evidence, not reviewer test reruns/new hostedCI.
+Reviewer ran only reads/diffs/hashes and stdlib saved-evidence arithmetic; no app
+imports/tests/models/network/install/gitmutation. Protected INDEPENDENT_REVIEW.md
+records full evidence/limits. Generated benchmark helper bytecode was attributed,
+preserved outsideGit and removed by parent; reviewer made no source changes.
+Verified means bounded independent local acceptance, not Completed or new greenCI.
+Next: await separate owner publication instruction; changed-process grouping,
+cache/provisioning and actual wallclock need successful hosted acceptance then.
+Constitution/LEIA/12R13/private data/native/device/design deferrals and historical
+externalGAUGE HOLD remain unchanged. No commit/push/acquisitions/deployment.
+
+### Final implementation handoff / review gate
+
+Seven scoped files, no product/dependency changes or commit. Collection-only
+`python -m pytest --collect-only -q` (isolated backendcwd,primaryexistingvenv,
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false):
+2465nodes/150files in10.33s, no tests executed. `python -m unittest discover -s
+scripts/tests -p test_ci_backend.py -v` (rootcwd):9PASS0.291s final after overhead
+repair, initial9PASS1.802s historical; not18distincttests. No applicationtest reruns.
+Benchmark12dryCLIinvocations and6read-onlyRuffchecks are measured probes, not
+new suite runs. Original command contexts/metrics in MEASUREMENTS*.json.
+Final scoped Ruff PASS, PyYAMLBaseLoader structural gatecheck PASS, tracked and
+alternate-index all7filediffchecks PASS. Scanner677files/24approvedsynthetic/no
+likelysecrets. No frontendbuildrerun: originaltypedbuild/test/auditcommands and
+frontendcode/config unchanged, currentPR24green evidence reused; separate typecheck
+is redundant with script/tsconfig and protected by selector regression.
+ProtectedoriginaljobJSON/12logs,collectionnodes/partition/sourceweights,final
+selectorlog/YAML/scanner/measurements frozen for independentreview. Work-count/
+localCLI gains measured; remote end-to-end gains and new grouping remain pending
+futureauthorisedpublication/hostedrun. Do not declare newCI green or speedup proven.
+Private3worktreeHEAD/NUL-status snapshots verified; realindexempty, ownpycache
+removed. Constitution/LEIA/12R13/cloud-off/containment/recovery/native deferrals/
+historical externalGAUGE HOLD preserved. Next independentlocalreview only;
+no commit/newpush/acquisitions/deployment/capability implementation.
+
+### Implemented local candidate / verification
+
+Measuredhelper overhead fix: recorded weights previously still triggered unused
+ASTwalks of everyknownmodule. Reuse weights directly; ASTfallback only unknowns,
+all source text still scanned for realmarker. Same12dryCLI6.544s versus9.582s:
+31.70%local overhead improvement. Final9stdlibregressions PASS0.291s; assertions
+unchanged. MEASUREMENTS_FINAL.json and selector-tests-final.log record actual runs.
+No backendapplication tests repeated. This is not end-to-end hosted gain.
+
+PR24 source merge complete and exacttreeverified. Seven allowed CI-only paths;
+application/frontend/dependency/config/live-data source unchanged. New helper keeps
+150wholemodules,2465actualcollectednodes exactlyonce; loads411/411/410/411/411/411
+versus440/403/434/533/315/340. Largestcasebucket22.89%smaller; not a runtimeclaim.
+Real-marker4modules/35cases co-locatedshard0, all6realembeddingtests retained;
+MiniLMcache/provisioning now1job instead6, originalkey/offline policy unchanged.
+Ruff1globalgate instead6; frontendbuildstilltypechecks, onlyduplicate5sstepremoved.
+All8jobidentities/security/audit/config/pipchecks preserved; cloudexplicitfalse.
+Local9stdlib selector regressions PASS1.802s; collection-only2465in10.33s.
+ExistingvenvPython3.12 used offline; no applicationtests/models/builds repeated.
+SixRuffmeasurement invocations3.351s total,median0.539;12dryselectors9.582s.
+Saved MEASUREMENTS.json/COLLECTION_PROFILE.json,original2runjobmetadata+12logs,
+selector-tests.log/workflow-validation.json in D:/EchoSecureBackups/CI/efficiency.
+Profile weights measuredcasecounts, not runtime. Futurehosted wallclock/grouping/
+cacheacceptance pending separatepublication; no newpush permitted now.
+InitialRufftestimportordering finding fixed without changing assertions; final
+measurementRuffchecks passed. YAMLBaseLoader structural validation passes8jobs and
+all preservedgates. Need finaldiff/scanner and independent scopedreview next.
+Do not cache installedvenvs: compatibility/trust/transitivepinning unresolved;
+keep6install/pipcheck gates. No acquisitions/commit/push/deploy or capabilitywork.
+
+Merge gate complete. Current historical runs48974652790(PR23),48981197683(PR24).
+PR24 backendjob747–1258s; offlinepytest627–1128s; dependencyinstall88–133s perjob
+despite6/6pipcachehits. MiniLM6/6cachehits; no provisioning run needed. Frontend
+33s:standalonetypecheck5s plus7sbuild whose script alreadyincludes tsc-b.
+Next: finish extracting bounded historical slow-test timings; choose minimum safe
+change and verify measured effects. Full hosted-after proof unavailable until
+separate publication approval; no speedup claim without clear evidence qualifier.
+Preserve Constitution/LEIA/12R13/private changes/native deferrals/externalGAUGE HOLD.
+
+---
+
+# Historical shared editable artifacts task
 
 Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/artifact_independent_review.
 Owner now authorises isolated local commit of independently verified implementation;

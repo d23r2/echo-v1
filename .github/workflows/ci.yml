@@ -47,9 +47,19 @@ jobs:
         run: pip check
 
       - name: Lint (ruff)
-        run: ruff check .
+        if: matrix.shard == 0
+        run: ruff check . ../scripts/ci_backend.py ../scripts/tests/test_ci_backend.py
+
+      - name: Validate shard selector and coverage rules
+        if: matrix.shard == 0
+        run: python -m unittest discover -s ../scripts/tests -p test_ci_backend.py -v
+
+      - name: Select complete deterministic shard
+        id: partition
+        run: python ../scripts/ci_backend.py --shard ${{ matrix.shard }} --dry-run
 
       - name: Restore MiniLM cache
+        if: steps.partition.outputs.needs_model == 'true'
         id: minilm-cache
         uses: actions/cache@v4
         with:
@@ -57,7 +67,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-all-minilm-l6-v2-v1-${{ hashFiles('backend/requirements.txt') }}
 
       - name: Prepare MiniLM cache (online provisioning only)
-        if: steps.minilm-cache.outputs.cache-hit != 'true'
+        if: steps.partition.outputs.needs_model == 'true' && steps.minilm-cache.outputs.cache-hit != 'true'
         shell: bash
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
@@ -80,20 +90,9 @@ jobs:
           WEB_SEARCH_ENABLED: "false"
           WIKI_SEARCH_ENABLED: "false"
           RSS_SEARCH_ENABLED: "false"
+          CLOUD_FALLBACK_ENABLED: "false"
         run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          import pytest
-
-          shard = int(os.environ["TEST_SHARD"])
-          count = int(os.environ["TEST_SHARD_COUNT"])
-          files = sorted(path.as_posix() for path in Path("tests").rglob("test_*.py"))
-          selected = files[shard::count]
-          assert selected, f"Empty test shard {shard}"
-          print(f"Shard {shard}/{count}: {len(selected)} of {len(files)} files", flush=True)
-          raise SystemExit(pytest.main(["-q", "--durations=10", *selected]))
-          PY
+          python ../scripts/ci_backend.py --shard "$TEST_SHARD" --count "$TEST_SHARD_COUNT"
 
   frontend:
     name: Frontend (test + typecheck + build + audit)
@@ -118,10 +117,8 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
+      # npm run build already runs tsc -b with tsconfig.noEmit=true before Vite.
+      - name: Typecheck and production build
         run: npm run build
 
       - name: Production dependency audit (required)

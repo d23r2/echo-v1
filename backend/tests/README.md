@@ -1,5 +1,23 @@
 # Backend tests
 
+CI selects complete modules with `python ../scripts/ci_backend.py --shard N`
+from `backend/` (six shards). It preserves master's exact sorted-file stride
+`files[N::6]`, including new modules and every genuine embedding test. MiniLM
+cache restoration/provisioning is conditional on each shard's actual marker-bearing
+modules (currently shards0,2,4); the real cached model and offline policy remain.
+Use `--dry-run` to inspect selection without importing pytest or running tests.
+See [CI measurements and limitations](../../docs/testing/ci_stabilisation_checkpoint.md).
+The helper's execution mode requires all offline/search/cloud-disabled variables
+configured by CI. Ordinary local pytest commands below remain unchanged.
+Each normal CI run emits `ECHO_CI_FILE_TIMINGS` JSON lines for every selected file:
+setup/call/teardown seconds, total, collected count, report outcomes and completeness.
+These aggregate every runtest report, rather than only the slowest ten. They exclude
+collection/session hooks, worker setup/install time, captured output and parameter IDs.
+Missing phases, invalid/duplicate reports and interrupted/collection-error runs are
+marked incomplete; a forcibly killed worker may emit no timing summary. Timing
+completeness is separate from passing tests. Do not optimise allocation using partial
+or unmatched-commit data; record runner/cache/dependency differences when comparing.
+
 ## Running
 
 Match CI's test-process settings from `backend/` in PowerShell:
