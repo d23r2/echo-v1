@@ -1,5 +1,38 @@
 # Stabilisation checkpoint
 
+## 13 December 2026 — approved minimal revision (local, not hosted)
+
+The previous case-count allocation did not demonstrate a runtime gain: PR25's
+slowest backend job was1310s versus1258s in PR24, with substantial runner variance.
+Restore master's exact sorted-file stride; saved collection evidence still gives
+440/403/434/533/315/340 =2465tests in150modules, including all six real-model tests.
+Remove the case-count profile rather than treating it as duration evidence.
+Keep one global Ruff execution and frontend `tsc -b` + Vite build deduplication.
+Only shards0,2,4 contain real-embedding markers with this placement, reducing six
+MiniLM restores to three. Cache key, cold-cache online provisioning and offline
+pytest remain unchanged; no semantic files are moved to force a single cache job.
+
+The next normal CI run records every file's setup/call/teardown durations through
+built-in pytest hooks in the existing selector, with metadata-only JSON log lines.
+Collected counts, phase totals, report outcomes, exit status and completeness are
+included. Captured output, parameter IDs, exception details and private paths are
+excluded. Collection/session hooks and installation remain outside these totals;
+interrupted/partial data must not be treated as full duration weights. No extra CI
+run or installed-environment cache is introduced. Required eight jobs, all security
+checks, offline flags, production audit and visible development findings remain.
+
+Local verification: focused selector/telemetry tests include an isolated synthetic
+pytest run with a deliberate failure, verifying truthful exit status and full hook
+capture. Saved actual collection/log evidence is reused; no application suite,
+frontend build or model benchmark is rerun. Actual hosted acceptance of this delta
+is pending publication approval. PR25 remains draft/unmerged at18ac30db; historical
+results below describe the earlier allocation, not this revision. No runtime gain
+is claimed for the unrun revision. Private data, 12R/13 and historical external HOLD
+remain preserved. Rollback: restore only the reviewed CI/helper/test/doc delta from
+18ac30db, preserving unrelated/private files; no deployment/data migration exists.
+
+## Historical evidence — original case-count experiment
+
 ## 13 December 2026 — isolated CI efficiency increment
 
 PR24 merged unchanged `5a32a636` as `5ed1a0df`; all eight required jobs in

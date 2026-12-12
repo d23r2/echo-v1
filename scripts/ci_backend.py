@@ -1,57 +1,83 @@
-"""Deterministic whole-file CI partition; never filters tests or changes markers.
-
-Weights are recorded collected case counts, NOT per-file runtime measurements.
-Unknown files remain included. Real-embedding modules share one cache-owning
-shard; every selected file still runs with the unchanged offline pytest policy.
-"""
+"""Master-compatible whole-file shards with metadata-only phase timing logs."""
 import argparse
-import ast
 import json
+import math
 import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / "scripts" / "ci_backend_timings.json"
 
 
-def partition(backend, count, profile):
+def partition(backend, count):
     if type(count) is not int or not 1 <= count <= 32:
         raise ValueError("Invalid shard count")
     files = sorted(p.relative_to(backend).as_posix() for p in (backend / "tests").rglob("test_*.py"))
     if len(files) < count or len(files) != len(set(files)):
         raise ValueError("Empty or duplicate shard universe")
-    if (profile.get("schema") != 1 or profile.get("weight_kind") != "collected_test_count_not_runtime"
-            or type(profile.get("weights")) is not dict):
-        raise ValueError("Invalid shard weight profile")
-    if any(type(v) is not int or not 1 <= v <= 100000 for v in profile["weights"].values()):
-        raise ValueError("Invalid case weight")
-    weights, semantic = {}, []
-    for file in files:
-        text = (backend / file).read_text(encoding="utf-8-sig")
-        if file in profile["weights"]:
-            weights[file] = profile["weights"][file]
-        else:
-            tree = ast.parse(text)
-            weights[file] = max(1, sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-                                       and n.name.startswith("test_") for n in ast.walk(tree)))
-        # Conservative textual check also covers module pytestmark, param marks,
-        # marker lookup strings and comments. False positives only restore cache.
-        if "real_embeddings" in text:
-            semantic.append(file)
-    shards = [[] for _ in range(count)]
-    loads = [0] * count
-    for file in semantic:
-        shards[0].append(file)
-        loads[0] += weights[file]
-    for file in sorted(set(files) - set(semantic), key=lambda f: (-weights[f], f)):
-        target = min(range(count), key=lambda i: (loads[i], len(shards[i]), i))
-        shards[target].append(file)
-        loads[target] += weights[file]
-    shards = [sorted(group) for group in shards]
-    if any(not group for group in shards) or sorted(f for group in shards for f in group) != files:
-        raise ValueError("Incomplete or empty partition")
-    return {"files": files, "shards": shards, "estimated_case_loads": loads,
-            "semantic_files": semantic, "needs_model": [bool(set(s) & set(semantic)) for s in shards]}
+    # Preserve master's exact allocation, including all newly added modules.
+    shards = [files[index::count] for index in range(count)]
+    # Conservative detection: false positives only restore an unnecessary cache.
+    semantic = [file for file in files if "real_embeddings" in
+                (backend / file).read_text(encoding="utf-8-sig")]
+    return {"files": files, "shards": shards, "semantic_files": semantic,
+            "needs_model": [bool(set(group) & set(semantic)) for group in shards]}
+
+
+class FileTimings:
+    """Aggregate all phases, never captured output, errors or parameter/node IDs.
+
+    Completeness means every collected item produced setup and teardown reports;
+    skipped/failed setup legitimately has no call. Collection failure, interruption
+    or invalid/duplicate reports makes the data incomplete, never a passing test.
+    Wall time outside runtest reports (collection/session hooks) is not attributed.
+    """
+
+    def __init__(self, files, shard):
+        self.shard = shard
+        self.items = {file: set() for file in files}
+        self.reports = {file: {} for file in files}
+        self.invalid = False
+
+    def pytest_collection_finish(self, session):
+        for item in session.items:
+            file = item.nodeid.split("::", 1)[0]
+            if file not in self.items or item.nodeid in self.items[file]:
+                self.invalid = True
+            else:
+                self.items[file].add(item.nodeid)
+
+    def pytest_runtest_logreport(self, report):
+        file = report.nodeid.split("::", 1)[0]
+        if (file not in self.items or report.nodeid not in self.items[file]
+                or report.when not in ("setup", "call", "teardown")
+                or report.outcome not in ("passed", "failed", "skipped")
+                or type(report.duration) not in (int, float)
+                or not math.isfinite(report.duration) or report.duration < 0):
+            self.invalid = True
+            return
+        key = (report.nodeid, report.when)
+        if key in self.reports[file]:
+            self.invalid = True
+            return
+        self.reports[file][key] = (report.duration, report.outcome)
+
+    def pytest_terminal_summary(self, terminalreporter, exitstatus, config):
+        for file, items in self.items.items():
+            reports = self.reports[file]
+            phases = {phase: sum(duration for (_, when), (duration, _) in reports.items()
+                                 if when == phase) for phase in ("setup", "call", "teardown")}
+            complete = (not self.invalid and exitstatus in (0, 1) and bool(items)
+                        and all((node, phase) in reports for node in items
+                                for phase in ("setup", "teardown"))
+                        and all((node, "call") in reports for node in items
+                                if reports.get((node, "setup"), (0, ""))[1] == "passed"))
+            record = {"schema": 1, "shard": self.shard, "file": file,
+                      "collected": len(items), "phase_seconds": phases,
+                      "total_seconds": sum(phases.values()), "reports": len(reports),
+                      "outcomes": {outcome: sum(value[1] == outcome for value in reports.values())
+                                   for outcome in ("passed", "failed", "skipped")},
+                      "complete": complete, "exitstatus": int(exitstatus)}
+            terminalreporter.write_line("ECHO_CI_FILE_TIMINGS " + json.dumps(record, sort_keys=True, allow_nan=False))
 
 
 def main():
@@ -63,13 +89,11 @@ def main():
     if not 0 <= args.shard < args.count:
         parser.error("Invalid shard index")
     backend = ROOT / "backend"
-    profile = json.loads(PROFILE.read_text(encoding="utf-8"))
-    result = partition(backend, args.count, profile)
+    result = partition(backend, args.count)
     selected = result["shards"][args.shard]
     needs_model = str(result["needs_model"][args.shard]).lower()
     print(json.dumps({"shard": args.shard, "count": args.count, "files": selected,
-                      "needs_model": result["needs_model"][args.shard],
-                      "estimated_cases": result["estimated_case_loads"][args.shard]}), flush=True)
+                      "needs_model": result["needs_model"][args.shard]}), flush=True)
     if args.dry_run:
         if os.environ.get("GITHUB_OUTPUT"):
             with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as handle:
@@ -82,7 +106,7 @@ def main():
         raise ValueError("Offline test policy is required")
     os.chdir(backend)
     import pytest
-    return pytest.main(["-q", "--durations=10", *selected])
+    return pytest.main(["-q", "--durations=10", *selected], plugins=[FileTimings(selected, args.shard)])
 
 
 if __name__ == "__main__":
