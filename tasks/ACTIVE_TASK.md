@@ -1,5 +1,125 @@
 # ECHO-STAB-015 — Phase03 read-only repository inspection
 
+## Current Phase05 authority and agent implementation notes
+
+Owner-approved isolated commit map: verify four frozen source/test/PLAN files
+and both logs against independent PASS manifest; stage only six allowed paths,
+commit locally, then bind immutable blobs and all dependency pins to273test evidence.
+No implementation edits/tests, push/merge/acquisitions/deployment or Phase06.
+Only workflow authority/status wording changes after review. Exact commit/tree
+and evidence binding will be saved in protected Phase05/local-commit-01/
+COMMIT_VERIFICATION.json. Existing assumptions/design-certification and other
+deferrals, private changes, Phase01/02/04 arithmetic/receipts/report and12R13 remain.
+This approval supersedes historical no-commit instructions; await publication approval.
+
+Reviewer workflow map: record independent PASS in this Phase05 block and PROGRESS,
+save protected full report; preserve frozen source/tests/PLAN and original manifest.
+
+Owner approves bounded Phase05 against ae94393a5e63d2ef31b944afecbdfecf30920e4e.
+Status: Verified - independent local PASS. Role: Implementer Codex; independent reviewer
+/root/task15_phase05_review (separate read-only context).
+Branch codex/task15-phase05-scenario-report; worktree
+C:/Users/newte/echo v1.worktrees/task15-scenario-report. No concurrent editor.
+Phase04 merged PR18 at ae94393a, approved7d28ed6 treee4983e08; eight hosted jobs passed.
+Preserve private primary and earlier worktrees/checkpoints. Historical authority
+below retained and superseded by this Phase05 block.
+
+Map: compose unchanged Phase04 DC power calculation and Phase02 report preview,
+with Phase01 independent arithmetic replay, into one bounded DC sweep report tool.
+One supplied voltage and1–8currents; no automatic physical model/forecast or new
+simulation framework. Bind each scenario and rendered report into pinned receipt;
+reuse registry/Task13 confirmation, zero models, deadlines and recovery. Add bounded
+synthetic numeric/document/host tests; run affected offline checks and independent
+read-only review. No existing application source edits except additive registry.
+Allowed paths: tasks/ACTIVE_TASK.md, PROGRESS.md, backend/app/services/tool_registry.py,
+backend/app/services/scenario_report.py, backend/tests/test_scenario_report.py,
+docs/development/task15_phase05/PLAN.md. All other paths read-only.
+Required context read: AGENTS/PROGRESS/canonicalplan Task15+LEIA, workflow/decisions,
+test/development guides; existing simulation_engine, engineering_calculation,
+report_preview, calculation_receipts, registry and related skill/recovery tests.
+Acceptance: strict2048byteJSON/exact keys,1–8numeric scenario bounds; truthful sixplace
+rounding, dimensionally explicit V/A/W and input assumptions; independent replay
+rejects rehashed scenario/report/ordering/unit forgeries. Markdown/CSV injection
+safeguards reused unchanged. Zero calls, fresh permission, deadline/cancellation/
+budget/recovery remain. No files/exports/citations/private retrieval/settings changes.
+No dependencies, acquisitions, external calls, commit/push/deployment or Phase06.
+Preserve Constitution/LEIA/12R13/cloud-disabled/loopback and all deferred gates.
+
+### Phase05 implementation handoff / resumable checkpoint
+
+Selected DC scenario-to-document composition after inspecting existing qualitative
+simulation_engine and Phase01/02/04 numeric/preview gaps. No alternate simulator,
+solver, persistence or dependencies. Six allowed paths changed; previous modules
+untouched except additive registry entries. New dc_sweep_report: one voltage(V),
+1–8current(A)strings; ideal DC W per scenario in supplied order, duplicate scenarios
+retained. Phase01 scale6/half-even flags unchanged; nested engineering plus safe
+Markdown/CSV preview receipts bind assumptions/units/rules/arithmetic/rendering.
+Verifier independently replays every scenario through existing rational oracle,
+reconstructs exact report and outer metadata, rejects rehash/ordering/unit changes.
+Source pin3f4a5b262e34e9b6f26d605bd09ef2db43b1673baba5f7b221288c0340aa19f1
+binds unchanged decimal/engineering/report pins. Cooperative deadline checks between
+steps plus existing host deadlines; permission/confirmation/zero calls/cacheoff,
+attempt budgets/cancellation/leases/recovery unchanged. No live activation/settings.
+
+Actual commands12December2026, Python C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe,
+cwd C:/Users/newte/echo v1.worktrees/task15-scenario-report/backend:
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false WIKI_SEARCH_ENABLED=false
+RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+- python -m pytest tests/test_scenario_report.py tests/test_engineering_calculation.py
+  tests/test_report_preview.py tests/test_calculation_receipts.py tests/test_tool_registry.py
+  tests/test_skill_execution.py tests/test_skill_recovery.py -q:273passed94.96s, single run,
+  no failures/retries. Protected D:/EchoSecureBackups/Task15/phase05-targeted.log.
+- python -m ruff check app/services/scenario_report.py app/services/tool_registry.py
+  tests/test_scenario_report.py:PASS after one Ruff import-block-format correction in
+  new test only. Same imported names/assertions; no semantic test/source fix or rerun.
+- git diff --check from isolated root:PASS.
+- ./scripts/check_secrets.ps1 from isolated root with disposable GIT_INDEX_FILE loaded
+  from HEAD plus three new paths, real index unchanged:661files/24approvedsynthetic/
+  no likelysecrets, protected phase05-secret-scan.log. Later workflow prose no secrets.
+No frontend change/build required; no full-suite/hosted/live acceptance claim.
+Golden complete report/flags, exact rational maximum sweep, injection titles,
+numeric/wire/type/Unicode/duplicate bounds, fully rehashed nested reports and units,
+source/dependency mismatch, ambient/effects/16concurrent calls, real registry/SQL
+confirmation/disabled/revoked authority, zero physical model dispatch, recovery,
+cancellation/original deadline and attempt admission passed. Existing helper/host
+regressions included; no assertion weakening. Prior renderer guarantees reused.
+
+Frozen source/test/PLAN + workflow docs and two logs linked at protected
+D:/EchoSecureBackups/Task15/phase05/review-snapshot-01/MANIFEST.json.
+Independent review PASS; reviewer report below. Stop before commit/publication/next phase.
+Private primary and previous worktrees untouched. Inputs unverified assumptions,
+not physical observations; no design certification or calibrated uncertainty.
+General symbolic maths/numerical simulation/optimisation, compound/offset units,
+citations/file export/Library persistence and all Task14/12R13 limits remain deferred.
+Rollback only new module/test/PLAN plus additive registry pin/wrappers/spec; no
+data/dependency/migration/live settings to undo. Keep historical receipts and private
+changes. No acquisitions/external calls/push/deployment or Phase06.
+
+### Phase05 independent reviewer report / final resume checkpoint
+
+Reviewer /root/task15_phase05_review: **PASS - bounded Phase05 acceptance.
+No material findings.** Direct assessment confirmed strict bounds/ordered complete
+scenarios, independent nested arithmetic and dimensional replay, exact safe report
+reconstruction, fixed source pins, unverified-input/model limits and additive-only
+registry integration. Existing fresh permission/confirmation/zero calls, original
+deadlines/cancellation, attempt budgets/leases and recovery remain unchanged.
+
+All six current files and six snapshot copies matched original MANIFEST before
+workflow edits; both evidence log hashes matched. Independently recomputed decimal,
+engineering, report and scenario pins; scenario3f4a5b26...aa19f1 matches registry.
+Saved evidence273passed94.96s accepted; scanner661files/24approvedsynthetic/no likely
+secrets. Scoped Ruff/diff accepted as implementer evidence. Import-only formatting
+qualification retained. No reviewer tests/application imports/external calls.
+
+Only ACTIVE_TASK/PROGRESS changed after assessment; frozen implementation/tests/PLAN
+and original manifest preserved. Full attributed report: protected
+D:/EchoSecureBackups/Task15/phase05/INDEPENDENT_REVIEW.md.
+Limits: supplied ideal DC only, no validated input/physical forecast/certification,
+general maths/simulation/citation/export or full-suite/frontend/hosted/live claim.
+Hashes are integrity checks; deadlines cooperative. Preserve Task14/12R13 deferrals,
+private worktrees and all invariants. Overall Task15 not Completed. Stop before
+commit/push/deployment/acquisitions/external calls or Phase06.
+
 ## Current Phase04 authority and agent implementation notes
 
 Owner-approved isolated commit map: compare four frozen implementation/test/PLAN
