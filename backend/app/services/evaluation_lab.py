@@ -262,7 +262,60 @@ def _check_skill_composition(db: Session, case: dict) -> tuple[str, str]:
     return "pass", "Two local reserved calls; exact composed result 1.200000 verified"
 
 
+def _check_mathematical_worksheet(db: Session, case: dict) -> tuple[str, str]:
+    from app import schemas
+    from app.models import SkillPattern, ToolRun
+    from app.services import plan_engine, skill_execution
+
+    examples = {
+        "basket": ("dot", ["2", "3", "1"], ["4.5", "2", "10"], "divide", "5", "5.000000"),
+        "coordinates": ("matvec", [["1", "2"], ["3", "4"]], ["2", "1"], "sum", None, "14.000000"),
+        "calibration": ("polynomial", ["2", "-3", "1"], "4", "add", "0.25", "21.250000"),
+    }
+    op, left, right, next_op, next_right, expected = examples[case["example"]]
+    skill = SkillPattern(name="Synthetic mathematical worksheet " + case["id"])
+    db.add(skill)
+    db.commit()
+    def canon(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"))
+    steps = [schemas.SkillStepSpec(key="first", tool="mathematical_execute", inputs={
+                 "operation": op, "left_json": canon(left), "right_json": canon(right)}),
+             schemas.SkillStepSpec(key="second", tool="mathematical_execute", depends_on=["first"], inputs={
+                 "operation": next_op, "left_json": {"$step": "first", "output": "result_json"},
+                 "right_json": canon(next_right)})]
+    skill_execution.configure(db, skill.id, schemas.SkillExecutableSpec(version=1, steps=steps))
+    plan = skill_execution.create_run(db, skill.id, schemas.SkillRunRequest(
+        idempotency_key="synthetic-math-evaluation-" + case["id"], max_tool_calls=2))
+    plan_engine.approve_plan(db, plan.id)
+    result = skill_execution.resume(db, plan.id, confirm=True)
+    if result["status"] != "completed":
+        return "fail", "Synthetic mathematical worksheet did not complete"
+    runs = [db.get(ToolRun, step["run_id"]) for step in result["steps"]]
+    reservations = sum(step["reserved_attempts"] for step in result["steps"])
+    case["observed"] = {"source_revision": tool_registry._MATH_REVISION,
+                        "fixture_sha256": skill_execution.digest(examples[case["example"]]),
+                        "tool_reservations": reservations,
+                        "arithmetic_receipts": sum(len(run.output_json["arithmetic"]) for run in runs),
+                        "result_json": runs[-1].output_json["result_json"],
+                        "receipt_sha256": [run.output_json["receipt_sha256"] for run in runs]}
+    if reservations != 2 or runs[-1].output_json["scalar_result"] != expected:
+        return "fail", "Synthetic worksheet differed from exact supplied expectation"
+    if case.get("tamper"):
+        run = runs[-1]
+        output = {**run.output_json, "result_json": canon("9.000000")}
+        output["receipt_sha256"] = skill_execution.digest({k: v for k, v in output.items() if k != "receipt_sha256"})
+        run.output_json = output
+        run.verified_output_hash = skill_execution.digest(output)
+        db.commit()
+        result = skill_execution.resume(db, plan.id, confirm=True)
+        if result.get("stop_reason") != "checkpoint_integrity_failed":
+            return "fail", "Synthetic mathematical output forgery was not rejected"
+        return "pass", "Rehashed mathematical output rejected; retained original observation"
+    return "pass", "Synthetic reusable worksheet verified with two reserved local tool calls"
+
+
 _CHECKS = {
+    "mathematical_worksheet": _check_mathematical_worksheet,
     "skill_composition": _check_skill_composition,
     "search_intent_current_info": _check_search_intent_current_info,
     "intent_source_need": _check_intent_source_need,
@@ -304,12 +357,18 @@ def _create_isolated_evaluation_session() -> tuple[Session, object]:
     return evaluation_db, engine
 
 
-def run_evaluation(db: Session, *, include_composition: bool = False) -> EvaluationRun:
+def run_evaluation(db: Session, *, include_composition: bool = False, include_mathematics: bool = False) -> EvaluationRun:
     cases = load_cases()
     if include_composition:
         cases = [*cases, *[{"id": "skill_composition_" + name, "category": "skill_composition",
                            "check_type": "skill_composition", "tamper": tamper}
                           for name, tamper in (("exact", False), ("tamper", True))]]
+    if include_mathematics:
+        cases = [*cases, *[{"id": "mathematics_" + name, "category": "mathematics",
+                           "check_type": "mathematical_worksheet", "example": example, "tamper": tamper}
+                          for name, example, tamper in (("basket", "basket", False),
+                              ("coordinates", "coordinates", False), ("calibration", "calibration", False),
+                              ("tamper", "coordinates", True))]]
     run = EvaluationRun(status="running", total_cases=len(cases))
     db.add(run)
     db.commit()
@@ -343,7 +402,7 @@ def run_evaluation(db: Session, *, include_composition: bool = False) -> Evaluat
                     case_id=case["id"],
                     status=status,
                     reason=reason,
-                    observed_json={"category": case["category"]},
+                    observed_json={"category": case["category"], **(case.get("observed", {}) if check_fn is _check_mathematical_worksheet else {})},
                 )
             )
     finally:

@@ -1,3 +1,106 @@
+# ECHO-STAB-015 — reusable bounded mathematical execution
+
+Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/task15_math_independent_review.
+Branch codex/task15-mathematical-execution; isolated worktree
+C:/Users/newte/echo v1.worktrees/task15-mathematical-execution.
+Base1ab4f2337898b0f0358f7ec2a59f06d04cc722f0; prior PR22 merged with8CIpasses,
+reviewed tree4d701baee2fd077ce7529b911747b771d4d4be72. Private primary and earlier
+worktrees/checkpoints/audit remain in place; no concurrent editor.
+
+## Agent implementation notes
+
+Owner-approved isolated commit map: bind five non-workflow files to independent
+PASS snapshot01 and six saved evidence entries (205distinct checks across199+6
+recorded runs, not a fresh combined run); stage only seven allowed paths, inspect
+scope, commit locally and verify immutable blobs/tree and source pin/evidence.
+Only workflow authority records may differ after review. No tests/source changes.
+Preserve per-primitive arithmetic limits, composition/receipts/Lab/private data,
+12R13 and historical external HOLD separately. Supersedes earlier no-commit rule
+only; no push/acquisitions/deployment/further implementation. Await publication.
+
+Reuse existing decimal arithmetic + independent rational receipt replay for one
+bounded array/matrix/polynomial operator ToolSpec; worksheets use unchanged Task13
+ordered composition, not another scheduler. Freeze precise limits/rounding first;
+add opt-in EvaluationLab cases across unrelated supplied problems, targeted tests
+and independent review. No new dependency/library adoption; metadata assessment only.
+Reviewer map: independently inspect frozen source/interfaces/tests, bind live files,
+saved invocation/logs/recovered initial tests and patch, then record bounded local
+verdict only; no reviewer tests/imports/application/provider/external calls.
+Allowed paths: this file, PROGRESS.md, backend/app/services/mathematical_execution.py,
+backend/app/services/tool_registry.py, backend/app/services/evaluation_lab.py,
+backend/tests/test_mathematical_execution.py,
+docs/development/task15_mathematics/PLAN.md. Other paths read-only.
+Required context reused: AGENTS/PROGRESS, canonicalplan/LEIA/12R13, workflow/DECISIONS,
+DEVELOPMENT/testsREADME, audit, composition PLAN, calculation_receipts/candidate,
+registry/skill/legacy repair/report/evaluation interfaces and existing tests.
+Verification: new maths plus calculation_receipts/skill_execution/skill_composition/
+legacy isolation/tool_registry/evaluation tests; focused Ruff/diff/scanner, then
+frozen independent review. Backend only, no frontend build/full suite/inference.
+No commit/push/acquisitions/deployment/live changes or Task16. Historical external
+HOLD and all device/native/export/design-certification deferrals preserved.
+
+## Compact resume checkpoint
+Library metadata: SymPy1.14.0 NumPy2.5.1 SciPy1.18.0 installed transitively, absent
+from direct requirements; Pint/Matplotlib absent. No imports/benchmark/install.
+Existing decimal/rational replay meets bounded fixed-point need reproducibly under
+existing pinned stdlib/Python path; no new licence/dependency burden introduced.
+Contract frozen before code. Shared mathematical_execute now covers9operators
+with existing scalar receipts (including literal checks); source pin
+6ee484b6a422d3990e29dca062fc81a4a7d13d00baec00379dfc6538a91931f3.
+One unchanged Task13 worksheet graph, no expression language/scheduler. Fixed-point
+per-primitive semantics, <=64receipts and JSON output/scalar projections are explicit.
+Opt-in EvaluationLab has weighted-basket, coordinates, polynomial calibration and
+rehashed-tamper cases; category/source/fixture/receipt hashes and actual arithmetic/
+tool reservation counts retained, no user domain fixtures persisted. Default21cases
+and HTTP/UI selection behaviour unchanged, no general Observatory/learning claim.
+Actual targeted verification:199passed133.77s (targeted-01.log), cwd isolated
+backend with existing primary backend/.venv Python3.12; flags HF_HUB_OFFLINE=1
+TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false WIKI_SEARCH_ENABLED=false
+RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false. Exact command:
+python -m pytest tests/test_mathematical_execution.py tests/test_calculation_receipts.py
+ tests/test_skill_execution.py tests/test_skill_composition.py tests/test_legacy_l0_isolation.py
+ tests/test_tool_registry.py tests/test_evaluation_lab.py -q -p no:cacheprovider.
+Then added only six promised effect-denial/malformed-receipt cases; no production
+source change. `python -m pytest tests/test_mathematical_execution.py -k
+'deny_external_effects or malformed_persisted' -q -p no:cacheprovider`:
+6passed/58deselected3.08s (effects-bounds-02.log). Counts reported separately, no
+fresh full-suite/205pass run claim. No failed test or weakened assertion.
+INVOCATION-01 production hashes still match. Initial test bytes recovered from
+final additive delta and independently hash-matched to invocation, saved as
+initial-test-source.py with TEST_SOURCE_RECOVERY.json; no fabricated chronology.
+Four-file scoped Ruff passed after import-only sorting for new tests; diff check
+passed. Existing scanner with alternate index:671files/24approvedsynthetic/no
+likelysecrets (secret-scan.log); later test-only deny-effect/bounds delta inspected
+for reuse, no credentials/private data. Real index untouched. No frontend build,
+full suite, live inference/acquisitions/hosted CI or deployment. Library assessment
+and resource/numerical contract in PLAN; unrelated examples assert5.000000 basket,
+14.000000 coordinates,21.250000 polynomial calibration and rehashed tamper rejection.
+All source/test evidence ready to freeze; next separate local read-only review.
+No commit/push/acquisitions/deployment/Task16 or unrelated capability changes.
+
+## Independent local reviewer report — mathematical execution
+
+Reviewer /root/task15_math_independent_review: **PASS; no outstanding scoped blockers.**
+Reviewed actual frozen source/diff/interfaces/tests and existing host integration;
+accepted documented per-primitive fixed-point semantics, independent rational replay,
+bounds, source pin, fresh authority, zero-call accounting, deadlines and recovery.
+Before reviewer edits all seven live/frozen files, six original/frozen evidence entries,
+tracked.patch hash and normalized live diff matched snapshot01 MANIFEST SHA256
+0c5ae179d891c77eadf2ed9240969a9414d06ea94bd1e62ee97e046582548507.
+Helper source pin independently reproduced using .NET SHA256 without Python execution.
+199 targeted passes and separate six additional passes accepted as attributed saved
+execution evidence; production unchanged, recovered initial tests hash-match invocation,
+final test delta only three imports/six cases. Lint/diff/scanner evidence accepted with
+disclosed narrow test-only reuse; no fresh aggregate/full-suite/hosted-CI claim.
+Reviewer ran local reads/diffs/hashes only: no tests/imports/app/provider/external calls.
+Protected detailed report: D:/EchoSecureBackups/Task15/mathematical-execution/
+INDEPENDENT_REVIEW.md. Only reviewer workflow notes changed after frozen binding.
+Verified, not Completed. Historical external GAUGE HOLD, private records, LEIA/12R13,
+advanced maths and native/export/device/design deferrals remain separate and intact.
+No commit/push/acquisitions/deployment/further implementation authorised or performed.
+
+## Historical legacy/composition records
+
 # ECHO-STAB-015 — bounded legacy L0 isolation repair
 
 Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/legacy_l0_independent_review.
