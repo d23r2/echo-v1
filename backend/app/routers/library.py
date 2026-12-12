@@ -61,6 +61,14 @@ def download_library_item(item_id: str, db: Session = Depends(get_db)):
     item = db.get(LibraryItem, item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Library item not found")
+    if item.source == "structured_artifact":
+        from app.services.structured_artifacts import ArtifactFailure, download_path
+
+        try:
+            target = download_path(item)
+        except ArtifactFailure:
+            raise HTTPException(status_code=404, detail="Artifact integrity validation failed.") from None
+        return FileResponse(target, filename=target.name, media_type="application/octet-stream")
     target = _resolve_within_attachments(item.file_path)
     if target is None or not target.exists():
         raise HTTPException(status_code=404, detail="The underlying file is no longer available.")
