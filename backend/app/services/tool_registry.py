@@ -49,12 +49,23 @@ class ToolSpec:
 
 
 # Fixed reviewed pin of calculator + replay source, not an automatically trusted digest.
+_MATH_REVISION = "6ee484b6a422d3990e29dca062fc81a4a7d13d00baec00379dfc6538a91931f3"
 _DECIMAL_REVISION = "7527ddfc09ab43dbfb645148667ef608db127e9bd07e15a6cecf819bf23cf29c"
 _REPORT_REVISION = "8714276503fdcaf3b8d53ecfa53816c8753590e3d20aa2ef4addb43305bad21b"
 _INSPECTION_REVISION = "d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f36635d8165b"
 _ENGINEERING_REVISION = "13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58"
 _SCENARIO_REVISION = "3f4a5b262e34e9b6f26d605bd09ef2db43b1673baba5f7b221288c0340aa19f1"
 _CAD_REVISION = "8c9b12a21faef4955094959e9c3b71208a9d7c0f5d4a4e43012863d07cd3d20f"
+
+
+def _handle_mathematics(db: Session, input: dict) -> dict:
+    from app.services.mathematical_execution import calculate
+    return calculate(input, expected_revision=_MATH_REVISION, calculation_revision=_DECIMAL_REVISION)
+
+
+def _verify_mathematics(input: dict, output: dict) -> bool:
+    from app.services.mathematical_execution import verify
+    return verify(input, output, expected_revision=_MATH_REVISION, calculation_revision=_DECIMAL_REVISION)
 
 
 def _handle_cad_preview(db: Session, input: dict) -> dict:
@@ -183,6 +194,12 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("mathematical_execute", "Bounded mathematical operators", "Reusable fixed-point vectors, matrix-vector products and polynomials; no expressions, export or design certification.",
+                 "mathematics", _handle_mathematics, permission_key="code_execution", requires_confirmation=True,
+                 input_schema={"operation": "str", "left_json": "str", "right_json": "str"},
+                 durable=True, replay_safe=True, cacheable=False, model_free=True,
+                 output_keys=("contract", "result_json", "scalar_result", "receipt_sha256"),
+                 output_verifier=_verify_mathematics, contract_revision=_MATH_REVISION),
         ToolSpec("rectangle_cad_preview", "Rectangle CAD preview", "Bounded mm geometry and DXF candidate with verified area/perimeter; no native import or design certification.",
                  "engineering", _handle_cad_preview, permission_key="code_execution", requires_confirmation=True,
                  input_schema={"cad_json": "str"}, durable=True, replay_safe=True, cacheable=False,
