@@ -119,16 +119,20 @@ def _verify_decimal(input: dict, output: dict) -> bool:
     return verify(input, output, expected_revision=_DECIMAL_REVISION)
 
 
-def _tool_execution_scope(spec: ToolSpec, db: Session | None = None):
-    if not spec.model_free:
-        return nullcontext()
+def l0_execution_scope(db: Session | None = None, *, latency_ms: float | None = None):
     # Zero calls cannot enlarge an outer budget. Use a separate zero-call state
-    # so a pure tool does not permanently clamp its caller's remaining budget.
+    # so L0 execution does not permanently clamp its caller's remaining budget.
     state = ExecutionState(max_calls=0)
+    if latency_ms is not None:
+        state.deadline = time.monotonic() + max(0, latency_ms) / 1000
     parent = current_execution()
     if parent is not None:
         state.deadline = min(state.deadline, parent.deadline)
     return execution_scope(state=state, max_calls=0, db=db)
+
+
+def _tool_execution_scope(spec: ToolSpec, db: Session | None = None):
+    return l0_execution_scope(db) if spec.model_free else nullcontext()
 
 
 def output_verified(spec: ToolSpec, input: dict, output: dict, *, db: Session | None = None) -> bool:
@@ -349,12 +353,12 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
         return run
     try:
         with _tool_execution_scope(spec, db):
-            if spec.model_free:
+            if spec.model_free or prepared_run_id:
                 check_execution_deadline()
             output = spec.handler(db, input)
             if not output_verified(spec, input, output, db=db):
                 raise ValueError("Tool output failed semantic verification")
-            if spec.model_free:
+            if spec.model_free or prepared_run_id:
                 check_execution_deadline()
                 if deadline is not None and time.time() >= deadline:
                     raise ValueError("deadline_exceeded")

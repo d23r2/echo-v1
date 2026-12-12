@@ -1,5 +1,38 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-12 — Task15 bounded legacy L0 isolation repair (independently verified)
+
+Owner authorises isolated local implementation checkpoint; immutable source/review/
+62-check evidence binding is recorded outside Git. No repeated tests, push,
+acquisitions/deployment or further implementation; historical external HOLD remains.
+
+Independent local reviewer /root/legacy_l0_independent_review: PASS with no scoped
+blockers. Shared isolated zero-call scope preserves parent accounting/identity and
+bounds legacy resume to parent/original-plan time. Prepared handlers check deadlines
+before/after execution; late writes remain ambiguous without replay. Generic12R,
+legacy hashes and composed revision preserved. Final affected62checks passed47.33s;
+earlier composition/calculation successes reused narrowly for unchanged model_free
+paths. Six files/eight evidence entries and tracked patch bound to snapshot01 before
+reviewer workflow edits; full protected report in Task15/legacy-l0-isolation/
+INDEPENDENT_REVIEW.md. Lint/diff and scoped scanner evidence accepted with disclosed
+delta; no reviewer tests/imports/provider/external calls. Verified, not Completed.
+Historical external GAUGE HOLD and all private/runtime/native CAD deferrals remain
+separate. No commit/push/deployment/acquisitions or further implementation.
+
+## 2026-12-12 — Task15 legacy L0 isolation repair (ready for review)
+
+PR21 merged atda0c51d3 after unchanged7bed308/eight CI successes; master tree
+matches2eb3ddda. Reproduced legacy caller budget/deadline mutation with three red
+cases. Reused registry isolated zero-call state at Task13 resume, preserving parent
+limits/history/recovery and pinned composed revision. Prepared legacy handlers now
+honour inherited deadlines before/after execution; late completed writes stay
+ambiguous, without blind replay. Final62affected checks passed47.33s; earlier
+unchanged composition/decimal evidence reused, no aggregate/full-suite claim.
+Lint/diff/scanner passed with disclosed narrow reuse. Separate source review found
+no blockers; final evidence binding pending after reviewer usage interruption.
+No commit/push/deployment/acquisitions, private data or further capability changes.
+Historical external HOLD, Task14/native/export/design gates and12R13 preserved.
+
 ## 2026-12-12 — Task15 bounded safe composition (independently verified)
 
 Phase06 PR20 merged at06c65654 after approved765a891/eight CI successes; approved
