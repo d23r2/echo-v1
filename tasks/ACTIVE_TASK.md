@@ -1,5 +1,132 @@
 # ECHO-STAB-015 — Phase03 read-only repository inspection
 
+## Current Phase06 authority and agent implementation notes
+
+Owner-approved isolated commit map: match four frozen source/test/PLAN files and
+three logs to independent PASS manifest; stage only six allowed paths, commit
+locally, then verify immutable blobs, decimal/CAD pins and corrected147check binding.
+Only workflow authority prose changes after review. No tests/source changes, push,
+merge/acquisitions/deployment or Phase07. Protected Phase06/local-commit-01/
+COMMIT_VERIFICATION.json will record exact commit/tree/evidence. Preserve geometry/
+DXF/receipt/12R13 safeguards, private changes and native CAD roundtrip/certification
+deferrals. This approval supersedes older no-commit instructions; stop before publication.
+
+Owner approves Phase06 against7a04da525e6c6aa3e7d167ad48035d58b921b023.
+Status: Verified - independent local PASS. Role: Implementer Codex; independent local reviewer
+/root/task15_phase06_review (separate read-only context).
+Branch codex/task15-phase06-cad-preview; isolated worktree
+C:/Users/newte/echo v1.worktrees/task15-cad-preview. No concurrent editor. Prior Phase05
+merged PR19 at7a04da52; approved59fdfd8tree4a51cb41 and eight hosted jobs passed.
+Private primary/earlier worktrees and their uncommitted checkpoints preserved.
+
+Map: compose unchanged Phase01 decimal receipts/replay for rectangular sketch area
+and perimeter; return explicit four-vertex mm geometry plus fixed-subset DXF text,
+never native CAD execution/save. Add bounded registry adapter, semantic full receipt
+reconstruction and source pin. Test numeric/geometry/DXF grammar, tampering/bounds,
+zero effects and existing Task13 host boundaries, targeted checks and independent
+review. Installed Inventor/AutoCAD detected read-only; no native launch/COM activation.
+Allowed paths: tasks/ACTIVE_TASK.md, PROGRESS.md, backend/app/services/tool_registry.py,
+backend/app/services/cad_preview.py, backend/tests/test_cad_preview.py,
+docs/development/task15_phase06/PLAN.md. Other paths read-only.
+Required context read: AGENTS/PROGRESS, canonicalplan Task15/LEIA/candidates, prior
+TASK15_CAPABILITY_ASSESSMENT, workflow/DECISIONS/DEVELOPMENT/testguide, Phase01
+calculation_receipts and registry/skill/recovery interfaces; Phase04/05 prior evidence.
+Acceptance: strict1024byteJSON exact width_mm/height_mm strings, positive <=6integer/
+6fractiondigits; fixed closed2D rectangle, area/perimeter via3existing operations,
+bounded DXF/receipt and complete replay. No arbitrary units/entities/expressions,
+paths/appcontrol/export/privatefiles. Fresh permissions/confirmation/zero calls,
+deadlines/cancellation/recovery retained. DXF subset structure tested; installed CAD
+import/roundtrip and Inventor native behaviour unaccepted until separately validated.
+No dependencies/acquisitions/external calls, commit/push/deployment or Phase07.
+Preserve Constitution/LEIA/12R13/cloud-disabled/loopback and all deferred capabilities.
+Historical authority below retained and superseded by this block.
+
+Reviewer workflow map: bind frozen files/evidence, record independent verdict here
+and in current Phase06 PROGRESS, save protected attributed report; no source edits.
+
+### Phase06 handoff / resume checkpoint
+
+Six scoped paths changed: new cad_preview module/test/PLAN, additive registry entries,
+this checkpoint and PROGRESS. Reused prior Task15 gap assessment and inspected
+installed program/explicit vendor executable metadata only: Inventor2024.2
+28.20.27200.0000; AutoCAD2024.1.2 R24.3.152.0.0 and console24.3.152.0.0. No launch,
+COM activation, user-document/session enumeration, licence state/credentials or
+network access. Installation is not verified runtime/native interoperability.
+
+Tool rectangle_cad_preview: strict1024byteJSON positive millimetre dimensions,
+up to6integer/6fractiondigits, exact closed four-vertex XY sketch; deterministic
+fixed-subset DXF candidate and nested existing decimal area/sum/perimeter receipts.
+Independent rational replay and full metadata/geometry/text reconstruction reject
+rehashed forgeries. Source pin8c9b12a21faef4955094959e9c3b71208a9d7c0f5d4a4e43012863d07cd3d20f
+binds unchanged Phase01 pin. Existing registry permission/confirmation/zero model,
+original deadlines/cancellation, attempts/leases/recovery reused; cacheoff. No native
+application calls, file writes, exports, settings, data or live skill activation.
+
+Actual verification12December2026 using Python C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe,
+cwd C:/Users/newte/echo v1.worktrees/task15-cad-preview/backend. Environment:
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false WIKI_SEARCH_ENABLED=false
+RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+- python -m pytest tests/test_cad_preview.py tests/test_calculation_receipts.py
+  tests/test_tool_registry.py tests/test_skill_execution.py tests/test_skill_recovery.py -q:
+  140passed/7failed73.48s. Seven new host cases never dispatched: synthetic idempotency
+  key13characters violated existing16minimum. Corrected fixture to synthetic-cad-preview;
+  no production code/assertion changed. Protected phase06-targeted.log retained.
+- python -m pytest tests/test_cad_preview.py -k 'durable_recovery or original_deadline
+  or no_attempt_budget' -q:7passed/60deselected7.32s. Only seven affected cases rerun;
+  protected phase06-host-fixture-fix.log.147unique checks now verified across two runs,
+  not a fresh147pass/full-suite claim. Prior140passes remain applicable to unchanged code.
+- python -m ruff check app/services/cad_preview.py app/services/tool_registry.py
+  tests/test_cad_preview.py:PASS initially and after fixture correction.
+- git diff --check:PASS. No frontend change/build required; no fullsuite/hosted/live claim.
+- ./scripts/check_secrets.ps1, cwd isolatedroot, disposable GIT_INDEX_FILE loaded from
+  HEAD+three new paths (real index untouched):664files/24approvedsynthetic/no likelysecrets,
+  protected phase06-secret-scan.log. Later only benign idempotency fixture and workflow
+  prose changed, manually inspected; scanner evidence reused without broad rerun.
+Independent DXF subset parser and shoelace/rational numeric oracle verify geometry,
+max/min/ties and flags. Bounds/injection/duplicateJSON, rehashed false numeric/units/
+vertices/DXF/native-certification flags, pins, effects/ambient/16concurrent calls;
+real host authority/zero-call/deadline/cancellation/budget/recovery cases covered.
+Unchanged Phase02/04/05 source/evidence reused narrowly; no unrelated tests repeated.
+
+Protected source/test/PLAN+workflow/evidence snapshot at Phase06/review-snapshot-01/
+MANIFEST.json. Independent review PASS recorded below; no material repair required.
+Stop before commit/publication/Phase07.
+Native DXF import/roundtrip/Inventor control/solid features and design certification
+remain unaccepted. No app launched because licence/network/session effects are not
+established safe. Candidate grammar tests are not full DXF-standard compatibility.
+General maths/simulation/citation/export and all Task14/12R13 deferrals remain.
+Rollback new module/test/PLAN+additive registry pin/wrappers/spec only; preserve
+existing receipts/user data/private changes. No migration/dependency/live setting.
+
+### Phase06 independent reviewer report / final resume checkpoint
+
+Reviewer /root/task15_phase06_review: **PASS - bounded Phase06 acceptance; no
+material findings.** Direct source/test/interface assessment confirmed strict
+positive dimension bounds, exact closed XY millimetre geometry, three ordered
+decimal receipts with exact chained sum, independent rational arithmetic replay
+and complete canonical receipt/geometry/DXF reconstruction. Fixed source pins and
+additive registry preserve fresh permission/confirmation, zero model calls,
+original deadlines/cancellation, attempt budgets/leases and durable recovery.
+
+All six current files and six snapshot copies matched original MANIFEST before
+workflow edits; all three saved log hashes matched. Independently recomputed
+decimal7527ddfc...cf29c and CAD8c9b12a2...cd3d20f pins match registry. Accepted
+140 initial passes plus seven corrected host cases,147unique verified checks
+across two runs; original fixture-only failures remain recorded. Scoped lint/diff
+accepted as implementer evidence. Scanner664files/24synthetic/no likelysecrets
+applies with disclosed benign fixture/prose changes. No reviewer tests/application
+imports/external calls; only authorised workflow/report recording after verdict.
+
+Only current Phase06 workflow text changed after assessment; frozen source/tests/
+PLAN and original manifest preserved. Full attributed report: protected
+D:/EchoSecureBackups/Task15/phase06/INDEPENDENT_REVIEW.md.
+Native AutoCAD/Inventor import/roundtrip remains unverified=false; deterministic
+subset parsing is not full DXF compatibility, physical validity or certification.
+No native launch/file export, full-suite/frontend/hosted/live acceptance claimed.
+Hashes are integrity checks, deadlines cooperative. Preserve Task14/12R13 and
+all previous deferrals/private changes. Overall Task15 not Completed. Stop before
+commit/push/deployment/acquisitions/external calls or Phase07.
+
 ## Current Phase05 authority and agent implementation notes
 
 Owner-approved isolated commit map: verify four frozen source/test/PLAN files
