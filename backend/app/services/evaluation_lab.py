@@ -221,7 +221,49 @@ def _check_layer2_context_comparison(db: Session, case: dict) -> tuple[str, str]
     return "fail", f"expected goal_context only when linked — without={without.goal_context!r}, with={with_goal.goal_context!r}"
 
 
+def _check_skill_composition(db: Session, case: dict) -> tuple[str, str]:
+    """Opt-in, synthetic L0 chain in the existing disposable evaluation database."""
+    from app import schemas
+    from app.models import SkillPattern, ToolRun
+    from app.services import plan_engine, skill_execution
+
+    skill = SkillPattern(name="Synthetic composition evaluation " + case["id"])
+    db.add(skill)
+    db.commit()
+    steps = [
+        schemas.SkillStepSpec(key="sum", tool="decimal_calculate",
+                             inputs={"operation": "add", "left": "0.1", "right": "0.2"}),
+        schemas.SkillStepSpec(key="product", tool="decimal_calculate", depends_on=["sum"],
+                             inputs={"operation": "multiply", "left": {"$step": "sum", "output": "result"},
+                                     "right": "4"}),
+    ]
+    skill_execution.configure(db, skill.id, schemas.SkillExecutableSpec(version=1, steps=steps))
+    plan = skill_execution.create_run(db, skill.id, schemas.SkillRunRequest(
+        idempotency_key="synthetic-evaluation-" + case["id"], max_tool_calls=2))
+    plan_engine.approve_plan(db, plan.id)
+    result = skill_execution.resume(db, plan.id, confirm=True)
+    if result["status"] != "completed":
+        return "fail", "Synthetic composition did not complete"
+    run = db.get(ToolRun, result["steps"][-1]["run_id"])
+    if run.output_json.get("result") != "1.200000":
+        return "fail", "Synthetic composed result differed from exact expectation"
+    if case.get("tamper"):
+        # Fully rehash a wrong arithmetic result: semantic replay must still reject it.
+        output = {**run.output_json, "result": "1.200001"}
+        output["receipt_sha256"] = skill_execution.digest(
+            {k: v for k, v in output.items() if k != "receipt_sha256"})
+        run.output_json = output
+        run.verified_output_hash = skill_execution.digest(output)
+        db.commit()
+        result = skill_execution.resume(db, plan.id, confirm=True)
+        if result.get("stop_reason") != "checkpoint_integrity_failed":
+            return "fail", "Synthetic rehashed output was not rejected"
+        return "pass", "Two local reserved calls; rehashed arithmetic forgery rejected on recovery"
+    return "pass", "Two local reserved calls; exact composed result 1.200000 verified"
+
+
 _CHECKS = {
+    "skill_composition": _check_skill_composition,
     "search_intent_current_info": _check_search_intent_current_info,
     "intent_source_need": _check_intent_source_need,
     "intent_classification": _check_intent_classification,
@@ -262,8 +304,12 @@ def _create_isolated_evaluation_session() -> tuple[Session, object]:
     return evaluation_db, engine
 
 
-def run_evaluation(db: Session) -> EvaluationRun:
+def run_evaluation(db: Session, *, include_composition: bool = False) -> EvaluationRun:
     cases = load_cases()
+    if include_composition:
+        cases = [*cases, *[{"id": "skill_composition_" + name, "category": "skill_composition",
+                           "check_type": "skill_composition", "tamper": tamper}
+                          for name, tamper in (("exact", False), ("tamper", True))]]
     run = EvaluationRun(status="running", total_cases=len(cases))
     db.add(run)
     db.commit()

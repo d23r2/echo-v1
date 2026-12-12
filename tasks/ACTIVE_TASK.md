@@ -1,3 +1,139 @@
+# ECHO-STAB-015 — bounded safe skill composition
+
+Status: Verified — independent local PASS after repair. Implementer: Codex. Reviewer: /root/task15_composition_review.
+Branch codex/task15-safe-composition; worktree C:/Users/newte/echo v1.worktrees/task15-safe-composition.
+Base06c656545b7fc62a1053bf8efa3ef69af296beb8, approved Phase06 tree2ab51e01a02e6f7dc9d5f6aac98806593e8035b6.
+PR20 merged with unchanged765a891 and eight successful jobs(run48929982154).
+`git diff --exit-code 765a891 origin/master --` passed; private primary checkout untouched.
+No concurrent editor. Earlier worktree/checkpoint and uncommitted assessment preserved;
+approved assessment copied with provenance, no private records copied.
+
+## Agent implementation notes
+
+Owner-approved isolated commit map: bind all five non-workflow files to independent
+PASS snapshot02 and five saved logs (including48passed49.49s); stage only seven
+allowed paths, review staged diff for secrets/private/unrelated content, commit
+locally and verify immutable blobs against snapshot and final workflow records.
+No source/test changes or repeated tests. Protected commit receipt records exact
+commit/tree/evidence bindings. Preserve cross-plan repair, semantic receipts,
+original budgets/12R13, private data and historical external HOLD separately.
+This approval supersedes earlier no-commit boundaries only; no push, deployment,
+acquisitions or further implementation. Await publication approval after checkpoint.
+
+Reuse Task13 ordered plan/tool reservations and existing semantic receipts; add earlier
+step scalar bindings, fail-closed provenance/replay and bounded EvaluationLab cases.
+Freeze PLAN resource/GAUGE contract before code; targeted offline tests, lint/scanner,
+then separate read-only review. No new executor/store/schema/dependency or reasoning
+pipeline changes. No commit/push/deployment/acquisitions/provider calls/Task16.
+
+Reviewer workflow map: bind frozen source/tests/PLAN and saved evidence, assess
+all eight local GAUGE criteria independently, record protected verdict and these
+workflow-only updates after PASS; no source edits, imports or reviewer test runs.
+
+Allowed paths: this file, PROGRESS.md, docs/development/TASK15_CAPABILITY_ASSESSMENT.md
+(retained approved planning), docs/development/task15_composition/PLAN.md,
+backend/app/services/skill_execution.py, backend/app/services/evaluation_lab.py,
+backend/tests/test_skill_composition.py. Other paths read-only.
+Required context: AGENTS, PROGRESS, canonical plan/LEIA, DUAL_AGENT_WORKFLOW,
+DECISIONS, DEVELOPMENT/tests README, assessment, schemas SkillExecutableSpec,
+registry, skill_execution/recovery, semantic receipt modules and EvaluationLab.
+Verification: targeted composition + existing skill execution/recovery/registry tests;
+scoped Ruff; diff check; existing secret scanner. Evaluation cases exercised using
+existing isolated lab DB. No frontend changes: build not applicable; no full suite.
+Evidence D:/EchoSecureBackups/Task15/composition. Prior 147 Phase06 evidence and
+hosted8pass reused solely for closure; composition evidence recorded below.
+
+## Compact resume checkpoint
+PLAN frozen before code; implementation/test/evaluation cases complete.
+Actual commands cwd isolated backend with existing primary backend/.venv Python3.12:
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+1. python -m pytest tests/test_skill_composition.py tests/test_skill_execution.py
+   tests/test_skill_recovery.py tests/test_tool_registry.py tests/test_evaluation_lab.py
+   -q -p no:cacheprovider:98passed/1failed82.00s(targeted-01.log). Lab fixture unique
+   synthetic name collision; fixed case-specific name. Existing host/default lab passes
+   reused: later changes conditional on composed contracts, fingerprint factoring unchanged.
+2. python -m pytest tests/test_skill_composition.py -q -p no:cacheprovider:
+   40passed/2failed37.84s(affected-02.log). Found inherited Task13 scope clamped parent
+   model budget to0. New composed branch reuses registry isolated L0 scope; legacy
+   noncomposed branch remains unchanged. No provider-base or reasoning code altered.
+3. Same composition-only command:47passed49.12s(affected-03.log), all final cases:
+   invalid refs/types/UTF8 bounds,12step chain, permission revocation, source/provenance/
+   rehashed tampering, zero attempts/model calls, parent budget isolation, cancellation/
+   deadline/ownership, producer AND consumer fresh-process crash windows and isolated
+   opt-in lab outcomes. Counts overlap; not a full-suite or hosted-CI claim.
+Scoped `python -m ruff check backend/app/services/skill_execution.py
+backend/app/services/evaluation_lab.py backend/tests/test_skill_composition.py` from
+isolated root PASS; `git diff --check` PASS. Existing `pwsh -NoProfile -File
+scripts/check_secrets.ps1` with disposable GIT_INDEX_FILE/HEAD+newfiles:666files,
+24approvedsynthetic,no likelysecrets(secret-scan.log); real index untouched.
+No frontend changes/build applicable, no full suite, live activation or new hosted CI.
+One attempted extra-test script had wrong cwd and failed before edits; corrected from
+root, preserving both actual failure logs. No assertion weakened/test skipped.
+Source binding additive only, full semantic replay + same-plan reserved run/input/hash
+provenance, fresh producer authority after replay, forged successful unfinished receipts
+block instead of silently replaying. Zero-call isolated scope preserves reasoning budget.
+Independent reviewer confirmed cross-plan substitution gap: composed first-step
+fingerprints lacked plan/step IDs, mutable reservation list could also be replaced.
+Repair adds plan/step identity to composed fingerprints ONLY; regression substitutes
+foreign result_run AND runs list with identical inputs/receipts before dependent
+redispatch. Snapshot01 retained. Final affected command (same env/cwd/venv above):
+python -m pytest tests/test_skill_composition.py -q -p no:cacheprovider:
+48passed49.49s(review-repair-04.log). Prior47pass invalidated by new composition
+fingerprint; all48 affected cases rerun, unchanged legacy passes reused narrowly.
+Scoped Ruff and diff passed after repair. Scanner reused with disclosed later delta:
+only composed plan/step identity keys + synthetic cross-plan regression; reviewed
+no credential-shaped values/private content, no new paths beyond prior scan.
+Source/test/log bytes frozen in review-snapshot-02/MANIFEST.json. Logs lack embedded
+source hashes/environment headers; manifest links saved bytes and attributed tool
+execution evidence, not cryptographic execution attestation. No external GAUGE claim.
+Legacy hash factoring independently confirmed unchanged; final reviewer PASS below.
+Historical external GAUGE HOLD stays separately attributed;
+local review is not external certification. All Task14 physical/runtime, native CAD,
+certification/citation/export and other deferred gates persist. Cloud disabled;
+Constitution/LEIA/12R13, permissions, original deadlines and private evidence preserved.
+
+## Independent local reviewer report
+
+Reviewer /root/task15_composition_review: **PASS after one material repair; no
+outstanding blockers within the frozen bounded composition contract.** Original
+cross-plan substitution finding allowed a foreign successful producer with identical
+inputs/receipts through a replaced result_run AND runs list. Implementer repaired
+composed fingerprints with plan/step identity and added the combined substitution
+regression. Independently inspected repair; legacy hash construction stays exact.
+
+Before these workflow edits, all seven current files and seven snapshot02 copies,
+all five original logs and five snapshot copies matched MANIFEST; tracked.patch
+hash and normalized live tracked diff also matched. HEAD/base06c65654 and branch
+confirmed. Snapshot02 manifest SHA25693125e87f365aa028762a0f125f70aea7e04e184752cf3b08c920a381e322d28.
+Accepted attributed implementer evidence: final48composition checks passed49.49s;
+prior unchanged host/default EvaluationLab regressions reused narrowly; earlier
+98pass/1fixture failure,40pass/2budget failures and47pass retained truthfully.
+All48 final composition cases were rerun after identity repair. Scoped Ruff/diff
+PASS is recorded implementer evidence; scanner666files/24synthetic/no likelysecrets
+reused with inspected two-key/synthetic-test delta. No reviewer tests/imports,
+application/provider/external calls, source changes or new CI execution.
+
+Direct source/interface/test review accepts explicit earlier declared scalar
+bindings, UTF8 budgets, full semantic replay, same-plan/step/run/input provenance,
+fresh source/consumer authority, zero-model isolated scope, original deadlines,
+cancel/lease ownership fencing, bounded reserved attempts and producer/consumer
+fresh-process recovery. Forged success is blocked; opt-in lab domain fixtures
+remain disposable. Inherited legacy noncomposed parent-budget clamp is unchanged
+and outside this increment. No new executor/store/schema/dependency or reasoning
+workflow. Logs lack embedded source/environment attestations; snapshot integrity
+and attributed recorded execution are the evidence, not cryptographic execution
+proof or external GAUGE certification. Historical external HOLD stays separate.
+
+Only workflow records changed after final snapshot. Protected full report:
+D:/EchoSecureBackups/Task15/composition/INDEPENDENT_REVIEW.md.
+Overall Task15 is not Completed; preserve private data, Constitution/LEIA/12R13,
+Task14 physical/runtime, native CAD, certification/citation/export and all prior
+deferrals. No fullsuite/frontend/hosted/live acceptance claimed. Stop before
+commit/push/deployment/acquisitions/Task16; owner retains completion/merge control.
+
+## Preserved previous checkpoint (historical)
+
 # ECHO-STAB-015 — Phase03 read-only repository inspection
 
 ## Current Phase06 authority and agent implementation notes

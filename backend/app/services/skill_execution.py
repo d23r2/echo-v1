@@ -12,6 +12,7 @@ import os
 import socket
 import time
 import uuid
+from contextlib import nullcontext
 from datetime import timedelta
 
 from sqlalchemy import case, or_
@@ -49,6 +50,75 @@ def tool_revision(name: str) -> str:
     return digest(contract)
 
 
+def _composable(spec):
+    return bool(spec.durable and spec.model_free and spec.replay_safe and not spec.cacheable
+                and spec.output_verifier and spec.contract_revision and not spec.verifier_uses_db)
+
+
+def _composition_revision():
+    # Additive only: legacy contract/revision hashes are unchanged.
+    return digest([inspect.getsource(f) for f in
+                   (_composable, _composition_inputs, _fingerprint, _verified, _resume_claimed)])
+
+
+def _fingerprint(db, plan, step, inputs, provenance=None):
+    deps = db.query(PlanDependency).filter(PlanDependency.plan_id == plan.id,
+                                         PlanDependency.to_step_id == step.id).all()
+    value = {"contract": plan.execution_json["contract_hash"],
+             "tool": step.execution_json["tool"], "revision": step.execution_json["revision"],
+             "inputs": inputs,
+             "dependencies": [db.get(PlanStep, d.from_step_id).execution_json.get("output_hash") for d in deps]}
+    if provenance is not None:
+        value["composition_sources"] = provenance
+        value["composition_plan"] = plan.id
+        value["composition_step"] = step.id
+    return digest(value)
+
+
+def _composition_inputs(db, plan, step, confirm, depth=0, memo=None):
+    if depth >= 12:
+        raise ValueError("Composition dependency depth exceeded")
+    memo = {} if memo is None else memo
+    if step.id in memo:
+        return memo[step.id]
+    state = step.execution_json
+    inputs, provenance = {}, {}
+    for field, value in state["inputs"].items():
+        if type(value) is dict:
+            if set(value) != {"$step", "output"}:
+                raise ValueError("Invalid composition reference")
+            source = db.query(PlanStep).filter_by(plan_id=plan.id, title=value["$step"]).one_or_none()
+            if (source is None or source.order_index >= step.order_index or source.status != "completed"
+                    or not db.query(PlanDependency).filter_by(plan_id=plan.id,
+                        from_step_id=source.id, to_step_id=step.id).first()):
+                raise ValueError("Composition dependency unavailable")
+            prior = source.execution_json
+            spec = registry.TOOLS.get(prior["tool"])
+            if (spec is None or not _composable(spec) or value["output"] not in spec.output_keys
+                    or tool_revision(prior["tool"]) != prior["revision"]
+                    or registry.authorization_error(db, prior["tool"], confirm)):
+                raise ValueError("Composition source authority changed")
+            source_inputs, source_provenance = _composition_inputs(db, plan, source, confirm, depth + 1, memo)
+            fingerprint = _fingerprint(db, plan, source, source_inputs, source_provenance)
+            run = db.get(ToolRun, prior.get("result_run")) if prior.get("result_run") else None
+            if (not run or run.id not in prior["runs"] or run.tool_name != prior["tool"]
+                    or run.input_json != source_inputs or prior.get("output_hash") != run.verified_output_hash
+                    or not _verified(run, spec, fingerprint)):
+                raise ValueError("Composition source integrity failed")
+            if registry.authorization_error(db, prior["tool"], confirm):
+                raise ValueError("Composition source authority changed")
+            value_out = run.output_json.get(value["output"])
+            provenance[field] = {"step": source.id, "run": run.id, "output": value["output"],
+                                 "hash": run.verified_output_hash, "fingerprint": fingerprint}
+        else:
+            value_out = value
+        if type(value_out) is not str or len(value_out.encode("utf-8")) > 4000:
+            raise ValueError("Composition requires bounded string inputs")
+        inputs[field] = value_out
+    memo[step.id] = inputs, provenance
+    return inputs, provenance
+
+
 def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) -> dict:
     skill = db.get(SkillPattern, skill_id)
     if skill is None or skill.archived_at:
@@ -61,17 +131,29 @@ def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) 
         raise ValueError("Duplicate step keys")
     # Earlier-only dependencies provide a bounded, acyclic executable order.
     revisions = {}
+    composed = any(isinstance(v, dict) and "$step" in v for s in payload.steps for v in s.inputs.values())
     for i, step in enumerate(payload.steps):
         revisions[step.tool] = tool_revision(step.tool)
         spec = registry.TOOLS[step.tool]
         if set(step.inputs) != set(spec.input_schema):
             raise ValueError("Inputs must match the registered tool schema")
         for value in step.inputs.values():
-            if isinstance(value, dict) and (set(value) != {"$param"} or not value["$param"]):
-                raise ValueError("Only explicit parameter references are supported")
+            if isinstance(value, dict):
+                if set(value) == {"$param"} and value["$param"]:
+                    continue
+                if (set(value) != {"$step", "output"} or value["$step"] not in keys[:i]
+                        or value["$step"] not in step.depends_on):
+                    raise ValueError("Only explicit earlier dependency outputs or parameters are supported")
+                source = payload.steps[keys.index(value["$step"])]
+                if value["output"] not in registry.TOOLS[source.tool].output_keys:
+                    raise ValueError("Output must be a declared root field")
+        if composed and not _composable(spec):
+            raise ValueError("Composition requires reviewed model-free semantic tools")
         if any(dep not in keys[:i] for dep in step.depends_on):
             raise ValueError("Dependencies must reference earlier steps")
     contract = {"manifest": manifest, "revisions": revisions}
+    if composed:
+        contract["composition_revision"] = _composition_revision()
     if skill.executable_json and skill.executable_json != contract:
         if payload.version <= skill.executable_json["manifest"]["version"]:
             raise ValueError("Changed skill requires a higher version")
@@ -87,7 +169,7 @@ def create_run(db: Session, skill_id: str, payload: schemas.SkillRunRequest) -> 
         raise ValueError("Configured active executable skill required")
     contract = skill.executable_json
     steps = schemas.SkillExecutableSpec.model_validate(contract["manifest"]).steps
-    needed = {v["$param"] for s in steps for v in s.inputs.values() if isinstance(v, dict)}
+    needed = {v["$param"] for s in steps for v in s.inputs.values() if isinstance(v, dict) and "$param" in v}
     if set(payload.parameters) != needed or any(len(v) > 4000 for v in payload.parameters.values()):
         raise ValueError("Exact bounded parameters required")
     fingerprint = digest({"skill": skill_id, "contract": contract,
@@ -105,9 +187,10 @@ def create_run(db: Session, skill_id: str, payload: schemas.SkillRunRequest) -> 
     db.add(plan)
     ids = {s.key: str(uuid.uuid4()) for s in steps}
     for i, s in enumerate(steps):
-        inputs = {k: payload.parameters[v["$param"]] if isinstance(v, dict) else v
+        inputs = {k: payload.parameters[v["$param"]] if isinstance(v, dict) and "$param" in v else v
                   for k, v in s.inputs.items()}
-        if any(len(v) > 4000 for v in inputs.values()):
+        if any(len(v.encode("utf-8")) > 4000 if "composition_revision" in contract else len(v) > 4000
+               for v in inputs.values() if isinstance(v, str)):
             db.rollback()
             raise ValueError("Step input too large")
         db.add(PlanStep(id=ids[s.key], plan_id=plan.id, title=s.key, order_index=i,
@@ -305,6 +388,9 @@ def _resume_claimed(db, plan_id, token, confirm):
     skill = db.get(SkillPattern, plan.execution_json["skill_id"])
     if skill is None or skill.archived_at or digest(skill.executable_json) != plan.execution_json["contract_hash"]:
         return _stop(db, plan, "skill_contract_changed", token)
+    composed = "composition_revision" in skill.executable_json
+    if composed and skill.executable_json["composition_revision"] != _composition_revision():
+        return _stop(db, plan, "composition_revision_changed", token)
     registry.ensure_registered(db)
     _reserve_owner(db, plan_id, token)
     plan.status = "active"
@@ -332,12 +418,25 @@ def _resume_claimed(db, plan_id, token, confirm):
                                              PlanDependency.to_step_id == step.id).all()
         if any(db.get(PlanStep, d.from_step_id).status != "completed" for d in deps):
             return _stop(db, plan, "dependency_incomplete", token)
-        fingerprint = digest({"contract": plan.execution_json["contract_hash"],
-                              "tool": tool, "revision": state["revision"], "inputs": state["inputs"],
-                              "dependencies": [db.get(PlanStep, d.from_step_id).execution_json.get("output_hash") for d in deps]})
+        inputs, provenance = state["inputs"], None
+        if composed:
+            try:
+                inputs, provenance = _composition_inputs(db, plan, step, confirm)
+            except (ValueError, KeyError, TypeError):
+                _owner(db, plan_id, token)
+                return _stop(db, plan, "composition_integrity_or_authority_failed", token)
+            plan = _owner(db, plan_id, token)
+            if time.time() >= plan.execution_json["deadline"]:
+                return _stop(db, plan, "deadline_exceeded", token)
+        fingerprint = _fingerprint(db, plan, step, inputs, provenance)
         result = db.get(ToolRun, state.get("result_run")) if state.get("result_run") else None
         if step.status == "completed":
             verified = _verified(result, spec, fingerprint)
+            if composed:
+                plan = _owner(db, plan_id, token)
+                verified = bool(verified and result.id in state["runs"] and result.tool_name == tool
+                                and result.input_json == inputs
+                                and state.get("output_hash") == result.verified_output_hash)
             if time.time() >= plan.execution_json["deadline"]:
                 return _stop(db, plan, "deadline_exceeded", token)
             if not verified:
@@ -350,11 +449,16 @@ def _resume_claimed(db, plan_id, token, confirm):
             last = runs[-1]
             # A crash between tool completion and step commit needs no redispatch.
             verified = _verified(last, spec, fingerprint)
+            if composed:
+                plan = _owner(db, plan_id, token)
+                verified = bool(verified and last.tool_name == tool and last.input_json == inputs)
             if time.time() >= plan.execution_json["deadline"]:
                 return _stop(db, plan, "deadline_exceeded", token)
             if verified:
                 _complete(db, step, last, False, plan_id, token)
                 continue
+            if composed and last.status == "completed":
+                return _stop(db, plan, "checkpoint_integrity_failed", token)
             if last.status == "pending":
                 # Fence an old worker BEFORE permitting a replacement attempt.
                 _reserve_owner(db, plan_id, token)
@@ -379,15 +483,19 @@ def _resume_claimed(db, plan_id, token, confirm):
         spent = sum(len(s.execution_json["runs"]) for s in plan.steps)
         if len(runs) >= state["max_attempts"] or spent >= plan.execution_json["max_tool_calls"]:
             return _stop(db, plan, "tool_attempt_budget_exhausted", token)
+        if composed:
+            plan = _owner(db, plan_id, token)
         _reserve_owner(db, plan_id, token)  # transaction fence with the reservation below
-        run = ToolRun(tool_name=tool, status="pending", input_json=state["inputs"], execution_fingerprint=fingerprint)
+        run = ToolRun(tool_name=tool, status="pending", input_json=inputs, execution_fingerprint=fingerprint)
         db.add(run)
         db.flush()
         step.execution_json = {**state, "runs": [*state["runs"], run.id]}
         step.status = "in_progress"
         db.commit()  # durable reservation before calling the shared tool boundary
-        with execution_scope(max_calls=0, latency_ms=max(0, (plan.execution_json["deadline"] - time.time()) * 1000), db=db):
-            run = registry.run_tool(db, tool, state["inputs"], confirm, prepared_run_id=run.id,
+        # Reuse the registry's isolated L0 scope: do not clamp a reasoning caller's budget.
+        scope = registry._tool_execution_scope(spec, db) if composed else nullcontext()
+        with scope, execution_scope(max_calls=0, latency_ms=max(0, (plan.execution_json["deadline"] - time.time()) * 1000), db=db):
+            run = registry.run_tool(db, tool, inputs, confirm, prepared_run_id=run.id,
                                     deadline=plan.execution_json["deadline"])
         plan = _owner(db, plan_id, token)
         if not _verified(run, spec, fingerprint):
