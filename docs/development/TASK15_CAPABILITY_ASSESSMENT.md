@@ -1,5 +1,257 @@
 # Task 15 capability-gap assessment
 
+## Task15 priorities for Learning Lab / Observatory readiness
+
+Planning-only reassessment requested12December2026. This section refines the
+consolidated proposal below; no implementation, acquisitions, new runtime access
+or premature Task16. Approved roadmap Task15 supplies practical execution and
+independent verification; Task16 owns controlled adaptive optimisation/experiments
+and approval-gated improvements. Preserve that boundary and milestone numbering.
+
+There is an existing `services/evaluation_lab.py`, with deterministic classifier,
+routing, context, permission, plan-validity and decision-transparency checks.
+`EvaluationRun`/`EvaluationResult` retain summaries/observations; fixture-created
+domain data run in an isolated database. This is useful evaluation infrastructure,
+not proof of general learning, tool competence or hardware/native readiness.
+No separate canonical document titled Echo Learning Lab/Observatory was found in
+the inspected repository documentation. Here those names map to the owner's
+stated objectives: observable/reproducible execution, reusable skills, retained
+evidence and measurable readiness for later supervised learning. This mapping is
+not an invented charter, new learning system or approval of unspecified metrics.
+
+### Priority order and concrete acceptance
+
+| Priority | Consolidated deliverable | Reuse and proposed acceptance |
+| --- | --- | --- |
+| 1 | **Safe skill/result composition with evaluation from the start** | Extend existing SkillPattern/Plan/PlanStep/ToolRun contracts to bind selected verified earlier outputs into later inputs. Evaluate one multi-step workflow and interruption windows through existing EvaluationRun/Result and crash fixtures. No second workflow engine. |
+| 2 | **Reusable mathematical execution** | One bounded mathematical operator surface for scalars/vectors/matrices, typed units, reductions and admitted exact/numerical/symbolic methods. Reuse current arithmetic/engineering verifiers, receipts and source pins. Show reuse across multiple unrelated synthetic tasks and reject invalid domains/incompatible units; independently check results/accuracy. |
+| 3 | **Shared document/artifact production** | One structured report/result representation and one explicitly approved artifact-save path using existing preview/Library/attachments. Bind selected verified results and ATLAS evidence; measure semantic/format/injection checks, no overwrite and interrupted-save reconciliation. No formula-specific report tool per use case. |
+| 4 | **Secure named tool control, installed CAD first** | One preview/approval/execute/status/cancel boundary through existing registry/permissions, with target/executable/session/artifact identity and actual postcondition evidence. Prove isolated synthetic native import/roundtrip before bounded model edits. Installed Inventor/AutoCAD are candidates for reuse, not accepted native capabilities. |
+
+Evaluation/observability is a cross-cutting acceptance layer for all four, not a
+fifth executor or a late dashboard project. Consolidate capability work around
+end-to-end outcomes; do not count narrow tools, fixtures or source merges as
+percentages of overall Task15/learning readiness.
+
+### Composition is the immediate missing interface
+
+Current `skill_execution.configure` already enforces bounded ordered steps and
+earlier-only dependencies; schema inputs currently support literals or `$param`,
+not previous-step result references. First propose a versioned additive binding
+contract for explicit earlier-step output selections. Validate producer/consumer
+declared schema, data type/shape/unit/size and fresh permissions; semantically
+reverify producer receipts and pin source/input/selected-output hashes before
+dispatch. No arbitrary object traversal, expressions, source code, implicit private
+context, string coercion or dynamic tool name. Preserve old manifests and revision
+digests; test legacy behaviour and dependency/source changes rather than silently
+upgrading existing skills. Exact schema/allowed selectors need scope approval.
+
+This **supersedes the need for a separate mathematical operation-graph executor**
+in the earlier proposal: skill sequencing, deadlines, retries and persistence stay
+in Task13. The maths handler owns only bounded numerical operations/batches;
+there must not be two DAG schedulers, retry layers or stores. Retain Phases01–06
+as compatible primitives; consolidate new common logic where benefit is demonstrated,
+without rewriting reviewed receipts or reopening every completed check.
+
+### One evidence and observation path
+
+- **Atlas:** retain/correct explicitly approved knowledge and selected evidence with
+  provenance through the real SQLite/Chroma services; do not create a learning-memory
+  store or auto-promote test outputs, critiques or user corrections into verified
+  factual knowledge. Source versions/evidence classification and uncertainty remain.
+- **Run records and receipts:** ToolRun/PlanStep/execution records own dispatch,
+  attempts, recovery, effects and result provenance. Link their identifiers/hashes
+  into evaluation observations; do not copy the same run into another event ledger.
+- **Evaluation Lab:** extend existing fixtures/checkers and EvaluationResult observed
+  data for composed capabilities, regression/holdout task definitions and actual
+  outcomes. Persist a case/source/contract/environment binding and retain failures,
+  denials, partial/unknown outcomes and limitations, not just aggregate green status.
+- **Observatory view:** read sanitised summaries/references from those existing
+  records. Expose current/failed/blocked/pending states, verification level and actual
+  resource observations. No new telemetry daemon, hidden reasoning archive, copied
+  private prompt/source data or user-facing Atlas retrieval/ranking internals.
+
+### Measurable learning-readiness evidence (proposed, not achieved)
+
+Record a reproducible baseline before claiming improvement; agree acceptance budgets
+for each task/hardware class before execution. Do not invent pass percentages,
+latency/RAM/VRAM thresholds, savings or learning gains in planning.
+
+| Question | Evidence required |
+| --- | --- |
+| Can execution be trusted? | Independently verified outcomes against admitted attempts; separately count denied, failed, partial and unknown results. Zero verified success from tampered receipts, stale authority or expired budgets in adversarial cases. |
+| Do skills compose and transfer? | Same operator/skill used for distinct supplied tasks and held-out parameter/data variations; dependency/schema/unit/source drift rejected. Distinguish new task coverage from learned improvement. |
+| Is recovery truthful? | Process interruption before/after dispatch, calculation, artifact write/registration and native effects. Preserve original budgets, leases, unknown-outcome history and postconditions; no unsupported exactly-once claim. |
+| Are resources bounded? | Actual physical invocations including retries/fallback, observed latency, admitted/peak RAM/VRAM where measurable and execution limits. Cache reuse separately verified. Unknown measurements stay unknown; estimates are not enforced guarantees. |
+| Can evidence survive and be corrected? | Synthetic restart retrieval of selected sources/results/receipts, version/correction lineage and stale-result rejection through Atlas/run records. No private-data export or new audit of live memories. |
+| Is a later experiment justified? | Frozen baseline/candidate, task/fixture/data split, reproducible commands/environment, independent criticism and observed benefit/limitations. No automatic strategy/prompt/code/identity update follows. |
+
+Task15 should deliver these execution and measurement prerequisites. Task16 remains
+responsible for separately approved optimisation experiments, learning policies,
+adaptive routing/strategy changes and supervised self-development. Do not train
+models, tune production prompts, invent reward scores or launch autonomous curricula
+as a readiness exercise. Existing feedback/maintenance/Atlas mechanisms remain the
+source of corrections and proposals; no duplicate feedback ledger.
+
+### Reasoning, hardware and GAUGE gates remain load-bearing
+
+Preserve the existing request preparation, context/persona, draft/critic/refinement,
+uncertainty and evidence-bound confidence workflow. Deterministic execution augments
+it; do not replace it with a planner swarm, repeat model calls automatically or let
+criticism/model agreement raise confidence without supporting evidence. Keep Echo's
+existing concise user-facing rationale/envelope; never call it hidden chain-of-thought
+or store/expose private reasoning in an Observatory. Constitution/Council invariants
+and honest distinction between mathematical consistency and real-world truth remain.
+
+Reuse existing Task10/14 resource admission, local-model residency/accounting and
+hardware limits; no new models, default parallel workers or reduced vision threshold.
+Bound numerical expression/bit growth, arrays, process/thread counts and outputs;
+use existing isolation patterns where hard enforcement is required, fail closed if
+unavailable. Propose/measure exact limits before implementation; don't infer capacity
+from installed libraries or change RAM/Ollama/thermal/security settings during planning.
+
+GAUGE readiness requires a frozen exact candidate diff/commit, linking manifest,
+synthetic replay evidence, numeric/permission/deadline/cancellation/recovery/12R
+results and independent review appropriate to the approved gate. Preserve historical
+external GAUGE HOLD separately from independent local PASS; neither a tool result,
+CI green nor this proposal clears an outstanding gate. No external source/data
+disclosure or reviewer invocation is authorised here. Require the owner's accepted
+review route/criteria where a named gate remains unresolved; do not rename a local
+review GAUGE certification. Retain native CAD roundtrip, design/physical validation,
+citations/export and Task14 deferrals until their own evidence is accepted.
+
+**Recommended next approval:** bounded composition/result-binding and evaluation
+contracts together, with an end-to-end reusable mathematical worksheet-to-report
+acceptance case. Use that same spine for later artifact saving and native tool
+control. Approve exact scope/budgets/gates before code; do not start Task16.
+
+---
+
+## Consolidated reassessment — 12 December 2026
+
+Owner requested a consolidated remaining-capability proposal after Phases01–06.
+This addendum supersedes the initial narrow-skill sequence below; historical
+findings remain attributed to their original base. Current merged base is
+`7a04da525e6c6aa3e7d167ad48035d58b921b023` (Phase05). Phase06 source at approved
+`765a891602fd9c53e435d75b37c26b42b13a5cd4` is independently verified/published in
+draft PR20 but **not merged**: one current run55 snapshot shows2successful jobs and
+6backend jobs in progress. No failures to diagnose; no polling or merge performed.
+This is documentation/proposed scope only, not implementation or runtime acceptance.
+
+### Outcome: consolidate reusable execution and artifacts
+
+Phases01–06 establish trusted primitives, not completion of general Task15. Avoid
+adding another isolated formula/report/shape adapter for every use case. Extend the
+existing registry/skills/ToolRun receipts and permission centre with three reusable
+capability surfaces: mathematical worksheets, verified artifact production, and
+target-specific native application control. One shared intelligence, Atlas, registry,
+governance and recovery system; preserve current tool contracts and historical pins.
+
+| Area | Verified building blocks now | Remaining reusable capability |
+| --- | --- | --- |
+| Mathematical execution | Phase01 strict decimal arithmetic and independent rational replay; Phase04 finite unit prefixes/DC quantities | Bounded multi-step expressions/data operations, dimensional semantics, reusable arrays/linear algebra, explicitly justified numerical accuracy and symbolic operations. A formula-specific adapter is not a general maths service. |
+| Simulation/analysis | Existing qualitative simulation engine; Phase05 finite DC scenario/report composition | Reproducible model/data sweeps and numerical methods with explicit assumptions, tolerances, convergence/failure and validation. Keep qualitative forecasts distinct from verified computation and empirical evidence. |
+| Document production | Phase02 inert Markdown/CSV preview, numeric provenance; Phase05 report composition; existing attachments/Library/dossiers | Reusable structured reports, selected verified result/citation binding, owner-approved saved artifacts, integrity/format checks and interrupted-save recovery. Editable Office/PDF output is not implemented by returning strings. |
+| Installed CAD | Phase06 exact rectangle geometry/DXF candidate with verified area/perimeter; installed Inventor2024.2 and AutoCAD2024.1.2 metadata | Native synthetic import/roundtrip, unit/geometry checks, target/session identity and bounded model operations. Installation or a fixed-subset parser does not establish native compatibility. |
+| Secure computer control | Existing permission centre, supervised-maintenance scope, sandbox runner, cancellation and Task13 unknown-outcome records | Named application adapters with describe/preview/execute/status/cancel contracts, explicit effect authority and truthful recovery. Development-agent browser/desktop tools are not Echo capabilities. |
+| Practical software/creative workflows | Phase03 scoped metadata inspection, existing maintenance proposal/sandbox and plans | Connect existing supervised inspection/change/test/review into usable workflows; evaluate alternatives with evidence. No general shell, autonomous self-development or Task16 scope expansion. |
+
+### Available resources: metadata, not adoption
+
+Reuse prior read-only installed CAD evidence; no second inventory/launch, licence
+check or private-document enumeration. A bounded current backend distribution-metadata
+check (no application/library imports) found SymPy1.14.0, NumPy2.5.1, SciPy1.18.0 and
+pypdf5.1.0. These may be transitive environment components; that is not an approved
+direct dependency or reproducible public adapter. Confirm actual pinned dependency
+path, licence/security/compatibility and CI availability before using one. Do not
+download to repair an absent capability without separate authority.
+
+Matplotlib, python-docx, openpyxl, Pint, pywin32, pywinauto, Playwright and ezdxf are
+absent from that backend environment. This is not a whole-machine inventory or a
+reason to acquire them now. Preserve all canonical candidates; evaluate only a
+demonstrated gap under selective integration, retaining cached findings/provenance.
+
+### Proposed consolidated implementation order (approval required)
+
+1. **Reusable mathematical worksheet execution.** One versioned ToolSpec accepts a
+   bounded declarative operation graph over explicit scalars/vectors/matrices and
+   references to earlier results. Reuse `calculation_receipts.py` for current decimal
+   operations and `engineering_calculation.py` for admitted unit semantics; compose
+   through existing `skill_execution.py`, without replacing Plan/adding an executor
+   framework. First deliver chained arithmetic, batches/reductions and reusable
+   linear-system/polynomial operations only after exact semantics and independent
+   oracles are approved. Select each opcode for broad reuse, not a named physics
+   formula. Explicit node/dimension/coefficient/bit-length/output/time budgets must
+   be specified and justified before implementation; no invented performance limit
+   or accuracy promise here. Keep untrusted Python/eval/sympify/generated scripts
+   prohibited. Use structured constructors for any later admitted symbolic backend.
+   Potential source: `services/mathematical_execution.py`, additive registry entries
+   and focused tests; unchanged historical tools remain compatible adapters.
+2. **Shared verified artifact production.** Extend the existing report-preview and
+   Library path, accepting a bounded document model plus explicitly selected owned
+   ToolRun/evidence references. Revalidate fresh authority, input/source revision and
+   semantic receipts before embedding values; reuse fixed registry verifiers rather
+   than trusting hashes or copying arbitrary outputs. Introduce one artifact-save
+   adapter, not a second document store: explicit approval of format/content hash,
+   confined attachments destination, unique/no-overwrite names, reparse protection,
+   bounded bytes, atomic publication and Library registration. Handle interrupted
+   file/DB boundaries through existing Task13 records and reconciliation; unknown
+   writes must not silently replay. Start saved Markdown/CSV and inspectable local
+   graphics/CAD text; defer Office/PDF writers until a demonstrated installed-tool
+   route or separately approved candidate is verified. Existing pypdf text extraction
+   is not a document writer or complete-document validator. Reuse ATLAS evidence
+   for selected traceable citations, separating citation matching from claim truth;
+   do not mark unsourced narrative verified. Potential paths: `report_preview.py`,
+   `library.py`, existing Library router, a small artifact adapter and targeted tests.
+3. **One secure native-adapter contract, CAD first.** Reuse `tool_registry.py`,
+   `permission_center.py` and Task13 records. Bind adapter/version, executable and
+   owned session/document identity, exact input/artifact hash, permitted operations,
+   effect scope and deadline to preview/approval. First native acceptance is an
+   owner-controlled isolated synthetic DXF import in existing AutoCAD/Inventor:
+   compare unit scale, topology/closedness, vertices/bounds/area and roundtrip before
+   claiming compatibility. Check licence/runtime readiness and network behaviour
+   separately; do not attach to private documents or launch applications now.
+   Next admit bounded parameter/sketch operations only when preview, rollback and
+   postcondition checks are proven. Use the same adapter boundary for later named
+   application/browser tasks, avoiding a general click/shell agent. Native effects
+   remain non-replay-safe by default: record interrupted_unknown, inspect actual
+   postconditions and require resolution before retry. Cancellation/cleanup may
+   stop only owned work; no unrelated processes or silently widened permissions.
+   Potential paths: one native-adapter interface/Inventor adapter, existing registry/
+   permission integration and synthetic contract tests; exact paths gated by scope
+   approval. Existing self-modification kill switch/sandbox semantics must not be
+   silently broadened to unrelated applications.
+
+### Acceptance must be end-to-end, not a growing tool count
+
+One approved workflow should execute a reusable worksheet, produce a traceable
+editable artifact and (after native authority/acceptance) check it with installed
+CAD or another named application. Preserve restart/recovery, original atomic
+budgets/physical-call accounting and fresh permission gates through each transition.
+Reuse one artifact/result contract and existing run records; no new framework,
+knowledge ledger, general orchestration layer, standing specialists or paid model.
+
+Numerical acceptance needs independent exact/residual/interval checks appropriate
+to each method; rendered documents need semantic/escaping/format/hash checks;
+native operations need actual application postconditions and truthful failures.
+For variable symbolic/numerical workloads, untrusted code must not run in-process;
+reuse existing offline resource-isolation patterns, fail closed if required sandbox
+is unavailable, and never confuse cooperative checks with hard CPU/RAM isolation.
+No independent critic/model agreement substitutes for mathematical or empirical
+evidence. Independent review follows frozen source/evidence at each real boundary;
+reuse unchanged results rather than rerunning broad suites or audits.
+
+Approval prerequisites remain explicit: exact worksheet operations and numeric
+budgets; artifact formats/read-write scope and cancellation/recovery policy; named
+native executable/session/operation and licence/network readiness. No numerical
+threshold, package adoption, new access, publication or implementation is authorised
+by this proposal. Preserve Constitution/LEIA,12R13, cloud-disabled/loopback, private
+changes and all Task14/native-CAD/design-certification/citation/export prerequisites.
+
+---
+
+## Historical initial assessment
+
 Assessment base: `24c08d14e262265195e7c5b590a4d9b41974619d` (merged PR14).
 Scope: source inspection and proposed contracts only. No application implementation,
 provider execution/disclosure, tests, acquisitions, runtime activation or deployment.
