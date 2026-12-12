@@ -1,4 +1,145 @@
-# ECHO-STAB-015 — shared editable artifacts
+# CI efficiency — measured bounded optimisation
+
+Status: Verified - independent local PASS. Implementer: Codex; reviewer: /root/ci_efficiency_review.
+Branch codex/ci-efficiency; isolated worktree C:/Users/newte/echo v1.worktrees/ci-efficiency.
+Base5ed1a0df69c98c34523169f05c398037c258f723. PR24 merged approved5a32a636,
+8CIjobs successful; mastertreec3e8198b2f21fa2f35f06aabea8aefe28b240fc9 exactlyapproved.
+Private checkout/worktrees unchanged. Previous Task15 evidence/history below retained.
+
+## Agent implementation notes — CI only
+
+Owner-approved isolated commit map: bind6CI/helper/test/doc files to independent
+PASS snapshot01 and10saved evidence entries; only this task authority/checkpoint
+record changes. Stage exactly7allowedpaths, inspect immutable blobs/scope, commit
+locally and verify tree/files/evidence/private snapshots. No tests, push,
+acquisitions/deployment/further implementation; hosted acceptance stays pending.
+
+Reviewer map: inspect frozen scoped source/guards and saved evidence, independently
+recompute bindings/coverage/metrics, then record local verdict and remaining hosted gate.
+
+Use PR23/24 actual job timestamps/logs, no test reruns for investigation. Preserve
+6Windows shards,8required job identities,fail-fast=false, realMiniLM and alloffline/
+security/audit/configuration gates. Remove demonstrably duplicated lint/typecheck;
+assess cache/setup overhead without unsafe installed-environment caching or installs.
+Balance selected whole testfiles deterministically only with measured evidence;
+verify exact coverage including new files/real embedding tests. Record lowerbounds,
+replay projections and actual measurements separately from unrun hosted gains.
+Run focused stdlib selector/workflow regressions and collection-only checks as
+needed; independent local review before final handoff. No fullsuite/new pushes/
+commit/acquisitions/deployment, no product changes or deferred capability activation.
+Allowed paths: tasks/ACTIVE_TASK.md,.github/workflows/ci.yml,scripts/ci_backend.py,
+scripts/tests/test_ci_backend.py,scripts/ci_backend_timings.json,
+docs/testing/ci_stabilisation_checkpoint.md,backend/tests/README.md.
+Required context:AGENTS/PROGRESS/DUAL_AGENT_WORKFLOW/DECISIONS,canonicalplanLEIA,
+existingCI,DEVELOPMENT/testsREADME,priorCIcheckpoint and saved run metadata/logs.
+No other agent editing this tree. Durable evidence D:/EchoSecureBackups/CI/efficiency.
+
+## Compact resume checkpoint — CI
+
+### Approved isolated CI commit checkpoint
+
+Owner approves local CI optimisation commit only. Independent local PASS and
+9finalregressions,2465nodecoverage and timing evidence reused unchanged; no tests
+or benchmarks repeated. Six non-task files must match snapshot01; task-only
+authority/checkpoint updates preserved separately. Exact commit/tree/blobs/evidence
+binding will be recorded outsideGit under CI/efficiency/local-commit-01.
+All security/offline/model/build/audit/config gates, private changes,12R13 and
+historical externalGAUGE HOLD retained. Publication readiness is source-only;
+new hosted grouping/cache/runtime verification awaits separate approval.
+No push/acquisitions/deployment or further implementation.
+
+### Independent local reviewer report / resume checkpoint
+
+Reviewer /root/ci_efficiency_review: **PASS; no scoped source blockers.**
+Before this authorised reviewer-only task update, all seven live/frozen files,
+ten evidence hashes and frozen patch matched snapshot01 manifest independently.
+Manifest SHA256 e224bac9ba9b5fdc5f3b3cb5d6f48f6a78fe131b04d416339808746da3404aac.
+Independent saved-node/profile reconstruction confirms2465unique nodes/150files,
+exact whole-file coverage, old440/403/434/533/315/340 and new411/411/410/411/411/411;
+four real-marker modules/35cases on shard0 with all6real-model tests retained.
+Source review confirms6Windows/8requiredidentities, cache key/offline guard,
+required global Ruff, typed build, installs/pip checks, audits/scanner/config gates.
+Saved historicaljob timestamps and CLI arithmetic corroborate bounded claims;
+31.70%localCLI and22.89%largestcasebucket reductions are not hostedruntime gains.
+Final9stdlib passes0.291s, collection10.33s, Ruff/YAML/scanner and unchangedfrontend
+results are reused attributed evidence, not reviewer test reruns/new hostedCI.
+Reviewer ran only reads/diffs/hashes and stdlib saved-evidence arithmetic; no app
+imports/tests/models/network/install/gitmutation. Protected INDEPENDENT_REVIEW.md
+records full evidence/limits. Generated benchmark helper bytecode was attributed,
+preserved outsideGit and removed by parent; reviewer made no source changes.
+Verified means bounded independent local acceptance, not Completed or new greenCI.
+Next: await separate owner publication instruction; changed-process grouping,
+cache/provisioning and actual wallclock need successful hosted acceptance then.
+Constitution/LEIA/12R13/private data/native/device/design deferrals and historical
+externalGAUGE HOLD remain unchanged. No commit/push/acquisitions/deployment.
+
+### Final implementation handoff / review gate
+
+Seven scoped files, no product/dependency changes or commit. Collection-only
+`python -m pytest --collect-only -q` (isolated backendcwd,primaryexistingvenv,
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false):
+2465nodes/150files in10.33s, no tests executed. `python -m unittest discover -s
+scripts/tests -p test_ci_backend.py -v` (rootcwd):9PASS0.291s final after overhead
+repair, initial9PASS1.802s historical; not18distincttests. No applicationtest reruns.
+Benchmark12dryCLIinvocations and6read-onlyRuffchecks are measured probes, not
+new suite runs. Original command contexts/metrics in MEASUREMENTS*.json.
+Final scoped Ruff PASS, PyYAMLBaseLoader structural gatecheck PASS, tracked and
+alternate-index all7filediffchecks PASS. Scanner677files/24approvedsynthetic/no
+likelysecrets. No frontendbuildrerun: originaltypedbuild/test/auditcommands and
+frontendcode/config unchanged, currentPR24green evidence reused; separate typecheck
+is redundant with script/tsconfig and protected by selector regression.
+ProtectedoriginaljobJSON/12logs,collectionnodes/partition/sourceweights,final
+selectorlog/YAML/scanner/measurements frozen for independentreview. Work-count/
+localCLI gains measured; remote end-to-end gains and new grouping remain pending
+futureauthorisedpublication/hostedrun. Do not declare newCI green or speedup proven.
+Private3worktreeHEAD/NUL-status snapshots verified; realindexempty, ownpycache
+removed. Constitution/LEIA/12R13/cloud-off/containment/recovery/native deferrals/
+historical externalGAUGE HOLD preserved. Next independentlocalreview only;
+no commit/newpush/acquisitions/deployment/capability implementation.
+
+### Implemented local candidate / verification
+
+Measuredhelper overhead fix: recorded weights previously still triggered unused
+ASTwalks of everyknownmodule. Reuse weights directly; ASTfallback only unknowns,
+all source text still scanned for realmarker. Same12dryCLI6.544s versus9.582s:
+31.70%local overhead improvement. Final9stdlibregressions PASS0.291s; assertions
+unchanged. MEASUREMENTS_FINAL.json and selector-tests-final.log record actual runs.
+No backendapplication tests repeated. This is not end-to-end hosted gain.
+
+PR24 source merge complete and exacttreeverified. Seven allowed CI-only paths;
+application/frontend/dependency/config/live-data source unchanged. New helper keeps
+150wholemodules,2465actualcollectednodes exactlyonce; loads411/411/410/411/411/411
+versus440/403/434/533/315/340. Largestcasebucket22.89%smaller; not a runtimeclaim.
+Real-marker4modules/35cases co-locatedshard0, all6realembeddingtests retained;
+MiniLMcache/provisioning now1job instead6, originalkey/offline policy unchanged.
+Ruff1globalgate instead6; frontendbuildstilltypechecks, onlyduplicate5sstepremoved.
+All8jobidentities/security/audit/config/pipchecks preserved; cloudexplicitfalse.
+Local9stdlib selector regressions PASS1.802s; collection-only2465in10.33s.
+ExistingvenvPython3.12 used offline; no applicationtests/models/builds repeated.
+SixRuffmeasurement invocations3.351s total,median0.539;12dryselectors9.582s.
+Saved MEASUREMENTS.json/COLLECTION_PROFILE.json,original2runjobmetadata+12logs,
+selector-tests.log/workflow-validation.json in D:/EchoSecureBackups/CI/efficiency.
+Profile weights measuredcasecounts, not runtime. Futurehosted wallclock/grouping/
+cacheacceptance pending separatepublication; no newpush permitted now.
+InitialRufftestimportordering finding fixed without changing assertions; final
+measurementRuffchecks passed. YAMLBaseLoader structural validation passes8jobs and
+all preservedgates. Need finaldiff/scanner and independent scopedreview next.
+Do not cache installedvenvs: compatibility/trust/transitivepinning unresolved;
+keep6install/pipcheck gates. No acquisitions/commit/push/deploy or capabilitywork.
+
+Merge gate complete. Current historical runs48974652790(PR23),48981197683(PR24).
+PR24 backendjob747–1258s; offlinepytest627–1128s; dependencyinstall88–133s perjob
+despite6/6pipcachehits. MiniLM6/6cachehits; no provisioning run needed. Frontend
+33s:standalonetypecheck5s plus7sbuild whose script alreadyincludes tsc-b.
+Next: finish extracting bounded historical slow-test timings; choose minimum safe
+change and verify measured effects. Full hosted-after proof unavailable until
+separate publication approval; no speedup claim without clear evidence qualifier.
+Preserve Constitution/LEIA/12R13/private changes/native deferrals/externalGAUGE HOLD.
+
+---
+
+# Historical shared editable artifacts task
 
 Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/artifact_independent_review.
 Owner now authorises isolated local commit of independently verified implementation;

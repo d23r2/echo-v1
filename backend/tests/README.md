@@ -1,5 +1,14 @@
 # Backend tests
 
+CI selects complete modules with `python ../scripts/ci_backend.py --shard N`
+from `backend/` (six shards). It balances recorded case-count weights and groups
+the modules containing `real_embeddings` on shard0, preserving every test and
+the real cached model. Unknown modules are included; weights are estimates only.
+Use `--dry-run` to inspect selection without importing pytest or running tests.
+See [CI measurements and limitations](../../docs/testing/ci_stabilisation_checkpoint.md).
+The helper's execution mode requires all offline/search/cloud-disabled variables
+configured by CI. Ordinary local pytest commands below remain unchanged.
+
 ## Running
 
 Match CI's test-process settings from `backend/` in PowerShell:
