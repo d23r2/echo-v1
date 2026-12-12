@@ -22,6 +22,7 @@ def register_item(
     tags: list[str] | None = None,
     description: str | None = None,
     metadata: dict | None = None,
+    item_id: str | None = None,
 ) -> LibraryItem:
     item = LibraryItem(
         title=title,
@@ -34,6 +35,8 @@ def register_item(
         description=description,
         metadata_json=metadata or {},
     )
+    if item_id is not None:
+        item.id = item_id
     db.add(item)
     db.commit()
     db.refresh(item)

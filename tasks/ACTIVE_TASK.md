@@ -1,4 +1,155 @@
-# ECHO-STAB-015 — reusable bounded mathematical execution
+# ECHO-STAB-015 — shared editable artifacts
+
+Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/artifact_independent_review.
+Owner now authorises isolated local commit of independently verified implementation;
+no push/acquisitions/deployment or further capabilities. Base0f4c8b4bb3fecf751dea3250d77289c348b3e9d9.
+Branch codex/task15-editable-artifacts; worktree C:/Users/newte/echo v1.worktrees/task15-editable-artifacts.
+No other agent edits this tree. Prior mathematics merged,8CIpasses; older task below historical.
+
+## Agent implementation notes — current artifact map
+
+Owner-approved isolated commit map: bind six source/test/PLAN files to independent
+PASS snapshot03 and five saved349/71evidence entries; only workflow authority/status
+records change. Stage exactly8allowedpaths, verify index/blobs/scope and commit
+locally; verify immutable tree/files/evidence and private worktrees after commit.
+No tests, push/acquisitions/deployment/further implementation. Retain original
+citation quote-only boundary, precision/receipts/export/recovery/12R13 and deferrals.
+
+Reuse report-preview escaping and decimal receipts plus mathematical_execute for
+one bounded report document; pure preview ToolSpec composes through existing Task13.
+Separate explicit export ToolSpec uses existing Library and fixed private storage,
+original Atlas scientific citation/quote validation, deterministic identity and
+no unsafe automatic write replay. Preserve all existing registry revisions/guards.
+Test bounded schema/render/math/tamper/effect denial; actual Library download,
+permission/cancellation/orphan recovery, source drift and composition in disposable DBs.
+Then freeze scoped diff/evidence for separate local reviewer; stop Ready for review.
+
+Allowed paths: tasks/ACTIVE_TASK.md, PROGRESS.md,
+docs/development/task15_artifacts/PLAN.md, backend/app/library.py,
+backend/app/routers/library.py, backend/app/services/structured_artifacts.py,
+backend/app/services/tool_registry.py, backend/tests/test_structured_artifacts.py.
+Required context reused/read: AGENTS/PROGRESS/canonicalplan/LEIA/12R13,
+DUAL_AGENT_WORKFLOW/DECISIONS/DEVELOPMENT/testsREADME, report/math/registry/
+Task13composition/Library/scientific_research/scientific_sources interfaces.
+Acceptance: <=4000UTF8 request bytes,10rows/8columns,one existing bounded math
+request,<=4selected Atlas evidence citations; output bounded256KiB; no truncation.
+Editable canonical JSON plus Markdown/CSV, safe text/formula handling, exact receipt
+replay and source revision; no arbitrary path/URL/network/provider/model acquisition.
+Export only after explicit confirmation+file_write/file_read decisions, no overwrite;
+identity/content-bound Library row and original-source integrity/page-quote checks.
+No scientific truth/independent empirical verification inferred from citation match.
+Recovery uses existing Task13 records; ambiguous write stops, explicit identical
+retry can reconcile exact orphan; drift/partial/corrupt files fail closed.
+Verify with scoped new tests + report/math/receipt/composition/skill/legacy/Library
+regressions, Ruff/diff/scanner; no fullsuite/frontend/newdependencies/live records.
+
+## Compact resume checkpoint — current artifact increment
+
+### Approved local implementation checkpoint
+
+Owner approves isolated commit only. Bind6source/test/PLAN files to independent
+PASS snapshot03; only task/PROGRESS authority/status records differ. Reuse recorded
+349integration and71post-repair checks (overlap), five evidence hashes and local
+review. Exact immutable commit/tree/blob/evidence bindings will be saved outside
+Git under editable-artifacts/local-commit-01/COMMIT_VERIFICATION.json. No tests,
+push/acquisitions/deployment or further implementation. Private records untouched;
+native-format/device/design deferrals, citation quote-only boundary and historical
+external GAUGE HOLD retained. Await separate publication approval after verification.
+
+### Independent local reviewer report — final artifact acceptance
+
+Reviewer /root/artifact_independent_review: **PASS; no outstanding scoped blockers.**
+Direct read/diff/hash review covered actual source, synthetic tests and existing
+report/math/Atlas/Library/Task13 interfaces. Initial P2 citation preflight binding
+finding is resolved: exact selected Library source/path/metadata agreement now
+precedes cached-file bounds and original parsing; three denial cases cover drift.
+No source/test edits, imports, test execution, application or external calls by reviewer.
+Before this reviewer-only update all eight live/frozen files and five evidence
+entries match review-snapshot-03; tracked.patch hash matches its manifest.
+Manifest SHA256 3a78430941f06fa4c34971f52c4683f3e77128d6e2c14705ff2b654a9832b94f.
+Independently recomputed artifact pin matches9d77016d0eb25c56269c235e22d61cb63b9f3f7dd8b279bd0876cea937f6660c.
+Saved349passed194.31s accepted for prior integration; final71passed68.49s covers
+the repaired artifact service/pin/tests. Counts overlap; no combined/fullsuite or
+hosted-CI claim. Saved scanner674files/24synthetic/no likelysecrets inspected;
+Ruff/diff remain attributed implementer evidence, not independent reruns.
+Reviewed bounded schema/receipt replay, inert text/formula handling, fresh authority,
+zero-model scope, immutable export/download identity, quote provenance and explicit
+orphan recovery. Original precision, legacy revisions and composition guards remain.
+Protected INDEPENDENT_REVIEW.md records evidence and limits. Cooperative storage/
+deadlines, hashes rather than signatures, source-quote correspondence rather than
+claim truth, and deferred native/device/design gates remain explicit.
+Next: await owner checkpoint/publication instruction; Verified is not Completed.
+No commit/push/acquisition/deployment/further capability work. Historical external
+GAUGE HOLD remains separate and unchanged; this is bounded independent local acceptance.
+
+### Implementation handoff — final source frozen / review pending
+
+Broad targeted349passed194.31s followed by71affected artifact checks passed68.49s
+after reviewer-requested citation preflight repair. Counts overlap, no420test or
+fullsuite/hosted claim. All281unchanged existing regressions apply; only service
+Library preflight binding, artifact pin and3tests changed since broad pass.
+Protected INVOCATION-02/03 JSON bind exact pre-exec source/test hashes and offline
+environment; targeted-02.log / targeted-03-repair.log are actual captured commands.
+Final artifactpin9d77016d0eb25c56269c235e22d61cb63b9f3f7dd8b279bd0876cea937f6660c,
+independently recomputed by reviewer; no existing sourcepins/contracts changed.
+Exact broad command (backend cwd, existing primary backend/.venv Python3.12):
+python -m pytest tests/test_structured_artifacts.py tests/test_report_preview.py
+ tests/test_mathematical_execution.py tests/test_calculation_receipts.py
+ tests/test_skill_composition.py tests/test_skill_execution.py
+ tests/test_legacy_l0_isolation.py tests/test_tool_registry.py
+ tests/test_library_and_schedule.py -q -p no:cacheprovider.
+Affected final command: python -m pytest tests/test_structured_artifacts.py -q -p no:cacheprovider.
+Both HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false CLOUD_FALLBACK_ENABLED=false.
+Scoped Ruff: python -m ruff check app/services/structured_artifacts.py
+ app/services/tool_registry.py app/library.py app/routers/library.py
+ tests/test_structured_artifacts.py (backend cwd):PASS. Test-only ruffformat fixed
+style before invocation; no productionformat/pin drift. Final diff/scannerbelow.
+README/DEVELOPMENT commands reused; scanner pwsh scripts/check_secrets.ps1 via
+disposable GIT_INDEX_FILE including3newfiles; real index empty. No frontendchanges
+or frontendbuild applies; nofullsuite/liveendpoint/model/OS/device checks claimed.
+Review snapshot02 freezes source and broad evidence; final manifest will add71log
+and only documentation handoff deltas. Reviewer closes final verdict; no self-approval.
+Remaining: source/service workflow only; no rich editor/native Office/PDF/export
+entailment/discovery/remoteactivation. Export DB/write tool remains noncomposable;
+copy selected bounded source into separate explicit confirmed Task13/tool run.
+Cooperative filesystem checks/private storage and explicit orphan recovery only,
+no atomic filesystem+DB transaction/hostile-local-admin race/automatic write replay.
+Independent local review never substitutes for historical external GAUGE HOLD.
+No commit/push/acquisition/deployment/further capability work. Preserve all gates.
+
+Final broad targeted command349passed194.31s, logfiletargeted-02.log bound to
+INVOCATION-02. Separate reviewer provisionalREPAIR: citation preflight originally
+checked Atlas identifier but cached Library drift could redirect parser before
+metadata rejection. Fixed ONLY by checking selected Library source/path/exact
+metadata first; added3denials proving parser not entered for metadata/path/source
+drift. Pin now9d77016d0eb25c56269c235e22d61cb63b9f3f7dd8b279bd0876cea937f6660c.
+Next: rerun only affected new artifact file, freeze repair snapshot and request
+reviewer final delta verdict.349priorpasses reused for unchanged existing adapters.
+Earlier snapshot/pin below historical; do not claim finalPASS until review returns.
+
+Source implemented in8allowedpaths; no commit. Frozen review-snapshot-01 under
+D:/EchoSecureBackups/Task15/editable-artifacts; separate local reviewer
+/root/artifact_independent_review running read-only. Initial60passed54.01s in
+targeted-01.json; final9file regression in progress (targeted-02.log), exact command,
+cwd/environment and pre-execution source/test hashes in INVOCATION-02.json.
+Source revision ed78d700a94330592a34a3d9ba6de07eeb38bdaf6cc5dc520de3510272d66f79
+includes reused citation/Library source dependencies. No source edits during run.
+Final scoped Ruff and diff check pass. Existing scanner with disposable alternate
+index:674files/24approvedsynthetic/no likelysecrets; real index remains untouched.
+No frontend changes/build needed, no full suite/live data/inference/remote tests.
+Primary/audit/legacy private HEAD and NUL-status snapshots match saved evidence.
+Next: collect actual final result and reviewer verdict; fix only confirmed scoped
+findings, verify affected checks, freeze final handoff. No self-approval.
+
+Isolated worktree created at exact approved master0f4c8b4b; primary/private and
+earlier worktrees untouched. Scope/acceptance frozen before source editing.
+Next: implement small adapter and export using existing services; targeted tests,
+independent review. Historical external GAUGE HOLD and all deferred gates preserved.
+
+---
+
+# Historical mathematical execution task
 
 Status: Verified — independent local PASS. Implementer: Codex. Reviewer: /root/task15_math_independent_review.
 Branch codex/task15-mathematical-execution; isolated worktree
