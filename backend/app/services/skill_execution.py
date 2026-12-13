@@ -47,6 +47,8 @@ def tool_revision(name: str) -> str:
         contract["model_free"] = True
     if spec.verifier_uses_db:
         contract["verifier_uses_db"] = True
+    if spec.receipt_binds_run:
+        contract["receipt_binds_run"] = True
     return digest(contract)
 
 

@@ -1,5 +1,47 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-13 — Task15 bounded AutoCAD startup repair / native verification
+
+Captured nativeErrorStatus53: minimalpreview DXF lacked nativeDB structures; relative
+script lookup and discard response also required correction. Reuse pinned installed
+factorytemplate/native serializer for two bounded stages instead of handbuilding
+native metadata. Preview/arithmetic unchanged. Added privateconsolecapture with
+explicit handle inheritance/reset, suspended-child failurecleanup, shared90s budget,
+verified template/nativeinput/output provenance. Defaultadapter remains OFF.
+Finalsourceca5a9f56... completed two distinct genuine syntheticroundtrips2.375s/2.328s;
+exactvertices/area/perimeter verified independently. Task13freshprocessrecovery used
+one existingToolRun/reservation, zero native redispatches; parentmodelbudget retained,
+zero modelcalls. Realheartbeat-time Plan cancellation terminated ownedCAD/no receipt,
+resume denied. No desktop/private drawing or unrelated process controlled.
+57adapterchecks passed25.16s;3finalcleanupchecks passed4.86s with2overlap, priorvalid
+registry/legacychecks reused. Independent final bounded source + installed-native review PASS; hashes, actual
+DXF geometry, one-reservation recovery and active cancellation evidence verified. Allfailed
+probes retained; no claim of general CAD certification, OSsandbox, UIcancel latency,
+wholeTask15 completion or deployment. No acquisitions, paid/cloud calls, commit/push.
+HistoricalexternalHOLD, Constitution/LEIA/12R13/private changes and deferrals retained.
+
+## 2026-12-13 — Task15 bounded CAD adapter (native acceptance HOLD)
+
+Added source-only AutoCAD2024 synthetic DXF roundtrip through existing registry,
+verified CAD/decimal receipts, Task13 reservations/recovery and Evaluation Lab.
+Named dimensions-only interface; explicit confirmation/code+filewrite authority,
+owned suspended Windows Job dispatch, inherited deadlines, permission/plan polling,
+output containment and semantic geometry/run-bound receipt checks. No general UI
+or arbitrary command/file access. Native adapter seeds disabled pending acceptance.
+Existing composed revision preserved after targeted regression caught and repaired
+an initial compatibility change; no live manifests or private data modified.
+Final58focused checks passed34.71s, including real synthetic-process-tree cleanup;
+prior wider run212passed with2then-repaired failures (overlapping evidence, not a
+combined unique count). One actual isolated CAD run failed0.875s with no export or
+receipt, no lingering CAD process; no native retry. Native roundtrip/rootcause/
+realCADcancellation remain HOLD; deterministic checks do not clear those gates.
+Independent first review required4repairs: fullDXFframing, orderedXY, bounded
+numericparsing/deadlines and secondaryfilewrite onrecovery. Repaired;50adapterchecks
+passed23.14s; priorregistry/legacychecks reused. Independent final bounded source review PASS;
+native acceptance remains HOLD, with adapter disabled and no finalsource native proof.
+No additionalnativeattempt. No acquisition/cloudmodel/commit/push/deployment;
+Constitution/LEIA/12R13, historicalexternalHOLD and prior deferrals retained.
+
 ## 2026-12-12 — Task15 shared editable artifacts (implementation verification)
 
 One bounded JSON report source reuses report previews, verified mathematical

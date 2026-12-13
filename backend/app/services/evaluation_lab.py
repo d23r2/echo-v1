@@ -314,7 +314,29 @@ def _check_mathematical_worksheet(db: Session, case: dict) -> tuple[str, str]:
     return "pass", "Synthetic reusable worksheet verified with two reserved local tool calls"
 
 
+def _check_cad_application(db: Session, case: dict) -> tuple[str, str]:
+    from app.services import cad_application, cad_preview
+    request = {"cad_json": '{"width_mm":"12.5","height_mm":"4"}'}
+    preview = cad_preview.preview(request, expected_revision=tool_registry._CAD_REVISION,
+                                  calculation_revision=tool_registry._DECIMAL_REVISION)
+    spec = tool_registry.TOOLS[cad_application.TOOL]
+    if not (spec.requires_confirmation and spec.risk_level == "high" and not spec.replay_safe
+            and spec.model_free and spec.verifier_uses_db and spec.permission_key == "code_execution"):
+        return "fail", "CAD adapter authority/recovery contract changed"
+    raw = preview["dxf"].encode("ascii")
+    if case["tamper"]:
+        raw = raw.replace(b"12.500000", b"13.500000")
+        try:
+            cad_application._postcondition(raw, preview)
+        except ValueError:
+            return "pass", "Synthetic geometry tampering rejected; native CAD not executed"
+        return "fail", "Synthetic geometry tampering accepted"
+    cad_application._postcondition(raw, preview)
+    return "pass", "Synthetic CAD contract checked; native application acceptance is separate"
+
+
 _CHECKS = {
+    "cad_application_contract": _check_cad_application,
     "mathematical_worksheet": _check_mathematical_worksheet,
     "skill_composition": _check_skill_composition,
     "search_intent_current_info": _check_search_intent_current_info,
@@ -357,8 +379,13 @@ def _create_isolated_evaluation_session() -> tuple[Session, object]:
     return evaluation_db, engine
 
 
-def run_evaluation(db: Session, *, include_composition: bool = False, include_mathematics: bool = False) -> EvaluationRun:
+def run_evaluation(db: Session, *, include_composition: bool = False, include_mathematics: bool = False,
+                   include_cad_application: bool = False) -> EvaluationRun:
     cases = load_cases()
+    if include_cad_application:
+        cases = [*cases, *[{"id": "cad_application_" + name, "category": "cad_application",
+                           "check_type": "cad_application_contract", "tamper": tamper}
+                          for name, tamper in (("exact", False), ("tamper", True))]]
     if include_composition:
         cases = [*cases, *[{"id": "skill_composition_" + name, "category": "skill_composition",
                            "check_type": "skill_composition", "tamper": tamper}

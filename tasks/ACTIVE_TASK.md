@@ -1,3 +1,270 @@
+# Task15 — bounded named application control
+
+Status: Verified — bounded source and installed-native acceptance; adapter stays disabled
+Owner: User
+Implementer: Codex
+Reviewer: /root/cad_application_independent_review
+Branch: codex/task15-application-control
+Worktree: C:/Users/newte/.codex/worktrees/task15-application-control/echo-v1
+Base: 762395bdcc727083de5664db4cb6eb1391ad5e30
+
+## Objective / authority
+Owner approves bounded application control using installed CAD only, explicit
+approvals, synthetic roundtrip/postconditions, cancellation and durable recovery.
+No acquisitions, unrestricted UI/shell control, external providers, push/deployment.
+Preserve Constitution/LEIA/12R13, privateworktrees, historicalexternalHOLD and all
+Task14/native/design/citation deferrals. No certified-design claim.
+
+## Required context
+AGENTS.md; PROGRESS.md; canonical Master Plan Task15/LEIA; DUAL_AGENT_WORKFLOW;
+DECISIONS; backend/tests/README.md; tool_registry.py, skill_execution.py,
+permission_center.py, cad_preview.py, evaluation_lab.py, providers/base.py.
+
+## Allowed paths
+- tasks/ACTIVE_TASK.md
+- PROGRESS.md
+- backend/app/services/cad_application.py (new bounded adapter)
+- backend/app/services/tool_registry.py
+- backend/app/services/skill_execution.py (scoped trusted-run receipt verification)
+- backend/app/services/evaluation_lab.py
+- backend/tests/test_cad_application.py (new)
+- docs/testing/task15_application_control.md (new)
+
+## Agent implementation notes
+
+Owner-approved isolated commit map: bind exact eight scoped files to snapshot03
+independent PASS and33native/test evidence entries; allow only this additive commit
+authority/checkpoint delta after final handoff. Stage exactscope, inspect staged
+blobs/private-data exclusions, commit on existing isolatedbranch, verify immutable
+files/tree/evidence/private HEAD+rawstatus hashes. Reuse57+3overlappingchecks,
+real native16/17 roundtrips, native18 cancellation and freshprocessrecovery. No
+repeatedtests, activation, push, acquisition/deployment. SeedOFF, existingpermissions/
+resource90s/4GiB/2GiB, 12R13 and historicalexternalHOLD retained.
+Independent snapshot03 reviewer map: bind eight-source/33evidence manifest, inspect
+affected nativebootstrap/processcleanup/receipt delta and actualgeometry/recovery/
+cancellation evidence; retain priorfourrepairs, no tests/native/network reruns.
+
+
+Owner-approved native diagnosis map: inspect native01 evidence/source first, retain
+snapshot02 and allreviewedchanges. One fresh isolatednative diagnostic records
+safe failurestage/ownedprocess exitcode before changing implementation; no weakened
+Job/permissions/paths/quotas. Repair only confirmed startup/CLI/observability defect,
+then verify real syntheticgeometry plus nativecancellation and Task13recovery under
+existing approvals. KeepdefaultseedOFF until nativecriteria pass; isolatedDB only.
+Use targetedaffectedchecks and independentdelta review; no acquisitions, general
+control, commit/push/deployment. Stop on licence/activation or genuine safety failure.
+Focused reviewer re-review map: bind snapshot02/evidence, compare only repairdelta
+with snapshot01, close fourfindings against source+savednegativecontrols; no reruns.
+Independent snapshot01 findings repaired in scope: fullunique-section/terminalEOF
+framing, orderedpervertexXY, numeric grammar/exponent bounds+parserdeadline checks,
+and freshsecondaryfilewrite verification onrecovery. Addednegativecontrols;50new
+adapterchecks passed23.14s in finalrepairrun. Other58checkevidence overlaps/reused;
+no newnativeprocess or broadregression rerun. Return frozenrepairdelta toreviewer.
+Independent reviewer map (/root/cad_application_independent_review): compare frozen
+source/evidence hashes, inspect named-adapter authority/containment, receipt/recovery
+binding and native limitations; reuse saved verified checks without reruns. Record
+bounded source findings separately from native HOLD. Implementation frozen during
+review; reviewer changes only this map/report and protected review evidence.
+Small necessary Task13 metadata adaptation: include receipt_binds_run only for the
+new adapter tool revision. Preserve the exact existing _verified body and composed
+revision; registry binds recovery to the unique attached ToolRun input/output ORM
+slots. Unattached copied receipts need explicit trusted_run_id. Existing pure tools
+retain defaults; no old manifest or live data modified. Native seed remains disabled
+until acceptance; only synthetic DB fixtures enable it.
+Assess installed signed interfaces read-only; prefer fixed AutoCAD2024 CoreConsole
+DXF import/export in fresh synthetic directory, no callerpaths/scripts/profiles or
+attachment/live-data access. Reuse rectangle preview/calculation receipts and
+registry highrisk confirm+codeexecution/filewrite policies, existing Task13 nonreplay
+sideeffect recovery and L0 deadline accounting. Bound executable identity, inputs,
+commands, outputs, process timeout/cleanup and interruption checks; verify native
+exported geometry independently before receipt. Add opt-in Evaluation Lab contract
+checks without launching native tools during ordinary tests. Target synthetic
+boundary/forgery/permission/cancel/recovery regressions, then one bounded native
+acceptance if installed runtime permits; independent frozen-diff review.
+No other agent edits this worktree. Private mainworktrees unchanged.
+
+## Acceptance / verification
+- Named adapter accepts bounded synthetic dimensions only; invalidinputs/noauthority
+  cause no process/files. Unknownpaths/scripts/executables are rejected.
+- Native process isolated from existing documents; runtime/output caps and cleanup,
+  safe errors, truthful native evidence; no fabricated native success.
+- Receipt binds source, preview, executable and actual output geometry/bytes.
+- Permission revocation, cancellation/deadline and recovery do not allow unsafe
+  automatic replay or budget/accounting changes.
+- Targeted pytest tests/test_cad_application.py plus affected registry/skill/CAD/
+  Evaluation Lab regressions; existing offline fixtures; no fullsuite/installs.
+- Ruff on changed backend files; diffcheck and scanner; independentreview.
+- Native acceptance is explicit separate from deterministic mocks, stopon genuine
+  license/startup/safety failure; no unattended retry or configuration weakening.
+
+## Compact resume checkpoint
+
+### Owner-approved isolated commit - 13 December 2026
+
+Independent source+bounded installed-native PASS at adapterrevisionca5a9f56...0dbfc
+is approved for local commit only. Commit contains exact reviewed implementation,
+newtests/docs and this additive authority/checkpoint note. All33evidence hashes
+bind snapshot03, native16/17 exactgeometry/2.375s+2.328s, one-reservation freshprocess
+recovery without redispatch, native18 heartbeatcancel/terminated/noReceipt/replay
+blocked,57adapterpasses+3finalcleanupchecks(2overlap), Ruff/scanner. No tests rerun.
+Adapter defaultOFF unchanged; explicit code+filewrite/confirmation, pinnedexe/
+template, shared90s+4GiB admission+2GiB ownedJob, Task13nonreplay and12R invariants
+retained. Private changes/data and historicalexternalHOLD remain separate/preserved.
+Exact immutable commit/tree/file/evidence verification is recorded after creation
+at protectedTask15ApplicationControl/local-commit-01/COMMIT_VERIFICATION.json;
+this checkpoint travels in that commit (resolve branch tip for exact hash).
+Publication readiness is SOURCE ONLY awaiting separateownerapproval/hostedCI.
+No activation/push/merge/acquisition/deployment or furtherimplementation. Preserve
+pinnedWindowsAutoCAD/template scope, OSsandbox/UI/generalCAD/design deferrals.
+Owner-approved startup diagnosis complete. Sourcepin ca5a9f56cbd15db0d1281443f613d780d56deb8470a259b608e275e296f0dbfc.
+ConfirmedErrorStatus53/incomplete nativeDB metadata, relativeSCR lookup anddiscard
+prompt; relativeinput-path hypothesis rejected. Diagnostic02–12 failures/cancel
+retained; handwritten nativeTABLES attempts removed. Reuse installed pinned
+acadiso.dwt copied toisolatedbootstrap, generateverifiedrectangle/nativeDXF, reopen
+andexport through secondownedJob. Two physicalnativeinvocations underone90s budget,
+4GiB RAMadmission/2GiB Job cap unchanged. No userdrawing or livebackenddata touched.
+Finalnative16/17 completed2.375/2.328s; independentexactgeometry input/output checks
+passed; freshprocessrecovery16 zeroredispatch/oneToolRun/reservation; native18 active
+heartbeatcancel terminatedownedprocess/noReceipt/resume blocked. Allfinal evidence
+matchescurrentpin; prior946... successes are historical, not finalpin claims.
+AdapterdefaultOFF unchanged; isolatedtestDBonly enabled it. No runtime deployment.
+Final57adapterchecks25.16s plus3cleanupchecks4.86s (2overlap) cover58distinctcases;
+reuse unaffected priorregistry/Task13/EvaluationLab evidence, no countdoubleaddition.
+One adaptedtestbootstrapfolderindex error repaired; no negative assertion weakened.
+Next independent review of affected snapshotdelta and actualnative evidence; no more
+native/test reruns unless a confirmedfinding invalidates evidence. Preserve private
+changes, Task14/design/nativeversion/UI/OSsandbox limits and historicalexternalHOLD.
+Protected D:/EchoSecureBackups/Task15ApplicationControl contains allscripts/results,
+logs, recovery/geometry/cancellation records and frozen source/evidence manifest.
+
+### Preserved source-only checkpoint before authorised native diagnosis
+Source implementation complete, default-disabled namedadapter. Installedconsole
+signature/hash/version recorded, InventorCOM present but integration deferred.
+Actual native01 syntheticrunFAILED0.875s/noDXF/noReceipt; no further native run,
+activation/security weakening or nonownedprocess termination. No lingeringCAD.
+Rootcause not established; profilecache populated, copiedoldlogs notcurrentproof.
+Next independent source/evidence review, then record source/native verdicts apart.
+Do not activate/deploy/push/commit or retryCAD without freshowner direction.
+Existing Task13 composedrevision exactlypreserved; newtoolrevision alone bindsrun
+metadata. Registry derives recoveryidentity from uniqueattachedToolRun JSONslots;
+copied unattached receipts requiretrustedid, crossrun substitutiontestdenies.
+Only isolatedsyntheticDB enablednewtool in tests/probe; defaultseedOFF.
+Protected evidence D:/EchoSecureBackups/Task15ApplicationControl, native-01,
+targeted-initial.log29passes, targeted-regression.log212passes/2failures,
+targeted-final.log58passes (34.71s). No countaddition dueoverlap. Initialfailures:
+missingPathimport in ownedJobtest and compositionrevisiondrift; fixedandverified.
+Publicliteratureinterfacecheck disclosed no source/private data; no acquisitions.
+Private3worktreeHEAD/status hashes must match savedCI baseline at finalhandoff.
+
+## Implementation handoff
+Native repair handoff (current): cad_application + pin/test/doc/checkpoint only
+changed from snapshot02. Preview contract, Task13verifier/composedrevision and
+registrypermission behavior unchanged.57adaptertests passed25.16s native-repair-tests-final.log;
+3selected post-create cleanup/revision/Job tests passed4.86s native-handles-final.log.
+Exactfinalcommand from backend, existingvenv/offlineenv asrecordedbelow:
+python -B -m pytest -q tests/test_cad_application.py -k 'startup_log_handle_error or job_kills_only or revision_bound' --durations=3
+Full57run was python -B -m pytest -q tests/test_cad_application.py --durations=3.
+Nativefinaldrivers from backend with -B/PYTHONDONTWRITEBYTECODE1 and isolatedenv:
+D:/EchoSecureBackups/Task15ApplicationControl/native_final_recovery_initial.py,
+native_final_roundtrip.py,native_final_recovery_verify.py,native_final_cancel_verify.py.
+Each exact invocation used C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -B <driver>.
+All assertions passed; no mockednative/runtime output. Parent budget3/attempts0;
+outputreceipt bindsnativeinvocations2 andfactorytemplatehash. Bothnativegeometry
+fixtures independently reconstructed fromactualDXFs; finalcancel afterheartbeat
+whileownedprocess alive confirmedtermination andno unsafe replay. No public/GUI
+cancel flow claim. Adapter staysOFF; no acquisition/auth/network/security changes.
+NativeacceptancePASS subject independentaffectedreview, no sourcepublication or
+activation/commit/push/deployment authority. ExistinghistoricalexternalHOLD separate.
+Review repair handoff: initial independent Changesrequested preserved below and in
+protectedreport. Four findings fixed; exactfinalcommand/env/cwd asabove except:
+python -B -m pytest -q tests/test_cad_application.py --durations=3
+=>50passed23.14s (review-repair-tests.log). Sourcepin regenerated afterparserrepair.
+ExistingTask13/composedrevision andregistry58checks retain unchangedverifiedsource
+except newadapter pin; independentreview assess reuse. No failure expectations or
+assertions deleted. Native01 earlierpin837f90... failed; ATTEMPT_PROVENANCE.json
+binds that earlier source fingerprint separately; nofinalsource nativeacceptance.
+Implemented boundedadapter/registrymetadata+runcontext, additive Task13revisionflag,
+opt-in deterministicEvaluationLabchecker and newtargetedtests/docs. No DBschema,
+configuration, dependency or UI changes. Defaultdisabled until realnativeacceptance.
+Verification from isolatedworktree/backend, existingprimarybackend/.venv Python3.12,
+PYTHONDONTWRITEBYTECODE=1/HF_HUB_OFFLINE=1/TRANSFORMERS_OFFLINE=1/CLOUD_FALLBACK_ENABLED=false
+and WEB/WIKI/RSS_SEARCH_ENABLED=false. Exactcommands:
+python -B -m pytest -q tests/test_cad_application.py --durations=3 (29passed initial)
+python -B -m pytest -q tests/test_cad_application.py tests/test_cad_preview.py tests/test_tool_registry.py tests/test_skill_execution.py tests/test_skill_composition.py tests/test_legacy_l0_isolation.py tests/test_evaluation_lab.py --durations=5
+(212passed/2failures, saved; both repaired, no assertion removed/weakened).
+python -B -m pytest -q tests/test_cad_application.py tests/test_tool_registry.py tests/test_legacy_l0_isolation.py --durations=3
+(58passed34.71s final, includes exactlegacycomposedrevision and ownedJobtree cleanup).
+Wider unaffected CAD/Task13/composition/EvaluationLab passes reused with overlapping
+coverage; no fullsuite/frontendbuild/modeldownloads. Lint/diff/scanner recorded in
+protectedhandoff. Nativeprobe used realregistry/isolatedSQLite+attachments; FAILED,
+not covered by sourcePASS. Safeerror hid internalcause; no native success claimed.
+Review especially nativeownership/cleanup, authoritativeORMrun binding, permission/
+cancel/recovery, preserved legacyrevisions, inactivefeature, truthfulnativegate.
+
+
+## Reviewer report
+Snapshot03 independent affected-delta review: PASS / Verified for bounded source
+and installed AutoCAD2024 synthetic native acceptance. All8source/33evidence hashes
+matched MANIFEST-03 before reviewer-only edits; pin independently reproduced:
+ca5a9f56cbd15db0d1281443f613d780d56deb8470a259b608e275e296f0dbfc.
+Reviewed fixednumeric bootstrap from pinned factorytemplate, two sequentialownedJobs,
+shared90s guard, explicit log/nullhandle inheritance/reset and suspendedfailurecleanup,
+input/output/template receipt binding. Priorfourrepairs/Task13/composedrevision remain.
+Read actual native16/17 input/output DXFs independently: exactexpected fourclosedXY
+vertices, native16 area8.125/perimeter11.5; native17 area50/perimeter33 (mm units).
+Currentpin native16/17 completed2.375/2.328s. Freshprocess native16 recovery retains
+sameToolRun/one reservation and forbidsnative redispatch; parentmaxcalls3/attempts0.
+Native18 hook observedalive ownedCAD heartbeat, cancelledPlan, confirmedtermination,
+noReceipt and deniedresume/oneToolRun. Boundedstate/Job proof, noUIlatency guarantee.
+Saved57adapterchecks25.16s plus3postcleanupchecks4.86s (twooverlap;58distinctcases)
+accepted with affectedcode evidence reuse; Ruff/scanner PASS; reviewerdiffcheck PASS.
+No reviewer tests/imports/native/network/acquisition/commit/push/deployment performed.
+Corrected only reviewer-introduced historicaltail mapduplicates: tailrestored exactly
+from snapshot01 anchor; current implementation/top notes preserved. Protectedreport
+appended; oldnativeHOLD findings below are historical, superseded only for thisnamed
+installedversion/syntheticworkflow. Seed staysOFF; activation/deployment/publication,
+generalCAD/UI/Inventor/designcertification/OSsandbox/wholeTask15 are notapproved.
+HistoricalexternalHOLD and all other prior deferrals remain. No actionableblocker.
+
+Preserved previous independent source-only reports:
+Snapshot-02 independent re-review: PASS / Verified for bounded source acceptance.
+All four source findings below are closed: complete unique-section/terminalEOF
+framing, associated vertexXY, bounded numeric conversion+parserdeadline checks,
+and secondary file_write recovery authority. Eightlive-source/sevenevidence hashes
+matched MANIFEST-02 before reviewer edits. Reviewed delta adds negativecontrols;
+no assertionremoved/weakened. Independent adapter fingerprint reproduced with
+PowerShell/.NET SHA256: c5feaa58440b5ec6c4fe7ea0a89e1924f7e415b0e5d5b3ea6471aef550dc7ead.
+Saved50totaladapterchecks passed23.14s; Ruff/scannerrepair PASS, diffcheck PASS.
+Priorregistry/legacy/Job coverage reused for unchanged bodies; onlynewadapterpin
+changed, freshly covered by adapterchecks. Counts overlap and are not added.
+No reviewer tests/imports/native/network/install/commit/push/deployment occurred.
+Native acceptance remains HOLD: native01 earlier837f90...pin failed0.875s with
+noDXF/noReceipt; no successful native evidence for snapshot02. Rootcause unknown.
+Defaultseed remainsOFF. No deployment/publication/wholeTask15 readiness claim;
+historicalexternalHOLD and all prior deferrals remain. Protected report appended.
+
+Preserved snapshot-01 findings (closed by above re-review):
+Independent snapshot-01 review: Changes requested. All eight original source and
+six evidence SHA256 entries matched before reviewer-only task edits. No tests,
+imports, native launch, network, installation, commit or deployment performed.
+Source blockers: geometry() ignores sections/trailing content outside the first
+ENTITIES slice, separates X/Y instead of validating vertex records, and accepts
+unbounded Fraction numeric exponents outside native Job limits. verify() does not
+recheck the secondary file_write permission during completed-result recovery.
+Repair these boundaries with targeted negative controls; preserve Task13 verifier/
+composition revision and inactive seed. Registry trusted initial run identity and
+unique attached ORM input/output ownership correctly reject same-input cross-run
+receipt substitution within the reviewed contract. Existing saved58passes34.71s
+are accepted for snapshot-01 bytes; wider212passes/2repaired failures are overlapping
+historical evidence, not additive coverage. Native HOLD remains separate: failed
+native01 used earlier adapter pin837f90d167f49528f284943b920b2d097035cebdde0c01cf1066b1f3ab5200a8,
+no export/receipt in0.875s; final source was not successfully accepted natively.
+Rootcause remains unknown. Protected INDEPENDENT_REVIEW.md records full findings.
+No publication/deployment/overallTask15 readiness or historicalexternalHOLD clearance.
+
+---
+## Preserved prior canonical task history
+
 # CI efficiency — minimal master-allocation revision
 
 Status: Verified — bounded independent local minimal-revision acceptance. Implementer: Codex; Reviewer: /root/minimal_ci_revision_review.
