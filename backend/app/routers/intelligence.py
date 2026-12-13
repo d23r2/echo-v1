@@ -732,3 +732,12 @@ def resume_skill_execution(plan_id: str, payload: schemas.SkillResumeRequest, db
         return skill_execution.resume(db, plan_id, confirm=payload.confirm)
     except ValueError:
         raise HTTPException(status_code=409, detail="Execution cannot resume; inspect durable checkpoints") from None
+
+
+@router.get("/plans/{plan_id}/specialist-handoff")
+def get_specialist_handoff(plan_id: str, db: Session = Depends(get_db)):
+    from app.services.specialist_execution import handoff
+    try:
+        return handoff(db, plan_id)
+    except ValueError:
+        raise HTTPException(status_code=409, detail="Specialist handoff unavailable; inspect checkpoints") from None

@@ -125,7 +125,11 @@ def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) 
     skill = db.get(SkillPattern, skill_id)
     if skill is None or skill.archived_at:
         raise ValueError("Active skill required")
-    manifest = payload.model_dump()
+    # Preserve exact legacy manifests/hashes when no specialist contract is set.
+    manifest = payload.model_dump(exclude_none=True)
+    if payload.specialist is not None:
+        from app.services.specialist_execution import validate_contract
+        validate_contract(payload)
     if len(json.dumps(manifest)) > 32000:
         raise ValueError("Skill manifest too large")
     keys = [s.key for s in payload.steps]
@@ -133,7 +137,8 @@ def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) 
         raise ValueError("Duplicate step keys")
     # Earlier-only dependencies provide a bounded, acyclic executable order.
     revisions = {}
-    composed = any(isinstance(v, dict) and "$step" in v for s in payload.steps for v in s.inputs.values())
+    composed = payload.specialist is not None or any(
+        isinstance(v, dict) and "$step" in v for s in payload.steps for v in s.inputs.values())
     for i, step in enumerate(payload.steps):
         revisions[step.tool] = tool_revision(step.tool)
         spec = registry.TOOLS[step.tool]
@@ -156,6 +161,9 @@ def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) 
     contract = {"manifest": manifest, "revisions": revisions}
     if composed:
         contract["composition_revision"] = _composition_revision()
+    if payload.specialist is not None:
+        from app.services.specialist_execution import revision
+        contract["specialist_revision"] = revision()
     if skill.executable_json and skill.executable_json != contract:
         if payload.version <= skill.executable_json["manifest"]["version"]:
             raise ValueError("Changed skill requires a higher version")
@@ -170,6 +178,9 @@ def create_run(db: Session, skill_id: str, payload: schemas.SkillRunRequest) -> 
     if skill is None or skill.archived_at or not skill.executable_json:
         raise ValueError("Configured active executable skill required")
     contract = skill.executable_json
+    if contract["manifest"].get("specialist") is not None:
+        from app.services.specialist_execution import validate_run
+        validate_run(contract, payload)
     steps = schemas.SkillExecutableSpec.model_validate(contract["manifest"]).steps
     needed = {v["$param"] for s in steps for v in s.inputs.values() if isinstance(v, dict) and "$param" in v}
     if set(payload.parameters) != needed or any(len(v) > 4000 for v in payload.parameters.values()):
@@ -360,17 +371,33 @@ def _reserve_owner(db, plan_id, token, model=Plan):
         raise ValueError("Execution lease expired; inspect checkpoints")
 
 
+def _has_specialist_contract(skill):
+    if (skill is None or not isinstance(skill.executable_json, dict)
+            or not isinstance(skill.executable_json.get("manifest"), dict)):
+        raise ValueError("Executable skill contract unavailable; inspect checkpoints")
+    return skill.executable_json["manifest"].get("specialist") is not None
+
+
 def resume(db: Session, plan_id: str, *, confirm: bool = False) -> dict:
     plan = db.get(Plan, plan_id)
     if plan is None or not plan.execution_json or plan.status not in {"approved", "active", "blocked", "completed"}:
         raise ValueError("Explicitly approved executable plan required")
+    skill = db.get(SkillPattern, plan.execution_json["skill_id"])
+    if _has_specialist_contract(skill):
+        from app.services.specialist_execution import validate_run
+        validate_run(skill.executable_json)
     token = str(uuid.uuid4())
     _claim(db, plan_id, token)
     try:
         # Reuse isolated L0 enforcement without mutating a reasoning caller's state.
         remaining_ms = max(0, (plan.execution_json["deadline"] - time.time()) * 1000)
         with registry.l0_execution_scope(db, latency_ms=remaining_ms):
-            return _resume_claimed(db, plan_id, token, confirm)
+            result = _resume_claimed(db, plan_id, token, confirm)
+            skill = db.get(SkillPattern, plan.execution_json["skill_id"])
+            if _has_specialist_contract(skill):
+                from app.services.specialist_execution import handoff
+                result["specialist"] = handoff(db, plan_id, confirm=confirm)
+            return result
     finally:
         db.rollback()
         db.query(Plan).filter(Plan.id == plan_id, Plan.execution_token == token).update(

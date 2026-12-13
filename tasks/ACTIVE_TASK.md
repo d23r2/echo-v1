@@ -1,3 +1,220 @@
+# Task15 - bounded deterministic specialist contracts
+
+Status: Verified - independent bounded local review PASS; historical external HOLD preserved
+Owner: User
+Implementer: Codex
+Reviewer: /root/specialist_independent_review (separate local context; PASS)
+Branch: codex/task15-specialist-contracts
+Worktree: C:/Users/newte/.codex/worktrees/task15-specialist-contracts/echo-v1
+Base: 6231dfc22fb57ff09aff6f05f7ffdbc3588eccbd
+
+## Objective / authority
+Add versioned specialist contracts and minimal handoffs on existing Task13 skills,
+registry/composition, permissions and Evaluation Lab. L0 first: existing role names
+describe deterministic tasks, not separate agents or model calls. Preserve reasoning
+workflow, LEIA, Constitution, 12R13, private changes and historical external HOLD.
+No additional agents/models/providers, acquisitions, commit/push or deployment.
+CAD adapter remains OFF; Task14/native/design/citation deferrals remain.
+
+## Required context
+AGENTS; PROGRESS; canonical plan specialist/LEIA requirements; DECISIONS; dual-agent
+workflow; DEVELOPMENT; tests README; skill_execution/tool_registry/evaluation_lab;
+providers/base; local_model_router; orchestration_engine; composition/recovery tests.
+
+## Allowed paths
+backend/app/schemas.py; backend/app/services/skill_execution.py (additive only);
+backend/app/services/specialist_execution.py (new); backend/app/services/evaluation_lab.py;
+backend/app/routers/intelligence.py (read-only handoff); backend/tests/test_specialist_execution.py;
+docs/testing/task15_specialist_execution.md; PROGRESS.md; tasks/ACTIVE_TASK.md.
+
+## Agent implementation notes
+Owner-approved isolated commit map: bind eight unchanged non-checkpoint files to
+independent PASS snapshot02 and old166/repair30 evidence; retain reviewer-only ACTIVE
+delta, add only this commit authority/checkpoint. Stage exact nine approved paths,
+review staged content/exclusions, commit locally on existing isolated branch and
+verify immutable blobs/tree, evidence hashes and private/native preservation.
+No tests, push, activation, acquisitions or deployment; historical external HOLD
+remains distinct from independent local PASS. No other agent edits this worktree.
+
+Independent reviewer map: bind snapshot02 and saved logs, inspect the complete
+bounded diff plus R1 against existing permission/accounting/recovery/verifier
+contracts; reuse applicable offline checks, record scoped findings separately
+from historical external HOLD. Implementation frozen; reviewer edits ACTIVE only.
+
+Owner-approved R1 repair map: guard executable mapping/manifest at both resume
+preflight and post-execution inspection; malformed/cleared state returns controlled
+ValueError/409, never redispatch or refresh budget. Add only missing targeted
+legacy/specialist/late-clear regressions; reuse166checks otherwise. Freeze snapshot02
+and authorise one separate local read-only reviewer under latest owner instruction,
+superseding earlier no-agent restriction for this review only. No commit/push or
+acquisition/deployment; preserve protected evidence, private changes and defaultOFF.
+
+Owner-requested source inspection map: bind frozen nine-file/six-log hashes,
+read scoped diff and existing security/recovery helpers; reuse166-check evidence.
+No reruns/agents/implementation edits. This root authored implementation, so
+independent signoff cannot be self-granted (AGENTS58); report that limit explicitly.
+
+Add strict optional specialist-l0/1 metadata to existing versioned skill manifests:
+role, objective, gap/benefit, tool/deadline budgets and selected terminal output.
+Require existing semantic composition checks even for one-step contracts. Existing
+Plan reservations/deadlines persist across SAME-plan handoffs; never mint a new
+budget, worker or registry. Replay-verify receipts and emit metadata-only handoffs;
+reject mutations/revocation/cancellation and unsupported model/cloud/action steps.
+Preserve legacy manifest/revision hashes. Add focused regression and isolated Lab
+checks. No other agent edits this isolated worktree; do not spawn additional agents.
+
+## Acceptance / verification
+Strict schema/version/size limits; ordinary skills retain legacy behavior/hashes.
+Test budgets across handoffs/recovery, inherited deadlines and zero-model isolation
+without clamping parent reasoning. Verify semantic replay, forged receipts, contract
+drift, permissions and cancellation; handoffs contain no source/history/raw outputs.
+Run new tests and affected composition/recovery/legacy gates, Ruff/diff/secret scan.
+No full suite/model/native tests. Separate source review pending because additional
+agents prohibited; independent deterministic replay is not source-review approval.
+
+## Compact resume checkpoint
+### Owner-approved isolated commit - 13 December 2026
+Independent local reviewer PASS covers complete bounded L0 implementation and R1;
+source remains identical to snapshot02 except reviewer/commit ACTIVE metadata.
+Reuse166prior checks plus30overlapping repair checks (26new); no reruns or new
+aggregate/full-suite claim. Commit only nine scoped source/test/docs/task paths.
+Exact commit/tree/staged blob/evidence/private bindings will be recorded after
+creation under protected Task15SpecialistExecution/local-commit-01. Resolve this
+isolated branch tip for commit hash; no extra checkpoint commit required.
+Publication readiness is SOURCE ONLY; hosted CI remains pending authorised push.
+No model-specialist/wholeTask15/deployment claim. Preserve controlled409 denial,
+cumulative budgets/recovery/semantic receipts, native33/private baselines, disabled
+CAD, 12R13 and historical external HOLD. Stop after local immutable verification;
+no push, acquisitions, activation, deployment or further implementation authorised.
+
+### R1 repair and snapshot02 handoff - 13 December 2026
+Added _has_specialist_contract guard at both resume inspection points; missing,
+nonmapping executable state/manifest denies with safe ValueError/API409. No tool
+dispatch, budget/deadline refresh or source-verifier weakening. Only production
+change since frozen snapshot01 is this guard and replacement of the two predicates;
+original composition helpers/revision and specialist helper remain unchanged.
+26new regressions cover six malformed states xlegacy/specialist xpreflight/late-read,
+plus two actual API409 cases; check zero ToolRuns/unchanged reservations/deadline/
+parent physical accounting and released lease. Four existing valid-path smoke
+checks cover original pin, same-plan verified replay, parent budget and cancellation.
+
+Exact cwd/env/interpreter as166-check evidence below. Commands:
+python -B -m pytest tests/test_specialist_execution.py -k 'recovery_contract or existing_composition_revision or verified_handoff_replays or parent_budget_is_not_reset or cancelled_plan' -q --tb=short
+=>24passed/6failed/38deselected23.35s. Six late-specialist tests installed synthetic
+_resume_claimed wrapper after configuration, correctly triggering source-pin denial
+before the intended late read. Corrected test setup to install wrapper before
+contract configuration, without changing production guard or assertions.
+python -B -m pytest tests/test_specialist_execution.py -k 'recovery_contract_denial_preserves and True and False' -q --tb=short
+=>12passed/56deselected9.82s, includes all six affected cases and six setup peers.
+30distinct repair checks now covered (26new+4existing); reused valid prior166check
+evidence. No full-suite/native/model/hosted rerun. Ruff on two changed Pythonfiles
+and gitdiffcheck PASS. Fresh scoped secret scan and snapshot hashes recorded in
+protected Task15SpecialistExecution evidence. Original MANIFEST/snapshot01 preserved.
+Updated snapshot02 binds ninefiles +old/new logs; implementation frozen during
+separate authorised reviewer turn. Reviewer alone records PASS/REPAIR/HOLD; owner
+approval remains required for commit/publication. No commit/push/activation/acquisition/
+deployment. Historical external HOLD remains separate; private/native33/defaultOFF
+and12R13 safeguards retained. Await separate review outcome before any further work.
+
+### Source inspection - 13 December 2026
+Technical verdict REPAIR: frozen skill_execution.resume at379/390 indexes
+skill.executable_json["manifest"] without guarding None/malformed data. An existing
+approved legacy or specialist plan whose executable contract is cleared now raises
+TypeError before controlled contract-change denial; API catches ValueError only,
+so this becomes500. Exact frozen function AST with synthetic objects confirms;
+no app imports/SQL/tests/models/external calls. Repair not applied. Add scoped
+None/malformed-contract regressions, preserving zero redispatch/budget/deadline.
+Separate independent signoff remains HOLD: this root authored source and must not
+self-approve; no additional agent launched. Original frozen implementation/tests
+and MANIFEST/snapshot01 unchanged; only this additive review checkpoint differs.
+166-check evidence reviewed and reusable but does not cover this newly found edge.
+Nine source/snapshot +six log hashes, native33 and three private baselines matched.
+Detailed protected report: D:/EchoSecureBackups/Task15SpecialistExecution/SOURCE_INSPECTION_01.md.
+No commit/push/activation/deployment. Historical external HOLD/defaultOFF/12R13 retained.
+
+Isolated codex/task15-specialist-contracts at6231dfc2; nine scoped files changed,
+no commit/push/deployment/live configuration. Implemented strict specialist-l0/1
+metadata on existing manifests, same-plan metadata handoffs, semantic receipt
+replay, contract caps and opt-in isolated Lab cases. Existing role names are L0
+task descriptors ONLY: no new model specialist execution or cross-plan handoff.
+Such broader capability remains unsupported; do not claim whole Task15 complete.
+
+Verification (existing primary backend/.venv Python3.12, cwd this worktree/backend):
+HF_HUB_OFFLINE=1; TRANSFORMERS_OFFLINE=1; WEB_SEARCH_ENABLED=false;
+WIKI_SEARCH_ENABLED=false; RSS_SEARCH_ENABLED=false; PYTHONDONTWRITEBYTECODE=1.
+Commands use C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -B -m pytest:
+- tests/test_specialist_execution.py -q --tb=short: initial34passed18.66s.
+- tests/test_specialist_execution.py tests/test_skill_composition.py
+  tests/test_skill_execution.py tests/test_skill_recovery.py
+  tests/test_legacy_l0_isolation.py tests/test_evaluation_lab.py
+  tests/test_layer2d_orchestration_execution.py -q --tb=short:
+  162passed/1failed144.04s. Confirmed serializer emitted specialist:null in default
+  model_dump; executor already omitted it. Added wrap serializer preserving exact
+  ordinary manifest shape, without weakening existing test or changing numerical rules.
+- tests/test_skill_composition.py::test_legacy_manifest_hash_remains_exact
+  tests/test_specialist_execution.py::test_existing_composition_revision_is_unchanged
+  tests/test_specialist_execution.py::test_verified_handoff_replays_without_new_budget_or_dispatch
+  tests/test_specialist_execution.py::test_writing_role_reuses_single_step_report_contract
+  -q --tb=short: 4passed5.25s after repair. Specialist serialization unchanged, so
+  earlier specialist results remain applicable; ordinary manifests now match base.
+- tests/test_specialist_execution.py -k 'unauthenticated_handoff or specialist_fresh_process'
+  -q --tb=short: 3passed/39deselected13.15s, only newly added tests executed.
+Combined coverage:166 distinct checks verified across overlapping runs, not a new
+full-suite total. Includes42new specialist checks; no tests skipped/weakened.
+Fresh process crash after ToolRun completion recovers same Plan/deadline with two
+reservations/no duplicate. Unknown interrupted reservation retains one attempt,
+blocks automatic replay. Forbidden L0 inference records no physical dispatch and
+does not mutate parent allowance. Rehashed wrong arithmetic fails semantic replay.
+Initial test collection syntax error fixed before the34pass run; retained honestly.
+
+Root checks: Python -B -m ruff check on six changed Python paths PASS;
+git diff --check PASS; pwsh -NoProfile -File scripts/check_secrets.ps1 PASS,
+682files/24approved fixtures. Used protected temporary GIT_INDEX_FILE with exact
+scoped paths to include new files; real Git index remains empty. No dependencies,
+frontend/config/deployment changes: frontend build/full suite/native gates are not
+applicable; valid prior hosted/native results reused, no new hosted CI claim.
+Existing composition source pin6935551e11eedd7a9ecdd10b425367f41c93077ca23b6f57289f33872d7e6244
+matches base byte-for-byte extracted helper source. Routing/provider/governance/CAD
+production sources unchanged. Saved logs/manifest under
+D:/EchoSecureBackups/Task15SpecialistExecution. No private/context bodies in handoffs.
+
+Next gate: separate independent source review in an owner-authorised local context.
+No additional agent launched (explicit restriction); deterministic independent
+outcome verification is not source review approval. Historical external HOLD remains
+separate. Preserve private changes, native33 evidence, defaultOFF, Task14/deferred
+gates, Constitution/LEIA/12R13; no Task16 or further implementation authorised.
+
+## Implementation handoff
+Ready for review only. Scope is deterministic L0 specialisation, not newly executed
+local-model specialists, cloud/remote/mobile handoff, self-development or agent fanout.
+Contract creation does not approve Plan execution; existing approvals/permissions
+apply. Typed tool results are replay-verified; report content is not thereby true.
+Source rollback: retain isolated changes and use unchanged master, no data reset.
+
+## Reviewer report — 13 December 2026
+Independent bounded local source review PASS, including R1; no scoped blocker.
+Review base HEAD6231dfc22fb57ff09aff6f05f7ffdbc3588eccbd plus frozen snapshot02.
+All9snapshot hashes/11logs/originalmanifest verified;8live non-ACTIVE files match.
+Only ACTIVE differs for reviewer map/status/report; historical tail preserved.
+Independent static base-helper comparison reproduced composition pin6935551e...6244;
+seven protected production source diffs empty; real index empty; fresh diffcheck PASS.
+Reviewed strict L0 contracts, legacy shape, permissions/auth, same-plan cumulative
+reservations/deadline, parent isolation, semantic receipts, recovery/cancellation,
+metadata minimisation and unchanged role/provider/12R13 boundaries. R1 guard safely
+covers both reads; targeted fixture repair preserves source pin and assertions.
+Reused applicable166distinct checks and30repair checks across overlapping runs;
+original162pass/1fail then4pass+3pass, repair24pass/6fixturefail then12pass.
+No fresh aggregate suite/model/native/hosted run claimed. Saved Ruff/secret scans
+reviewed; no frontend/config/dependency change requiring build/full/native gates.
+Full independent evidence/limits: protected Task15SpecialistExecution/
+INDEPENDENT_REVIEW_02.md. Local PASS does not clear historical external GAUGE HOLD,
+Task14/native/device/design deferrals or claim model-based specialists/wholeTask15.
+No commit/push/acquisition/activation/deployment; owner controls next publication
+and Completed. Implementation/test files unchanged by reviewer. Independently matched all33native
+evidence hashes and3private HEAD/raw-status baselines to original commit receipt.
+
+## Historical completed CAD task (preserved)
+
 # Task15 — bounded named application control
 
 Status: Verified - bounded PR26 selector assertion repair; native PASS preserved
