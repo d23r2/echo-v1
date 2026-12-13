@@ -52,6 +52,19 @@ class PartitionTests(unittest.TestCase):
         result = ci.partition(self.backend, 1)
         self.assertEqual(result["shards"], [["tests/test_new.py"]])
 
+    def test_inserting_ordinary_module_moves_required_model_cache_with_tests(self):
+        self.file("tests/test_b.py", "@pytest.mark.real_embeddings\ndef test_semantic(): pass\n")
+        for name in ("c", "d", "e"):
+            self.file(f"tests/test_{name}.py")
+        before = ci.partition(self.backend, 2)
+        self.assertEqual(before["needs_model"], [True, False])
+        self.file("tests/test_a.py")
+        after = ci.partition(self.backend, 2)
+        self.assertEqual(after["needs_model"], [False, True])
+        self.assertEqual(after["shards"], [after["files"][i::2] for i in range(2)])
+        self.assertEqual(sorted(f for group in after["shards"] for f in group), after["files"])
+        self.assertIn("tests/test_b.py", after["shards"][1])
+
     def test_invalid_inputs_fail_instead_of_silently_skipping(self):
         self.file("tests/test_a.py")
         for count in (True, 0, -1, 33, 1.0):
@@ -153,7 +166,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(sorted(actual), expected)
         self.assertEqual(len(actual), len(set(actual)))
         self.assertEqual(result["shards"], [expected[i::6] for i in range(6)])
-        self.assertEqual(result["needs_model"], [True, False, True, False, True, False])
+        # New ordinary modules change stride positions. Cache ownership follows
+        # current whole-file placement, never a frozen list of shard indices.
+        marked = {file for file in expected
+                  if "real_embeddings" in (backend / file).read_text(encoding="utf-8-sig")}
+        self.assertTrue(marked, "Genuine embedding coverage must remain present")
+        self.assertEqual(result["needs_model"],
+                         [any(file in marked for file in expected[i::6]) for i in range(6)])
 
     def test_build_still_includes_same_typecheck(self):
         package = json.loads((ci.ROOT / "frontend/package.json").read_text())

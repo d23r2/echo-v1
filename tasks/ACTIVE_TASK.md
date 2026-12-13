@@ -1,6 +1,6 @@
 # Task15 — bounded named application control
 
-Status: Verified — bounded source and installed-native acceptance; adapter stays disabled
+Status: Verified - bounded PR26 selector assertion repair; native PASS preserved
 Owner: User
 Implementer: Codex
 Reviewer: /root/cad_application_independent_review
@@ -21,6 +21,7 @@ DECISIONS; backend/tests/README.md; tool_registry.py, skill_execution.py,
 permission_center.py, cad_preview.py, evaluation_lab.py, providers/base.py.
 
 ## Allowed paths
+- scripts/tests/test_ci_backend.py (only confirmed selector assertion repair)
 - tasks/ACTIVE_TASK.md
 - PROGRESS.md
 - backend/app/services/cad_application.py (new bounded adapter)
@@ -31,6 +32,34 @@ permission_center.py, cad_preview.py, evaluation_lab.py, providers/base.py.
 - docs/testing/task15_application_control.md (new)
 
 ## Agent implementation notes
+
+Owner-approved isolated selector-repair commit map: bind exact reviewed selector
+regression and independent reviewer checkpoint to saved13check/Ruff/failure/coverage
+evidence. Add only this commit authority/checkpoint, stage these2paths, inspect
+immutable blobs and commit locally on existing isolatedbranch. Verify committed
+files/tree/private HEAD+rawstatus and all33nativeevidence hashes; no tests, push,
+merge, activation, acquisitions/deployment. DynamicMiniLM/masterstride and2523
+expectedbackendcases preserved; historicalexternalHOLD remains separate.
+Independent selector-repair reviewer map: bind two-source/fourevidence hashes,
+inspect test-onlydelta and savedfailure/pass logs against unchangedstride/cache
+contract; no tests/native/network reruns, preservehistoricaltail andnativePASS.
+
+
+Owner-approved PR26 selector repair map: reuse run49063928353 shard0failurelog;
+newCADtest shifts markedmodules to1/3/5 while staleassertionexpects0/2/4. Change
+only selectorregressiontest to derive requiredcacheflags from actualmodule contents
+and exactmasterstride, add explicit syntheticordinaryfile-insertion negativecontrol.
+Do not edit selector/workflow/production/nativefiles or rerunCI/app/native suites.
+Run affected12+new selector checks/Ruff/diff; freeze for independentreview. Preserve
+33nativeevidence hashes, defaultOFF/privatechanges/12R13/historicalexternalHOLD.
+No commit/push/merge/activation/acquisitions/deployment; localrepaironly.
+
+Owner-approved sourcepublication map: bind unchangedc97ad63/tree844085de and33saved
+native/test evidence hashes; normal push ONLY codex/task15-application-control,
+reuse/create one DRAFT PR targetingmaster. Check hostedCI ONCE and record actual
+available results/pending gates. PreservedefaultOFF/privatehashes/12R13/historical
+externalHOLD; no localtests/native reruns/prolongedpolling/merge/activation/acquisition/
+deployment. This local task note stays outside approvedpublishedcommit.
 
 Owner-approved isolated commit map: bind exact eight scoped files to snapshot03
 independent PASS and33native/test evidence entries; allow only this additive commit
@@ -98,6 +127,62 @@ No other agent edits this worktree. Private mainworktrees unchanged.
   license/startup/safety failure; no unattended retry or configuration weakening.
 
 ## Compact resume checkpoint
+
+### Isolated selector-repair commit - 13 December 2026
+
+Owner approves localcommit of independentPASS selector-test repair only. Exact
+implementation matches selector-repair/snapshot-01;13checks passed0.790s, Ruff/diff
+passed. Source+workflow+native implementation unchanged; complete151file/2523case
+expectedcoverage and6realmarkers remain, requiredMiniLMshards1/3/5 followactualfiles.
+Only test/checkpoint committed; existing33nativeacceptance/cancellation/recovery
+entries and privatechanges retained. AdapterdefaultOFF, permissions/resources,
+12R13 and historicalexternalHOLD unchanged. Exactcommit/tree/evidence bindings
+recorded aftercreation in protectedselector-repair/local-commit-01/COMMIT_VERIFICATION.json;
+this checkpoint travels in that commit (resolve branch tip for exacthash).
+Publication ready SOURCE ONLY awaitingownerapproval; PR26 remainsc97ad63 with
+existing7pass/1selectorfail run until approvedpublication/newhostedverification.
+No tests/nativechecks repeated; no push/merge/activation/acquisition/deployment.
+
+### PR26 selector assertion repair - current
+
+Existingrun49063928353 has7SUCCESSjobs and shard0FAILURE atselector unittest,
+not an application-test failure. Failurelog confirms expected0/2/4 hardcodedmask
+versus actual1/3/5 after newtest_cad_application.py shifts sortedstride. Selector
+andworkflow correctlyfollowactualmarker-bearingfiles; leavebothunchanged.
+Onlyscripts/tests/test_ci_backend.py changed: dynamic requiredcacheflag expectation
+plus explicitinsertionregression verifying true/false placementmoves withsemantic
+module, no loss/duplication/masterallocationchange. Genuineembeddings remainrequired.
+13selector/telemetrychecks PASS0.790s; Ruff PASS; diffcheck PASS. Exactcommands root:
+python -B -m unittest discover -s scripts/tests -p test_ci_backend.py -v
+python -B -m ruff check scripts/tests/test_ci_backend.py
+Existingprimarybackend/.venv used; PYTHONDONTWRITEBYTECODE=1. No backend/native/
+frontend/modeltests or CIreruns. Static preservation check151wholefiles,2523expected
+cases(2465prior+58CAD),6actualrealmarkers, modelshards1/3/5; all33nativeevidence hashes
+andprivateworktreeHEAD/status hashes unchanged. Protectedselector-repair evidence
+binds actualfailurelog, passingtargetedchecks and coverage-preservation.json.
+Currentnativeimplementation/defaultOFF/permissions/12R13 untouched. No greenhosted
+claim: existingPR26 stillc97ad63withfailedrun; repairuncommitted/unpushed. Next bounded
+independentreview; no commit/push/merge/activation/acquisition/deployment authority.
+
+### Source publication - single CI snapshot / 13 December 2026
+
+Pushed ONLY unchangedc97ad63ebacaf72daba5bb6ee6be0daaea2c6635 normally to
+codex/task15-application-control. Created one draftPR26 targetingmaster after
+connectorcreate403, using existingauthenticatedChrome; noauthchange/newPRduplicate.
+Connector confirms draft/open/unmerged,1commit/8files, exactapprovedhead andbody.
+PR https://github.com/d23r2/echo-v1/pull/26
+Run https://github.com/d23r2/echo-v1/actions/runs/49063928353 (ECHO CI68)
+Checked CI ONCE: all8jobs IN_PROGRESS. Configscannerharness/frontendtypedbuild in
+progress; backendcheckout/Pythonsetup inprogress. No completed-green/count/timing
+claim. Expected2523backendcases =2465existing+58adapter; actualhostedcoverage and
+allguards remain PENDING. No prolongedpolling/workflowreruns.
+ProtectedHOSTED_PUBLICATION.json binds PR/run/jobstepmetadata. All33native/test
+entries and immutablecommit/source/privateworktree hashes preserved. NativePASS/
+recovery/cancellation evidence reused, notrerun. SeedOFF, permissions/resources,
+12R13/LEIA/Constitution and historicalexternalHOLD unchanged. No activation,
+merge/acquisition/deployment ornewimplementation. Onlythis localtaskrecord differs
+frompublishedcommit; notstaged/committed/pushed. Nextowner-authorisedaction:
+verifycompleted8jobs and actualcoverage/security/offlinedeterminism atc97ad63.
 
 ### Owner-approved isolated commit - 13 December 2026
 
@@ -203,6 +288,24 @@ cancel/recovery, preserved legacyrevisions, inactivefeature, truthfulnativegate.
 
 
 ## Reviewer report
+PR26 selector assertion repair independent review: PASS / Verified, local only.
+Bound bothsource/fourevidence hashes against selector-repair/MANIFEST.json before
+revieweredits. Actualfailurelog shows stale0/2/4mask vs correct1/3/5stride placement.
+Reviewed testonlydelta: dynamic expectation derives currentmarkedfiles and exact
+wholefiles[i::6], retains completeness/uniqueness/stride assertions and requires
+markedcoverage. Newfixedsynthetic insertion checks cachemoves0to1, falseflags,
+actualsemantic placement and completecoverage; no frozenreplacementmask.
+Productionselector/workflow/backend unchanged by gitdiff; conditionalMiniLM restore/
+provisioning and genuineembedding tests unchanged. Saved13checks PASS0.790s and
+Ruff PASS; reviewer diffcheck PASS. Coverage-preservation records151files,2523expected
+cases,6realmarkers/shards1/3/5 and preservednative/privatehashes; these are static
+expectations, not a newhostedpass/count claim. ExistingPR26run remains7SUCCESS/
+shard0FAILURE beforebackendtests. No tests/backend/native/network/broadchecks/
+commit/push occurred. Nativeacceptance/defaultOFF/12R13/historicalexternalHOLD
+preserved. Protectedselector-repair/INDEPENDENT_REVIEW.md records boundedPASS.
+Historicaltail retained exactly; onlycurrenttop reviewer map/report/status changed.
+
+Preserved earlier task review reports:
 Snapshot03 independent affected-delta review: PASS / Verified for bounded source
 and installed AutoCAD2024 synthetic native acceptance. All8source/33evidence hashes
 matched MANIFEST-03 before reviewer-only edits; pin independently reproduced:
