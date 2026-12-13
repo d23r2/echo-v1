@@ -1634,6 +1634,13 @@ export type ConfidenceLevel = "high" | "medium" | "low" | "unverified";
 export type RiskLevel = "low" | "medium" | "high" | "destructive";
 export type ActionRunStatus = "pending" | "approved" | "running" | "completed" | "failed" | "cancelled";
 
+export type OwnerStopStatus = { stopped: boolean };
+export const getOwnerStop = () => request<OwnerStopStatus>("/api/intelligence/emergency-stop");
+export const stopOwnerRuns = () => request<OwnerStopStatus>("/api/intelligence/emergency-stop", { method: "POST" });
+export const allowNewOwnerRuns = () => request<OwnerStopStatus>("/api/intelligence/emergency-stop/reset", {
+  method: "POST", body: JSON.stringify({ confirm: true }),
+});
+
 export interface ActionDefinitionOut {
   name: string;
   description: string;

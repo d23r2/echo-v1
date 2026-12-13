@@ -1,3 +1,210 @@
+# Task15 - bounded owner emergency-stop acceptance / E1 closure
+Status: Verified - independent bounded E1/Task15 acceptance PASS; owner completion pending
+Owner: User
+Implementer: Codex
+Reviewer: /root/integrated_acceptance_review (separate context; review02 PASS)
+Branch: codex/task15-emergency-stop
+Worktree: C:/Users/newte/.codex/worktrees/task15-emergency-stop/echo-v1
+Base: d4803baac0c5333e9d2523c92d28bdfcc2692104
+
+## Required context / authority
+Read AGENTS/PROGRESS/canonical local emergency-control clause andTask15/16 gates,
+prior finalacceptance HOLD/E1, existing ActionCenter/cancellation/permission APIs,
+Task13 skill/orchestration ownership/recovery and12R dispatch/accounting. Only
+parent edits this tree. No deployment/live data, acquisitions, extra framework,
+cloud/CAD activation, governance changes or Task16. Preserve private changes/HOLDs.
+
+## Agent implementation notes / acceptance BEFORE code
+Owner-approved isolated local commit map: bind all14 reviewed files to saved
+independent PASS/current review binding and applicable45/257/80 +frontend2/build
+records. Preserve13 other files exactly; add only this authority/resume checkpoint.
+Stage only14 allowed paths, verify staged bytes/path list/secrets/private exclusions,
+commit locally, then compare immutable tree/blobs with staged bindings and original
+reviewed implementation. No tests, push, activation, deployment or Task16. Exact
+commit/tree and postcommit checks saved outside Git at
+D:/EchoSecureBackups/Task15EmergencyStop/local-commit-01/COMMIT_VERIFICATION.json.
+Next action after this local checkpoint: publication requires separate approval.
+Independent Verified verdict remains; owner completion/merge is still pending.
+
+Independent reviewer map: bind review02 files/snapshots/logs and prior final matrix,
+inspect R1–R4 admission/authority/owned-journal repairs and exact assertions, reuse
+applicable45/257 plus final80/client build evidence without reruns. Reconcile E1
+closure/Task15 bounded acceptance and Task16 authority separately; write current
+review metadata and protected report only. Parent confirms frozen/sequential tree.
+Existing ActionRun and maintenance controls cannot stop registered tool/model runs;
+Plan cancellation backend checks exist, but owner entrypoint is absent. Reuse the
+PermissionSetting table for one persistent run_execution safety latch/revision,
+existing Plan/OrchestrationRun cancellation states and dispatch/recovery boundaries.
+Add authenticated owner stop/status/confirmed-reset to existing intelligence router;
+expose a keyboard-accessible control in existing ActionCenter. No new runstore,
+workers, globalprocesskill or permissive resume. Scope is registered tools/model
+admission/executable Plans/durable local orchestration; other ActionRun controls stay.
+A stop blocks future dispatch, cancels pending supported runs and is durable across
+new sessions/processes. Reset permits new work only; cancelled runs cannot revive.
+In-flight inference may finish; supported owned native cancellation keeps existing
+watchdogs. Truthfully retain known/unknown outcomes and physical invocation costs.
+Use permission revision fencing so pause/reset cannot revive an old live context.
+Do not reset budgets/deadlines or clear an active worker token to allow replacement.
+Tests: actual authenticated stop/status/reset API, confirmation/auth boundaries,
+producer/next-dispatch/cancel and permission races, fresh-session/process recovery,
+in-flight journal accounting and stop/reset invariants, accessible UI click->real
+client request and response handling. Real model/native/device calls prohibited;
+synthetic deterministic worker fixtures only. Reuse33native watchdog evidence.
+Run affected backend suites and targeted frontend tests/build, no fullbackend suite.
+Freeze source/evidence, independent review then revisit only E1/finalTask15 verdict.
+
+## Allowed paths
+backend/app/services/permission_center.py; backend/app/services/skill_execution.py;
+backend/app/services/orchestration_engine.py; backend/app/providers/base.py;
+backend/app/services/tool_registry.py; backend/app/routers/intelligence.py;
+frontend/src/api/client.ts; frontend/src/components/actions/ActionCenterView.tsx;
+frontend/src/components/actions/ActionCenterView.test.tsx(new);
+backend/tests/test_owner_emergency_stop.py(new); backend/tests/conftest.py; PROGRESS.md;
+docs/development/TASK15_CAPABILITY_ASSESSMENT.md; tasks/ACTIVE_TASK.md.
+Temporary ignored node_modules link/build artifacts only if needed, existing packages
+only; no install/lockfile changes. Protected evidence D:/EchoSecureBackups/Task15EmergencyStop.
+Any other need outside paths: stop/flag. No Constitution/Council/Atlas source edits.
+
+## Confirmed review repairs / narrow test-scope expansion
+Independent preliminary review identified ordinary permission-reset bypass, a stop
+while quota reservation blocks, and direct native-watchdog fast stop/reset fencing.
+Repair inside listed source paths and add synthetic API/admission/watchdog regressions.
+Affected batch:286 passed/7 failed because unbound provider tests never initialise
+its isolated global permission table. Flagged necessary additional path before edit:
+backend/tests/conftest.py, only isolated test permission-table bootstrap/reset; never
+mock stop authority or allow production storage failures. This is bounded regression
+infrastructure required by the approved repair, no broad fixture redesign.
+
+## Final-review R4 repair map BEFORE source edits
+Independent reviewer found stop/reset after direct ToolRun claim but before its
+scope creation could adopt the reset revision and enter its old handler. Capture
+owner revision before claim, require it still match immediately before handler;
+retain current scope/watchdog fences. Add real HTTP stop+reset at pre-scope hook,
+assert no handler entry/output. Preserve first freeze/REPAIR and only rerun affected
+owner/registry/synthetic-CAD tests, not already-valid recovery/accounting suites.
+
+## Resume checkpoint
+Implementation complete in this isolated tree; no concurrent source editing.
+Completed: new stop evidence initially4passed/1new-assertion failure; corrected
+bookkeeping assertion rerun1passed. Initial affected batch286passed/7failed because
+unbound provider tests lacked permission storage; production failclosed retained,
+real isolated test-table bootstrap added. Subsequent45 owner/reliability/permission
+checks passed;257 composition/skill/specialist/orchestration/privacy/confidence
+regressions passed. Preliminary independent R1/R2/R3 findings repaired with actual
+API/admission/watchdog regressions. A final confirmed post-tool-claim admission gap
+was fenced with the same existing fresh authorization boundary, no new policy;
+final owner/tool-registry/synthetic-CAD batch79passed/49.14s (dispatch-final-05).
+Frontend2 tests/build passed and source unchanged since. Ruff/diff passed; required
+scanner passed in pwsh (Windows PowerShell failed on missing .NET HashData API,
+no scan result); disposable alternate index includes new tests, real index empty.
+Next separate final source/E1/Task15 review of snapshot-review-02; no tests to rerun. Historical final HOLD/matrix
+copied additively into assessment; original records untouched. No commit/push,
+activation/deployment/Task16. No live owner settings/data or private records changed.
+
+## Final R4 verification / resume
+admission-repair-06.log: same exact owner/tool-registry/synthetic-CAD invocation as
+final05, after confirmed R4 source repair and new pre-scope stop/reset test:
+80passed/48.52s. This replaces final05 for current tool handler admission evidence;
+prior79 and preliminary independent REPAIR retained, not relabelled PASS.
+No changes to provider/permission/orchestration/skill state-machine code after
+previous45/257 evidence; final changes only reapply existing authorization and
+compare captured tool admission revision. Final80 covers those changed boundaries.
+ruff-repair-06.log and secret-scan-repair-06.log passed; scanner invocation/alternate
+index/environment same as below, new tests included; git diff --check passed.
+No frontend source/dependency/config change since2test/build passes. Real index
+empty; no commit. Final freeze MANIFEST.json/snapshot-review-02 preserves original
+MANIFEST-review-01.json/snapshot. Independent final verdict pending; Task16 HOLD
+until E1 review and owner acceptance/new authority. Only reviewer sets Verified.
+
+## Verification commands / applicability
+Backend working directory: this worktree/backend. Interpreter for all:
+C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -B.
+Environment: HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1, WEB_SEARCH_ENABLED=false,
+WIKI_SEARCH_ENABLED=false, RSS_SEARCH_ENABLED=false, PYTHONDONTWRITEBYTECODE=1.
+Tests use existing isolated SQLite/auth and synthetic provider/native boundaries;
+no real model/native/device calls or external network. No full suite run.
+Evidence prefix D:/EchoSecureBackups/Task15EmergencyStop/:
+- owner-stop-01.log: `-m pytest tests/test_owner_emergency_stop.py -q --tb=short`;
+ 4pass/1 new assertion failed. owner-stop-02.log: same with
+ `-k stop_between_producer_and_consumer`;1pass/4deselected.
+- affected-regression-01.log: first combined11 module run below including
+ execution_reliability/permission_center;286pass/7 missing-test-storage failures.
+- owner-repairs-03.log: `-m pytest tests/test_owner_emergency_stop.py
+ tests/test_execution_reliability.py tests/test_permission_center.py -q --tb=short`;
+ 45pass/23.56s, afterR1–R3 fixes/conftest setup.
+- affected-regression-04.log: `-m pytest tests/test_skill_execution.py
+ tests/test_skill_recovery.py tests/test_skill_composition.py
+ tests/test_specialist_execution.py tests/test_orchestration_recovery.py
+ tests/test_layer2d_orchestration_execution.py tests/test_layer2d_orchestration_policy.py
+ tests/test_cloud_authorization_boundary.py tests/test_evidence_bound_confidence.py
+ -q --tb=short`;257pass/186.39s. Later final change only adds a repeated existing
+ authorization_error immediately before tool handler; state/budget/recovery source
+ unchanged. Applicable state-machine evidence retained, latest tool boundary verified
+ by final dispatch batch rather than repeating all257 checks.
+- dispatch-final-05.log: `-m pytest tests/test_owner_emergency_stop.py
+ tests/test_tool_registry.py tests/test_cad_application.py -q --tb=short`;79pass/49.14s.
+- ruff-final.log: `-m ruff check app/services/permission_center.py
+ app/services/skill_execution.py app/services/orchestration_engine.py
+ app/services/tool_registry.py app/providers/base.py app/routers/intelligence.py
+ tests/test_owner_emergency_stop.py tests/conftest.py`;passed after import-order fixes.
+- frontend-02.log (frontend/): `npm run test -- --run
+ src/components/actions/ActionCenterView.test.tsx`;2passed/3.02s.
+ frontend-01.log failed before running tests because first junction was nested;
+ corrected existing-dependency link only, no install/lockfile change.
+- frontend-build.log (frontend/): `npm run build`;TypeScript/Vite passed3.36s,
+ existing >500kB chunk advisory retained. Generated tracked compiler-cache bytes
+ restored exactly to HEAD; ignored build output not publication scope.
+- secret-scan-pwsh.log (root): `pwsh -NoProfile -File scripts/check_secrets.ps1`
+ with GIT_INDEX_FILE=D:/EchoSecureBackups/Task15EmergencyStop/scanner-index;
+ 685tracked files incl new tests,24approved synthetic matches,0likely secrets.
+ secret-scan-final.log records incompatible Windows PowerShell .NET error.
+- diff-check.log (root): `git diff --check`;passed. No local gates attributed to CI.
+
+## Independent final reviewer report - 14 December 2026
+PASS for bounded emergency-stop E1 repair and Task15 source/evidence acceptance.
+E1 is closed for admitted local registered-tool/model/executable/durable-orchestration
+contracts. Prior historical HOLD/REPAIR records remain true for their old snapshots;
+no external GAUGE certification, deployed runtime/device or new native acceptance.
+Only owner may accept/merge and mark Completed. Task16 is conditionally ready for a
+separately approved bounded L0-first scope after owner Task15 acceptance/merge;
+no Task16 implementation or execution is authorised by this review.
+
+Matched review02 manifest0afcb00081edc20244a9e7be590c12e281d3a5afc86e96a9bbaeabfbcdba0b6f:
+103 read-only binding checks,zero mismatches:14current files/review02snapshots,
+16logs,6prior final-review entries,previous manifest/repair record/14old snapshots,
+33native hashes plus HEAD/branch/emptyindex. Private3 preservation reused from
+frozen receipt, not re-audited. No source/test edits by reviewer. All14 scoped files
+and complete changed production/client/test code inspected across the two freezes.
+
+R1 generic permission mutation/default reset cannot alter reserved latch; R2 stop
+is rechecked after blocking quota/authority work with unused charge release;
+R3 active watchdog/nested L0 revision survives fast reset; R4 preclaim admission
+revision survives later-created scope and is checked before handler. Actual API
+regressions cover all four; final pre-scope hook verifies running claim exists,
+performs stop/reset, then denies handler/output. Owned cancelled orchestration
+journals actual completed attempt without resurrecting status, budgets or deadline;
+worker token persists until its own cleanup. Missing storage fails closed; default
+missing row preserves pre-upgrade admission until normal startup seeds it.
+
+Reused actual saved45pass23.56s/257pass186.39s; final80pass48.52s replaces earlier79
+for registry/owner/synthetic-CAD boundary. Counts overlap, never summed. The later
+change is only registry admission fencing and its test; provider/permission/skill/
+orchestration state source unchanged, so prior evidence remains applicable.
+Frontend2pass3.02s and TypeScript/Vite build3.36s cover unchanged client code;
+existing chunk advisory retained. Final Ruff/scanner logs pass; initial failures,
+first REPAIR and incompatible scanner attempt preserved. Reviewer ran hash/git/
+diff/local-link/history checks only; no tests/app imports/models/native/device/
+external calls/audits. Prior final18-row/ten-gate matrix reused with E1 superseded
+only by this evidence; continue existing hardware and other recorded limits remain.
+
+Protected detailed report: D:/EchoSecureBackups/Task15EmergencyStop/INDEPENDENT_REVIEW.md.
+Historical external HOLD, Task14/17/post17/device/thermal/packaging/nativeformat/
+deployment deferrals and CAD/cloudOFF retained. No commit/push/acquisition/
+activation/deployment or Task16. Reviewer current verdict metadata only differs
+from frozen docs; source/tests and all protected originals remain immutable.
+
+## Historical merged policy-repair records (preserved)
+
 # Task15 - bounded capability-selection and routing repair
 Status: Verified - independent bounded repair PASS; wholeTask15 HOLD
 Owner: User

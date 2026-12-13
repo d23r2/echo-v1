@@ -173,6 +173,10 @@ def configure(db: Session, skill_id: str, payload: schemas.SkillExecutableSpec) 
 
 
 def create_run(db: Session, skill_id: str, payload: schemas.SkillRunRequest) -> Plan:
+    from app.services.permission_center import run_execution_state
+
+    if not run_execution_state(db=db)[0]:
+        raise ValueError("Owner stop is active")
     db.expire_all()
     skill = db.get(SkillPattern, skill_id)
     if skill is None or skill.archived_at or not skill.executable_json:
@@ -362,6 +366,7 @@ def _owner(db, plan_id, token):
 def _reserve_owner(db, plan_id, token, model=Plan):
     now = _now()
     claimed = db.query(model).filter(model.id == plan_id, model.execution_token == token,
+                                    model.status != "cancelled",
                                     model.execution_lease_until > now).update(
         {model.execution_lease_until: case(
             (model.execution_lease_until > now + timedelta(seconds=60), model.execution_lease_until),

@@ -7,6 +7,10 @@ import {
   listActionRuns,
   listActions,
   RiskLevel,
+  OwnerStopStatus,
+  getOwnerStop,
+  stopOwnerRuns,
+  allowNewOwnerRuns,
 } from "../../api/client";
 
 const RISK_LABEL: Record<RiskLevel, string> = { low: "Low", medium: "Medium", high: "High", destructive: "Destructive" };
@@ -21,12 +25,15 @@ export default function ActionCenterView() {
   const [actions, setActions] = useState<ActionDefinitionOut[]>([]);
   const [runs, setRuns] = useState<ActionRunOut[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [stop, setStop] = useState<OwnerStopStatus | null>(null);
+  const [stopping, setStopping] = useState(false);
 
   async function refresh() {
     try {
-      const [a, r] = await Promise.all([listActions(), listActionRuns()]);
+      const [a, r, s] = await Promise.all([listActions(), listActionRuns(), getOwnerStop()]);
       setActions(a);
       setRuns(r);
+      setStop(s);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load actions.");
     }
@@ -46,6 +53,19 @@ export default function ActionCenterView() {
     await refresh();
   }
 
+  async function handleStop(reset = false) {
+    if (reset && !window.confirm("Allow new work? Cancelled runs remain cancelled. Already admitted work may still finish.")) return;
+    setStopping(true);
+    try {
+      setStop(await (reset ? allowNewOwnerRuns() : stopOwnerRuns()));
+      setError(null);
+    } catch {
+      setError("Owner stop request failed or its state is unconfirmed. Check the connection; do not assume work stopped.");
+    } finally {
+      setStopping(false);
+    }
+  }
+
   const pending = runs.filter((r) => r.status === "pending");
   const byCategory = actions.reduce<Record<string, ActionDefinitionOut[]>>((acc, a) => {
     (acc[a.category] ??= []).push(a);
@@ -63,7 +83,23 @@ export default function ActionCenterView() {
         </p>
       </div>
 
-      {error && <div className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-xs text-red-300">{error}</div>}
+      <section aria-label="Owner emergency stop" className="rounded-xl border border-red-900 p-4">
+        <button type="button" disabled={stopping} onClick={() => void handleStop()}
+          className="rounded bg-red-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          Stop tools and orchestration
+        </button>
+        <p role="status" className="mt-2 text-xs text-zinc-300">
+          {stop?.stopped ? "Stop active: new tool and model dispatch is blocked." : stop ? "New work is allowed." : "Stop status not yet confirmed."}
+        </p>
+        <p className="mt-2 text-xs text-zinc-400">
+          Cancels executable plans and recoverable local runs. Already admitted inference may finish;
+          supported native workers observe cancellation. This cannot undo completed effects.
+          Actions below retain their separate Cancel controls.
+        </p>
+        {stop?.stopped && <button type="button" disabled={stopping} onClick={() => void handleStop(true)}
+          className="mt-2 rounded border border-zinc-600 px-3 py-2 text-xs">Allow new work</button>}
+      </section>
+      {error && <div role="alert" className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-xs text-red-300">{error}</div>}
 
       {pending.length > 0 && (
         <div className="rounded-2xl border border-amber-900 bg-amber-950/20 p-4">
