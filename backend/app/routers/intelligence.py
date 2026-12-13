@@ -716,6 +716,33 @@ def get_overview(db: Session = Depends(get_db)):
     )
 
 
+@router.get("/emergency-stop")
+def owner_stop_status(db: Session = Depends(get_db)):
+    from app.services import permission_center
+
+    return {"stopped": not permission_center.run_execution_state(db=db)[0]}
+
+
+@router.post("/emergency-stop")
+def owner_emergency_stop(db: Session = Depends(get_db)):
+    from app.services import permission_center
+
+    # Authentication/CSRF is the existing owner boundary. Safety reduction must
+    # remain available even when code/file permissions are disabled.
+    return permission_center.stop_supported_runs(db)
+
+
+@router.post("/emergency-stop/reset")
+def owner_reset_stop(payload: schemas.SkillResumeRequest, db: Session = Depends(get_db)):
+    from app.services import permission_center
+
+    if not payload.confirm:
+        raise HTTPException(status_code=409, detail="Explicit confirmation is required to allow new work")
+    permission_center.stop_supported_runs(db)  # Complete cancellation before reopening admission.
+    permission_center.set_permission_level(db, "run_execution", "allowed", _owner_stop=True)
+    return {"stopped": False}
+
+
 @router.get("/plans/{plan_id}/execution")
 def get_skill_execution(plan_id: str, db: Session = Depends(get_db)):
     from app.services import skill_execution

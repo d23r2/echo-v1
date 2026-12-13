@@ -40,6 +40,21 @@ from app import models  # noqa: E402,F401  (registers all tables on Base.metadat
 from app.db import Base, SessionLocal  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _isolate_owner_stop_store():
+    """Pure provider tests still read real stop authority in the isolated app DB.
+
+    No gate mock or production missing-table exception: initialize only the existing
+    permission table, and clear this test-only latch between unrelated cases.
+    Per-test db_session engines keep their independent state and recovery checks.
+    """
+    models.PermissionSetting.__table__.create(bind=SessionLocal.kw["bind"], checkfirst=True)
+    with SessionLocal() as db:
+        db.query(models.PermissionSetting).filter_by(permission_key="run_execution").delete()
+        db.commit()
+    yield
+
+
 @pytest.fixture(scope="session")
 def authenticated_api_token():
     """Real isolated credentials/session for existing application-behavior tests."""

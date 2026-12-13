@@ -326,6 +326,8 @@ def repair_structured_output(text: str) -> tuple[str | None, bool]:
 
 
 def run_orchestration(db: Session, request: schemas.OrchestrationRequest, *, recovery_run_id: str | None = None) -> OrchestrationRun:
+    if not permission_center.run_execution_state(db=db)[0]:
+        raise ValueError("Owner stop is active")
     if request.idempotency_key is not None or recovery_run_id is not None:
         return _durable_orchestration(db, request, recovery_run_id)
     consent = permission_center.disclosure_for(db, request.user_message,
@@ -484,6 +486,8 @@ def _run_orchestration(db, request, plan, execution, *, durable_run=None) -> Orc
         status, stop_reason = "stopped_budget", "required verification was not executed"
     if execution.blocked_reason:
         status, stop_reason = "stopped_budget", execution.blocked_reason
+    if execution.blocked_reason == "owner_stop_requested":
+        status, stop_reason, answer_text = "cancelled", "owner_stop_requested", ""
     calls_made = len(execution.attempts)
     cloud_used = any(e["provider"] != "ollama" for e in execution.attempts)
     stage_results.append({"stage": "final", "role": None, "provider": None, "model": None,
@@ -568,15 +572,25 @@ class _ModelRecovery:
         from app.services.skill_execution import _reserve_owner
         try:
             with Session(self.bind) as db:
-                _reserve_owner(db, self.run_id, self.token, model=OrchestrationRun)
                 run = db.get(OrchestrationRun, self.run_id)
+                if run.execution_token != self.token:
+                    raise DispatchBlocked("Recovery ownership changed")
+                stopped = run.status == "cancelled"
+                if not stopped:
+                    _reserve_owner(db, self.run_id, self.token, model=OrchestrationRun)
                 metadata = {**run.recovery_json, "attempts": [dict(e) for e in execution.attempts],
                             "embedding_operations": self.prior_embeddings + len(execution.embeddings), "replayed_calls": self.replayed}
                 metadata["journal_hash"] = _journal_digest(metadata)
                 run.recovery_json = metadata
-                run.status = "running"
+                if not stopped:
+                    run.status = "running"
                 run.total_model_calls = len(execution.attempts)
                 db.commit()
+                if stopped:
+                    execution.blocked_reason = "owner_stop_requested"
+                    raise DispatchBlocked(execution.blocked_reason)
+        except DispatchBlocked:
+            raise
         except Exception:
             execution.blocked_reason = "durable checkpoint unavailable or ownership lost"
             raise DispatchBlocked(execution.blocked_reason) from None
@@ -588,7 +602,7 @@ class _ModelRecovery:
                                      "messages": [asdict(m) for m in messages], "model": model})
         with Session(self.bind) as db:
             run = db.get(OrchestrationRun, self.run_id)
-            if run.execution_token != self.token:
+            if run.execution_token != self.token or run.status == "cancelled":
                 raise DispatchBlocked("Recovery ownership changed")
             record = run.recovery_json.get("calls", {}).get(ticket)
         if record is None:
@@ -677,6 +691,8 @@ def _durable_orchestration(db, request, recovery_run_id):
         raise ValueError("Recovery budget/deadline binding changed")
     if metadata.get("journal_hash") != _journal_digest(metadata):
         raise ValueError("Recovery dispatch journal integrity failed")
+    if run.status == "cancelled":
+        raise ValueError("Cancelled run cannot resume")
     if run.status == "completed":
         if metadata.get("terminal_hash") != _terminal_digest(run):
             raise ValueError("Terminal result integrity failed")
@@ -688,6 +704,8 @@ def _durable_orchestration(db, request, recovery_run_id):
     try:
         db.expire_all()
         run = db.get(OrchestrationRun, run_id)
+        if run.status == "cancelled":
+            raise ValueError("Cancelled run cannot resume")
         if run.status == "completed":
             if run.recovery_json.get("terminal_hash") != _terminal_digest(run):
                 raise ValueError("Terminal result integrity failed")
@@ -708,6 +726,13 @@ def _durable_orchestration(db, request, recovery_run_id):
         with permission_center.disclosure_scope(None), execution_scope(state=execution,
             max_calls=metadata["max_calls"], latency_ms=max(0, remaining * 1000)):
             return _run_orchestration(db, request, plan, execution, durable_run=run)
+    except DispatchBlocked:
+        db.rollback()
+        db.expire_all()
+        stopped = db.get(OrchestrationRun, run_id)
+        if stopped.status == "cancelled":
+            return stopped
+        raise
     finally:
         db.rollback()
         db.query(OrchestrationRun).filter(OrchestrationRun.id == run_id,

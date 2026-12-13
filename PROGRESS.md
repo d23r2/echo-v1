@@ -1,5 +1,27 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## Task15 PR29 lazy-initialisation dispatch repair (independent local PASS)
+
+Hosted three Context Selection v2 failures reproduced. Initial default permission
+seeding was misread as owner stop revision change; it now retains the initial epoch.
+Actual stop/reset advances its epoch, retaining dispatch fencing and recovery denial.
+87 affected backend checks, lint and scanner passed; original assertions unchanged.
+PR29 CI at6a51502 remains failed until separately approved publication/fresh CI.
+No push, commit, deployment, cloud/CAD activation or Task16. Prior PASS/HOLD records
+remain attributed; no model/provider fault or mock bypass is inferred.
+
+## Task15 owner emergency-stop acceptance (independent bounded PASS)
+
+Action Center now wires owner-authenticated stop/status/confirmed reset to existing
+permissions and Plan/orchestration cancellation. Dispatch revision fencing prevents
+old contexts reviving after reset; supported recovery keeps cancellation and budgets.
+In-flight inference may finish; known/unknown outcomes remain accounted, not erased.
+Synthetic owner/API/process-recovery and client evidence recorded under Task15EmergencyStop;
+independent review closed E1 and passed bounded Task15 source/evidence acceptance;
+owner completion/merge and separate Task16 approval remain pending. CAD/cloud/remote remain disabled;
+Task14/runtime/native-format deferrals and historical external HOLD are preserved.
+No live deployment/data changes, model/native calls, commit, push or Task16.
+
 ## 2026-12-14 - Task15 bounded capability-selection/routing repair (ready for review)
 
 Existing tool strategy now proposes registered deterministic capabilities for

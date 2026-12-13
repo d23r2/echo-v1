@@ -20,7 +20,13 @@ from dataclasses import dataclass, field
 from sqlalchemy.orm import Session
 
 from app.models import Project, Task, ToolDefinition, ToolRun, _now
-from app.providers.base import ExecutionState, check_execution_deadline, current_execution, execution_scope
+from app.providers.base import (
+    DispatchBlocked,
+    ExecutionState,
+    check_execution_deadline,
+    current_execution,
+    execution_scope,
+)
 from app.services import action_system, permission_center
 
 logger = logging.getLogger(__name__)
@@ -194,6 +200,7 @@ def l0_execution_scope(db: Session | None = None, *, latency_ms: float | None = 
     parent = current_execution()
     if parent is not None:
         state.deadline = min(state.deadline, parent.deadline)
+        state.stop_revision = parent.stop_revision
     return execution_scope(state=state, max_calls=0, db=db)
 
 
@@ -410,6 +417,15 @@ def list_runs(db: Session, limit: int = 50) -> list[ToolRun]:
 def authorization_error(db: Session, tool_name: str, confirm: bool = False) -> str | None:
     """Shared fresh permission boundary for execution AND cached replay."""
     db.expire_all()
+    state = current_execution()
+    if state is not None:
+        try:
+            state.check_owner_stop()
+        except DispatchBlocked:
+            return "Owner stop blocks this execution context."
+    stop = permission_center.get_permission(db, "run_execution")
+    if stop is not None and stop.level != "allowed":
+        return "Owner stop is active; new tool dispatch is blocked."
     spec = TOOLS.get(tool_name)
     definition = db.query(ToolDefinition).filter(ToolDefinition.tool_name == tool_name).first()
     if spec is None or definition is None:
@@ -431,6 +447,9 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
     spec = TOOLS.get(tool_name)
     if spec is None:
         raise ValueError(f"Unknown tool '{tool_name}'")
+    # Fence admission before a durable claim; a later-created L0 scope must not
+    # adopt a post-reset revision for a run claimed before the owner stopped it.
+    _, admission_revision = permission_center.run_execution_state(db=db)
     run = db.get(ToolRun, prepared_run_id) if prepared_run_id else ToolRun(
         tool_name=tool_name, status="pending", input_json=input)
     if run is None or run.tool_name != tool_name or run.input_json != input or run.status != "pending":
@@ -459,6 +478,11 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
         with _tool_execution_scope(spec, db), _run_scope(run.id):
             if spec.model_free or prepared_run_id:
                 check_execution_deadline()
+            reason = authorization_error(db, tool_name, confirm)
+            if reason:
+                raise ValueError(reason)
+            if permission_center.run_execution_state(db=db)[1] != admission_revision:
+                raise ValueError("Owner stop changed after tool admission")
             output = spec.handler(db, input)
             if not output_verified(spec, input, output, db=db, trusted_run_id=run.id):
                 raise ValueError("Tool output failed semantic verification")

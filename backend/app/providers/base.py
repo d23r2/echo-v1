@@ -26,12 +26,27 @@ class ExecutionState:
     blocked_reason: str | None = None
     lock: object = field(default_factory=threading.Lock, repr=False)
     recovery: object | None = field(default=None, repr=False)
+    stop_revision: str | None = None
+
+    def check_owner_stop(self):
+        from app.services.permission_center import run_execution_state
+
+        try:
+            allowed, revision = run_execution_state(self.bind)
+        except Exception:
+            self.blocked_reason = "owner stop state unavailable"
+            raise DispatchBlocked(self.blocked_reason) from None
+        if not allowed or (self.stop_revision is not None and revision != self.stop_revision):
+            self.blocked_reason = "owner_stop_requested"
+            raise DispatchBlocked(self.blocked_reason)
+        self.stop_revision = revision
 
     def reserve(self, provider, model, operation, cloud_text=None):
         from app.config import get_settings
         from app.usage import release_request, reserve_request
 
         with self.lock:
+            self.check_owner_stop()
             reason = self.blocked_reason
             if reason is None and time.monotonic() >= self.deadline:
                 reason = "latency_budget_ms exceeded"
@@ -73,6 +88,7 @@ class ExecutionState:
                 if time.monotonic() >= self.deadline:
                     self.blocked_reason = "latency_budget_ms exceeded"
                     raise DispatchBlocked(self.blocked_reason)
+                self.check_owner_stop()  # Quota/authority I/O may outlive an acknowledged stop.
             except BaseException:
                 if self.bind is not None and provider not in _LOCAL_INFERENCE:
                     release_request(self.bind, provider, reserved)
@@ -118,6 +134,13 @@ def execution_scope(*, state=None, max_calls=6, latency_ms=None, token_budget=No
             state.cost_budget = cost_budget if state.cost_budget is None else min(state.cost_budget, cost_budget)
         if state.bind is None and db is not None:
             state.bind = db.get_bind()
+        if state.stop_revision is None:
+            from app.services.permission_center import run_execution_state
+
+            try:
+                _allowed, state.stop_revision = run_execution_state(state.bind, db=db)
+            except Exception:
+                state.blocked_reason = "owner stop state unavailable"
     token = _execution.set(state)
     try:
         yield state
@@ -215,6 +238,8 @@ def model_dispatch(provider, model, *, operation="chat", cloud_text=None):
             state.blocked_reason = "latency_budget_ms exceeded"
         if state.recovery is not None:
             state.recovery.persist(state)
+        if event["outcome"] == "completed":
+            state.check_owner_stop()
 
 
 def observe_embedding_function(function_class, **kwargs):

@@ -296,6 +296,10 @@ DEFAULT_PERMISSIONS: list[dict] = [
     },
 ]
 
+_RUN_EXECUTION_DEFAULT = {
+    "key": "run_execution", "level": "allowed", "risk_level": "low",
+    "description": "Owner stop latch for registered tools and model dispatch. Allowing new work never revives cancelled runs.",
+}
 _DEFAULTS_BY_KEY = {p["key"]: p for p in DEFAULT_PERMISSIONS}
 
 
@@ -315,12 +319,21 @@ def ensure_defaults(db: Session) -> None:
     """Idempotent — db.py's init_db() already seeds these at startup, but
     tests that build a fresh in-memory DB per test call this directly."""
     existing = {p.permission_key for p in db.query(PermissionSetting).all()}
-    for perm in DEFAULT_PERMISSIONS:
+    for perm in [*DEFAULT_PERMISSIONS, _RUN_EXECUTION_DEFAULT]:
         if perm["key"] in existing:
             continue
+        initial_timestamps = {}
+        if perm["key"] == "run_execution":
+            from app.models import _now
+
+            # Equal, truthful timestamps identify untouched initial authority.
+            # First materialisation must not look like an owner stop/reset.
+            initial = _now()
+            initial_timestamps = {"created_at": initial, "updated_at": initial}
         db.add(
             PermissionSetting(
-                permission_key=perm["key"], level=perm["level"], description=perm["description"], risk_level=perm["risk_level"]
+                permission_key=perm["key"], level=perm["level"], description=perm["description"], risk_level=perm["risk_level"],
+                **initial_timestamps,
             )
         )
     db.commit()
@@ -330,15 +343,64 @@ def get_permission(db: Session, key: str) -> PermissionSetting | None:
     return db.query(PermissionSetting).filter(PermissionSetting.permission_key == key).first()
 
 
-def set_permission_level(db: Session, key: str, level: str) -> PermissionSetting:
+def set_permission_level(db: Session, key: str, level: str, *, _owner_stop: bool = False) -> PermissionSetting:
+    if key == "run_execution" and not _owner_stop:
+        raise ValueError("Owner stop requires its dedicated stop/confirmed reset control")
     ensure_defaults(db)
     setting = get_permission(db, key)
     if setting is None:
         raise ValueError(f"Unknown permission key '{key}'")
     setting.level = level
+    if key == "run_execution":
+        from datetime import timedelta
+
+        from app.models import _now
+
+        # A monotonic revision fences old contexts even after a fast stop/reset.
+        now = _now().replace(tzinfo=None)
+        prior = setting.updated_at.replace(tzinfo=None)
+        setting.updated_at = max(now, prior + timedelta(microseconds=1))
     db.commit()
     db.refresh(setting)
     return setting
+
+
+def run_execution_state(bind=None, *, db=None):
+    """Read-only existing permission store; no second stop-state database."""
+    from app.db import engine
+
+    def read(session):
+        setting = session.query(PermissionSetting).filter_by(permission_key="run_execution").populate_existing().first()
+        if setting is None or (setting.level == "allowed" and setting.created_at == setting.updated_at):
+            return True, "initial"
+        return setting.level == "allowed", f"{setting.level}:{setting.updated_at.isoformat()}"
+
+    if db is not None:
+        return read(db)
+    with Session(bind if bind is not None else engine) as session:
+        return read(session)
+
+
+def stop_supported_runs(db):
+    """Latch first, then cancel only executable Plans and recoverable local runs."""
+    from app.models import OrchestrationRun, Plan, _now
+
+    set_permission_level(db, "run_execution", "disabled", _owner_stop=True)
+    plans = db.query(Plan).filter(Plan.status.in_(("proposed", "approved", "active", "blocked"))).all()
+    count = 0
+    for plan in plans:
+        if plan.execution_json:
+            plan.status = "cancelled"
+            count += 1
+    runs = db.query(OrchestrationRun).filter(OrchestrationRun.status.in_(("running", "interrupted", "stopped_budget", "stopped_loop", "failed"))).all()
+    stopped = 0
+    for run in runs:
+        if run.recovery_json:
+            run.status, run.stop_reason, run.completed_at = "cancelled", "owner_stop_requested", _now()
+            stopped += 1
+    db.commit()  # Do not clear worker tokens, budgets, deadlines or journals.
+    return {"stopped": True, "plans_cancelled": count, "orchestrations_cancelled": stopped,
+            "limitation": "Already admitted inference may finish; supported native workers observe cancellation. No automatic replay or undo."}
 
 
 def check(db: Session, permission_key: str | None) -> PermissionCheck:
