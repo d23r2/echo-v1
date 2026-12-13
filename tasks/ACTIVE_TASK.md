@@ -1,11 +1,77 @@
 # Task15 - bounded owner emergency-stop acceptance / E1 closure
-Status: Verified - independent bounded E1/Task15 acceptance PASS; owner completion pending
+Status: Verified - independent local PR29 lazy-seeding repair PASS; hosted publication pending
 Owner: User
 Implementer: Codex
-Reviewer: /root/integrated_acceptance_review (separate context; review02 PASS)
+Reviewer: /root/integrated_acceptance_review (separate context; CI-repair PASS)
 Branch: codex/task15-emergency-stop
 Worktree: C:/Users/newte/.codex/worktrees/task15-emergency-stop/echo-v1
 Base: d4803baac0c5333e9d2523c92d28bdfcc2692104
+Current CI repair base: 6a51502fe652cc457a3713d8eb23387db197baf1 (PR29 published head)
+
+## Current CI repair handoff / durable resume checkpoint
+Hosted run49162973991: shard0 job151235966596 failed two v2 cross-layer cases;
+shard2 job151235966347 failed pipeline consolidation v2=True. Other six jobs passed.
+Exact hosted excerpts saved ci-repair-01/HOSTED_FAILURES.json; no hosted rerun.
+reproduce-01.log: exact3 nodes all failed locally unchanged (5.03s). root-cause-02:
+focused real-store lazy-seeding regression failed;2 real-stop/reset negatives passed.
+Root cause is production revision transition, not fake-provider or network leakage:
+context_selector v2 calls list_permissions->ensure_defaults after execution scope
+captures absent-row initial; seeded allowed timestamp was wrongly seen as stop.
+Only production edit: permission_center initial latch row gets equal real creation/
+update timestamps, mapped to initial epoch until an actual owner mutation. Existing
+unequal-timestamp rows keep their revision. Actual stop/reset still explicitly
+advances updated_at monotonically; missing storage still denies. All R1–R4 remain.
+New3 tests appended; every old assertion and both formerly failing modules unchanged.
+
+87 targeted checks passed62.14s (affected-03.log): backend cwd, interpreter
+C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -B -m pytest
+ tests/test_layer2e_cross_layer_integration.py tests/test_pipeline_consolidation.py
+ tests/test_owner_emergency_stop.py tests/test_execution_reliability.py
+ tests/test_permission_center.py tests/test_orchestration_recovery.py -q --tb=short
+Environment HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WEB_SEARCH_ENABLED=false
+WIKI_SEARCH_ENABLED=false RSS_SEARCH_ENABLED=false PYTHONDONTWRITEBYTECODE=1;
+existing isolated auth/SQLite/offline fixtures and synthetic model requests only.
+ruff.log: same interpreter -B -m ruff check app/services/permission_center.py
+ tests/test_owner_emergency_stop.py;passed. Root pwsh -NoProfile -File
+ scripts/check_secrets.ps1 passed685tracked/24synthetic exceptions (secret-scan.log).
+git diff --check passed. Existing frontend/other unaffected source/dependencies/
+configuration unchanged; reuse saved frontend2/build and actual successful hosted
+frontend/config checks at6a51502. No full suite, new backend shards or CI rerun.
+Next: separate frozen diff/evidence review, then report local verdict and publication
+blocker. No commit/push authorised for this repair; PR29 remains failed old head.
+Historical source PASS/HOLD/REPAIR, deferred gates and Task16 non-authority retained.
+Protected current snapshot/manifest live in ci-repair-01. Do not repeat these tests.
+
+## Independent CI-repair reviewer report - 14 December 2026
+PASS / Verified for the narrow local lazy-initialisation repair only. PR29 published
+head6a51502/run49162973991 remains failed; no hosted rerun, publication or merge
+readiness is inferred from local87pass. No commit/push authorised. Earlier bounded
+Task15/E1 PASS and historical HOLD/REPAIR remain exact-snapshot records; Task16
+still needs owner Task15 acceptance/merge and separately approved scope.
+
+Matched current4files/snapshot4,7evidence hashes, exactmanifest9c6ccb3ce6fbbfff4d1a201fb6b53f6548f83494e52df68017d13c00f9d94c94,
+HEAD/branch/emptyindex and prior independent-review hash. Original owner-test prefix
+and both failed test modules remain unchanged after checkoutCRLF/GitLF normalisation;
+initial raw comparisons reflected line endings only. Only productionpermission_center
+changes;3tests appended without editing original assertions or fixture/provider gates.
+
+Saved unchanged3failure reproduction and focused initial->allowedtimestamp mismatch
+establish production lazy-seeding root cause. New row uses one truthful timestamp
+for created/updated; untouchedallowed maps to initial. Real stop/reset explicitly
+advances updated_at beyond prior and cannot become untouchedinitial. Existing
+unequal rows retain epoch; ensure_defaults never rewrites them. Missing-table/error
+behavior remains failclosed. Generic permission bypass, postquota check, watchdog/
+nested revision, direct preclaim admission and owned cancellation/accounting remain
+unchanged; all owner regressions run in87check batch, with existing recovery tests.
+
+Reused actual affected-03.log87passed62.14s and final Ruff/scanner outputs; no tests
+or imports by reviewer. Prior frontend2/build and other unaffected records remain
+applicable; no new hostedgreen claim. Read-only hash/diff/scope checks passed.
+Private3 preservation is reused frozen metadata, not a fresh private-data audit.
+Protected detailed report: D:/EchoSecureBackups/Task15EmergencyStop/ci-repair-01/INDEPENDENT_REVIEW.md.
+Reviewer edited current ACTIVE/status and PROGRESS pending label only; source/tests/
+frozen originals unchanged. No external calls/models/native/device/audits/newagents,
+commit/push/merge/acquisition/deployment/Task16. CAD/cloudoff and12R13 retained.
 
 ## Required context / authority
 Read AGENTS/PROGRESS/canonical local emergency-control clause andTask15/16 gates,
@@ -15,6 +81,36 @@ parent edits this tree. No deployment/live data, acquisitions, extra framework,
 cloud/CAD activation, governance changes or Task16. Preserve private changes/HOLDs.
 
 ## Agent implementation notes / acceptance BEFORE code
+Owner-approved isolated CI-repair commit map: bind four reviewed files to local
+independent PASS and87-test evidence. Preserve other three files exactly; add only
+this authority/checkpoint to ACTIVE. Stage four allowed paths, verify staged blobs/
+scope/exclusions and applicable saved scanner, then commit locally and bind exact
+immutable tree/files to reviewed source and original assertions. Preserve private
+checkouts and historical HOLD/CI failure records. No tests, push, deployment or
+Task16. Exact commit/tree/result saved outside Git at
+D:/EchoSecureBackups/Task15EmergencyStop/ci-repair-01/local-commit-01/COMMIT_VERIFICATION.json.
+After this local checkpoint, source publication requires separate approval;
+published PR29 remains at failed6a51502 until that approval and actual hosted CI.
+
+Independent CI-repair reviewer map: bind four frozen files and saved reproduction/
+87-check evidence; inspect initial versus actual owner-mutation epochs and unchanged
+R1–R4 boundaries. Reuse prior unaffected checks, no reruns. Record local verdict
+separately from failed published PR29 and preserve historical statuses/evidence.
+PR29 hosted-failure repair map (owner authorised, no commit/push): inspect saved
+run49162973991 shards0/2 logs and reproduce the3 Context Selection v2 failures.
+Shared hypothesis: scope captures absent latch revision, v2 list_permissions lazily
+seeds allowed row, dispatch wrongly fences benign initialisation as a stop. Confirm
+with exact failing nodes plus focused real-store lazy-seeding regression. In existing
+permission_center make first default creation revision-equivalent to absent allowed
+state, while every real stop/reset retains distinct monotonic revision. Preserve
+missing-table denial, all four prior repairs and original assertions. Add tests only
+in allowed owner-stop test file; run affected2modules plus owner/accounting suites,
+lint/scanner/diff, reuse other evidence. Update PROGRESS/this checkpoint, freeze and
+obtain separate independent review. No new framework, app/dependency/config changes,
+blind CI reruns, commit/push/merge/deployment/Task16. Evidence:
+D:/EchoSecureBackups/Task15EmergencyStop/ci-repair-01/. Historical PASS/HOLD records
+remain attributed to their exact snapshots; hosted3 failures are not erased.
+
 Owner-approved isolated local commit map: bind all14 reviewed files to saved
 independent PASS/current review binding and applicable45/257/80 +frontend2/build
 records. Preserve13 other files exactly; add only this authority/resume checkpoint.

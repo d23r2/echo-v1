@@ -269,3 +269,32 @@ def test_direct_tool_claim_cannot_adopt_reset_revision_before_scope(owner, db_se
     monkeypatch.setattr(registry, "_tool_execution_scope", reset_before_scope)
     run = registry.run_tool(db_session, "decimal_calculate", {"operation": "add", "left": "1", "right": "2"}, confirm=True)
     assert run.status == "failed" and run.output_json is None and entered == []
+
+
+def test_initial_permission_seeding_is_not_an_owner_stop(db_session):
+    # Exact v2 integration transition: an execution begins before list_permissions
+    # materialises default rows. Exercise real SQL and dispatch, not a gate mock.
+    assert permissions.run_execution_state(db=db_session) == (True, "initial")
+    with execution_scope(db=db_session) as state:
+        permissions.list_permissions(db_session)
+        assert permissions.run_execution_state(db=db_session) == (True, "initial")
+        with model_dispatch("ollama", "synthetic"):
+            pass
+    assert len(state.attempts) == 1 and state.attempts[0]["outcome"] == "completed"
+
+
+@pytest.mark.parametrize("seed_first", [False, True])
+def test_real_stop_reset_after_lazy_initialisation_still_fences_old_context(db_session, seed_first):
+    with execution_scope(db=db_session) as state:
+        if seed_first:
+            permissions.list_permissions(db_session)
+        permissions.stop_supported_runs(db_session)
+        permissions.set_permission_level(db_session, "run_execution", "allowed", _owner_stop=True)
+        revision = permissions.run_execution_state(db=db_session)[1]
+        assert revision != "initial"
+        permissions.list_permissions(db_session)  # Idempotent seeding must not erase a stop epoch.
+        assert permissions.run_execution_state(db=db_session)[1] == revision
+        with pytest.raises(DispatchBlocked, match="owner_stop_requested"):
+            with model_dispatch("ollama", "synthetic"):
+                pytest.fail("A real stop/reset must never be classified as default seeding")
+        assert state.attempts == []

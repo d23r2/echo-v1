@@ -322,9 +322,18 @@ def ensure_defaults(db: Session) -> None:
     for perm in [*DEFAULT_PERMISSIONS, _RUN_EXECUTION_DEFAULT]:
         if perm["key"] in existing:
             continue
+        initial_timestamps = {}
+        if perm["key"] == "run_execution":
+            from app.models import _now
+
+            # Equal, truthful timestamps identify untouched initial authority.
+            # First materialisation must not look like an owner stop/reset.
+            initial = _now()
+            initial_timestamps = {"created_at": initial, "updated_at": initial}
         db.add(
             PermissionSetting(
-                permission_key=perm["key"], level=perm["level"], description=perm["description"], risk_level=perm["risk_level"]
+                permission_key=perm["key"], level=perm["level"], description=perm["description"], risk_level=perm["risk_level"],
+                **initial_timestamps,
             )
         )
     db.commit()
@@ -362,8 +371,9 @@ def run_execution_state(bind=None, *, db=None):
 
     def read(session):
         setting = session.query(PermissionSetting).filter_by(permission_key="run_execution").populate_existing().first()
-        return (True, "initial") if setting is None else (
-            setting.level == "allowed", f"{setting.level}:{setting.updated_at.isoformat()}")
+        if setting is None or (setting.level == "allowed" and setting.created_at == setting.updated_at):
+            return True, "initial"
+        return setting.level == "allowed", f"{setting.level}:{setting.updated_at.isoformat()}"
 
     if db is not None:
         return read(db)

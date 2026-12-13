@@ -1,5 +1,15 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## Task15 PR29 lazy-initialisation dispatch repair (independent local PASS)
+
+Hosted three Context Selection v2 failures reproduced. Initial default permission
+seeding was misread as owner stop revision change; it now retains the initial epoch.
+Actual stop/reset advances its epoch, retaining dispatch fencing and recovery denial.
+87 affected backend checks, lint and scanner passed; original assertions unchanged.
+PR29 CI at6a51502 remains failed until separately approved publication/fresh CI.
+No push, commit, deployment, cloud/CAD activation or Task16. Prior PASS/HOLD records
+remain attributed; no model/provider fault or mock bypass is inferred.
+
 ## Task15 owner emergency-stop acceptance (independent bounded PASS)
 
 Action Center now wires owner-authenticated stop/status/confirmed reset to existing
