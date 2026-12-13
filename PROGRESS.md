@@ -1,5 +1,17 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-14 - Task15 bounded capability-selection/routing repair (ready for review)
+
+Existing tool strategy now proposes registered deterministic capabilities for
+explicit bounded requests, retaining confirmation and registry risk metadata.
+Shared request/source recognition covers code reviews, local work, negated commands
+and genuine freshness without dispatching or extracting arguments.105 targeted
+backend checks passed; frozen policy set improved11/16 to16/16, retaining8safety
+checks.24 independently supplied variations pass after disclosed failures became
+regressions; initial blind results6/12,6/8,3/4 remain recorded. No general language
+or model-quality claim. Independent frozen review pending; all Task15/Task14/native/
+deployment/HOLD gates and12R13 remain. No cloud/CAD activation, commit or push.
+
 ## 2026-12-13 - Task15 bounded deterministic specialist contracts (ready for review)
 
 Optional versioned L0 specialisations reuse existing skills, semantic composition,

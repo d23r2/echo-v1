@@ -68,6 +68,65 @@ _CODE_HELP_PATTERNS = [
     re.compile(r"\bsummar(y|ise|ize) (this|the) (file|document|upload|attachment)\b", re.IGNORECASE),
 ]
 
+# Shared with role/tool planning: recommendations only, never argument extraction
+# or execution authority. Keep genuine freshness requests separate from local work.
+_CODE_REVIEW_REQUEST = re.compile(
+    r"\b(review|check|assess|debug|fix|inspect|analyse|analyze|diagnose|refactor|audit|explain)\b"
+    r".{0,80}\b(code|implementation|function|script|closure|callback|traceback|state update|handler|component|method|loop|exception|bug)\b",
+    re.IGNORECASE,
+)
+_EXPLICIT_FRESHNESS = re.compile(
+    r"\b(latest|today|yesterday|right now|live|up.to.date|release notes|changelog|"
+    r"current (price|weather|version|news|release)|newest)\b", re.IGNORECASE,
+)
+_LOCAL_REQUESTS = (
+    ("repository_inspect", re.compile(r"\b(inspect|list|show|return|use)\b.{0,100}\b(repo|repository)\b", re.I),
+     re.compile(r"\b(metadata|hashes|sizes)\b", re.I)),
+    ("artifact_preview", re.compile(r"\b(prepare|create|make|generate|build|produce|preview)\b.{0,80}\b(report|table|document)\b", re.I),
+     re.compile(r"\b(preview|editable|structured)\b", re.I)),
+    ("mathematical_execute", re.compile(r"\b(calculate|compute|evaluate|multiply|apply|project|transform|use)\b.{0,90}\b(matrix|vector|polynomial|dot product|mean)\b", re.I), None),
+    ("decimal_calculate", re.compile(r"\b(calculate|compute|evaluate|multiply|add|subtract|divide)\b", re.I),
+     re.compile(r"\b(decimal|arithmetic)\b|\d+(?:\.\d+)?\s*(?:multiplied by|times|[+*/-])\s*-?\d", re.I)),
+)
+_NEGATED_REQUEST = re.compile(r"\b(do not|don't|never|avoid|without|not)\s+(?:\w+\s+){0,2}$", re.I)
+_NEGATED_CLAUSE = re.compile(r"^\s*(do not|don't|never|avoid|without|not\b|no\b)", re.I)
+_PROSE_REQUEST = re.compile(r"\b(write|compose|draft)\b.{0,65}\b(fictional|imaginary|poem|story|limerick|lullaby)\b", re.I)
+_UNNEEDED_SOURCE = re.compile(
+    r"^\s*(?:the\s+)?(?:current|latest|external|outside)\b.{0,80}\b(?:is|are)\s+"
+    r"(?:unnecessary|not (?:needed|required|necessary))\s*$", re.I,
+)
+
+
+def _positive_request_text(message: str) -> str:
+    # Preserve coordinated negative commands as a whole; do not resurrect a
+    # later verb in 'do not inspect ... or prepare ...'. Decimal points stay.
+    clauses = re.split(r"[;!?\n]|(?<!\d)\.(?!\d)|,\s*(?=not\b)", message)
+    clauses = [re.sub(r"^\s*(please|kindly)\s+", "", c, flags=re.I) for c in clauses]
+    return ". ".join(c for c in clauses if not _NEGATED_CLAUSE.search(c) and not _UNNEEDED_SOURCE.search(c))
+
+
+def is_code_review_request(message: str) -> bool:
+    text = _positive_request_text(message)
+    match = _CODE_REVIEW_REQUEST.search(text)
+    if not match:
+        return False
+    # Function/script/exception/method can all describe nonsoftware subjects.
+    # Require independent technical context before extending legacy role rules.
+    return bool(re.search(r"\b(python|typescript|javascript|rust|kotlin|java|code|software|programming|unit tests?|regression tests?|compiler|thread|traceback|async|await)\b", text, re.I)
+                or re.search(r"\bGo\b|\bC(?:\+\+|#)(?=\W|$)", text))
+
+
+def requested_local_tool(message: str) -> str | None:
+    """Conservative explicit capability hints, validated against the registry by caller."""
+    message = _positive_request_text(message)
+    for tool, pattern, qualifier in _LOCAL_REQUESTS:
+        if qualifier is not None and not qualifier.search(message):
+            continue
+        for match in pattern.finditer(message):
+            if not _NEGATED_REQUEST.search(message[max(0, match.start() - 30):match.start()]):
+                return tool
+    return None
+
 _SPORT_NAMES = re.compile(
     r"\b(football|soccer|cricket|epl|premier league|champions league|world cup|fifa|nba|nfl|"
     r"rugby|tennis|f1|formula 1|olympics)\b",
@@ -132,13 +191,25 @@ def detect_search_intent(message: str) -> SearchIntent:
 
     text = message.strip()
 
-    if should_search_previous_conversations(text):
+    # Temporal sequencing is not a request to recall memory. Other explicit
+    # recall patterns still run unchanged on the remainder of the message.
+    recall_text = re.sub(r"\bbefore(?=\s+\w+ing\b)", "", text, flags=re.I)
+    if should_search_previous_conversations(recall_text):
         return SearchIntent(
             False, "memory_lookup", 0.9, "matches a previous-conversation/personal-memory recall phrase"
         )
 
-    if any(p.search(text) for p in _CODE_HELP_PATTERNS):
+    positive = _positive_request_text(text)
+    fresh = bool(_EXPLICIT_FRESHNESS.search(positive))
+    if not fresh and (
+        any(p.search(text) for p in _CODE_HELP_PATTERNS) or is_code_review_request(text)
+    ):
         return SearchIntent(False, "code_help", 0.85, "asks about code/content already in the conversation")
+
+    conceptual_denial = (_NEGATED_CLAUSE.search(text) and re.search(
+        r"\b(explain|describe)\b.{0,70}\b(conceptual|concept|difference|means)\b", positive, re.I))
+    if not fresh and (requested_local_tool(text) or _PROSE_REQUEST.search(positive) or conceptual_denial):
+        return SearchIntent(False, "general_chat", 0.85, "self-contained local request")
 
     is_sports = (bool(_SPORT_NAMES.search(text)) and bool(_SPORT_ACTION.search(text))) or (
         bool(_TEAM_VS_TEAM.search(text)) and bool(_SPORT_ACTION.search(text))
@@ -149,10 +220,10 @@ def detect_search_intent(message: str) -> SearchIntent:
     # word in it at all, so without this it fell all the way through to
     # general_chat instead of news_lookup.
     has_current_signal = (
-        any(p.search(text) for p in _CURRENT_INFO_PATTERNS)
-        or bool(_SPORT_ACTION.search(text))
-        or bool(_NEWS_KEYWORDS.search(text))
-        or bool(_DOCS_KEYWORDS.search(text))
+        any(p.search(positive) for p in _CURRENT_INFO_PATTERNS)
+        or bool(_SPORT_ACTION.search(positive))
+        or bool(_NEWS_KEYWORDS.search(positive))
+        or bool(_DOCS_KEYWORDS.search(positive))
     )
     has_background_signal = any(p.search(text) for p, _ in _ENCYCLOPEDIA_PATTERNS)
 

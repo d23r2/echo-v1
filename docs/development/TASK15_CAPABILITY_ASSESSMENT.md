@@ -1,5 +1,62 @@
 # Task 15 capability-gap assessment
 
+## 14 December 2026: bounded selection/routing repair
+
+The owner-approved repair against `d127ca1b` addresses the five failures preserved
+in Task15PolicyValidation, without changing execution permissions or providers.
+Retrieval-only tool_strategy now consumes bounded local request hints within
+existing search_intent and proposes actual registered decimal/mathematical,
+artifact-preview or selected-repository capabilities. Each local proposal requires
+confirmation and preserves registry risk metadata. This is selection only: no
+argument extraction, automatic approval, tool dispatch or new workflow engine.
+The existing orchestration execution stage still records selected tools as skipped;
+this change does not silently implement automatic mixed-effect execution.
+
+Shared code-review recognition supplies coding roles for technical state-update
+reviews; generic methods/implementations need software context. Source handling
+distinguishes explicit freshness from local results, supplied prose and negated
+commands, including courtesy prefixes and explicit unnecessary-source clauses.
+Temporal `before ...ing` is not treated as personal recall, while genuine recall
+continues through existing patterns. No memory/Atlas/Constitution changes.
+
+Verification on final source:105 targeted backend tests passed31.18s. They cover
+new regressions plus existing search/intent/tool-strategy/orchestration policy and
+execution suites. The unchanged frozen16 policy cases now pass16/16, including
+all eight permission/privacy/budget cases; zero physical model attempts/ToolRuns.
+All24 supplied variations now pass:12+8+4. The final protected observation command
+passed4pytest checks in4.94s, which include the16-case Lab run plus three variation
+sets; do not add these overlapping counts to claim a distinct140-case benchmark.
+Lint passed. Existing external-harness asyncio deprecation warning retained.
+
+Overfitting controls and limitations: a separate context authored each variation
+set without application probing. Initial implementation/source hashes were frozen
+before each new fixture was disclosed. First unseen results were6/12,6/8 and3/4;
+all failures and unchanged expectations remain in protected logs/results. They
+exposed repository request syntax, compound negation, source/recall ambiguity,
+fictional updates, code-check phrasing and postfix source negation. Subsequent
+passes are regression evidence, not fresh blinded successes. No population,
+general natural-language parsing, model answer-quality or calibration claim.
+Independent source review additionally found a nonsoftware function-role regression;
+new helper now requires separate technical evidence, with function/script/exception
+countercontrols. Legacy source overmatches are not silently broadened into this fix.
+Tests were rerun only after confirmed defects/affected source changes; no full
+backend, frontend or hosted CI run is claimed.
+
+Evidence: `D:/EchoSecureBackups/Task15PolicyRepair/` contains staged source freezes,
+unchanged original/variation fixtures, intermediate failures, final results/logs,
+manifest/snapshot and separate independent review. Previous policy result11/16
+remains historical evidence, not overwritten. No live data/settings, model/cache
+acquisition, paid inference, cloud or CAD activation occurred.
+
+The five bounded recommendation failures are repaired; wholeTask15 readiness
+remains HOLD. General runtime input construction/effectful orchestration, real
+model/task quality, quantitative simulation/optimisation/plotting and broader
+spreadsheet/native-document acceptance remain separate gaps. Preserve existing
+software isolation/deployed rollback, Task14 device/thermal/indicator/iPhone,
+packaging/native/design certification and historical external GAUGE HOLD gates.
+No Task16 follows. Rollback is reversal of only this reviewed isolated diff after
+owner approval; private checkouts/evidence and unrelated changes must be preserved.
+
 ## Task15 priorities for Learning Lab / Observatory readiness
 
 Planning-only reassessment requested12December2026. This section refines the
