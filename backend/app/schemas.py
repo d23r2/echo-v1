@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_serializer, model_validator
 
 
 class CriticAssessment(BaseModel):
@@ -3144,10 +3144,31 @@ class SkillStepSpec(BaseModel):
     max_attempts: int = Field(default=1, ge=1, le=3, strict=True)
 
 
+class SpecialistContract(BaseModel):
+    """Metadata for a bounded L0 specialisation; never an agent/provider grant."""
+    model_config = {"extra": "forbid", "strict": True}
+    contract: Literal["specialist-l0/1"] = "specialist-l0/1"
+    role: Literal["fast", "reasoning", "coding", "critic", "writing"]
+    objective: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    demonstrated_gap: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    expected_benefit: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    output_step: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    max_tool_calls: int = Field(ge=1, le=12)
+    deadline_seconds: int = Field(ge=1, le=300)
+
+
 class SkillExecutableSpec(BaseModel):
     model_config = {"extra": "forbid"}
     version: int = Field(ge=1, strict=True)
     steps: list[SkillStepSpec] = Field(min_length=1, max_length=12)
+    specialist: SpecialistContract | None = None
+
+    @model_serializer(mode="wrap")
+    def _legacy_manifest_shape(self, handler):
+        value = handler(self)
+        if self.specialist is None:
+            value.pop("specialist", None)
+        return value
 
 
 class SkillRunRequest(BaseModel):

@@ -221,6 +221,42 @@ def _check_layer2_context_comparison(db: Session, case: dict) -> tuple[str, str]
     return "fail", f"expected goal_context only when linked — without={without.goal_context!r}, with={with_goal.goal_context!r}"
 
 
+def _check_specialist_execution(db: Session, case: dict) -> tuple[str, str]:
+    """Opt-in deterministic specialist, reusing existing isolated Lab storage."""
+    from app import schemas
+    from app.models import SkillPattern, ToolRun
+    from app.services import plan_engine, skill_execution, specialist_execution
+
+    skill = SkillPattern(name="Synthetic specialist evaluation " + case["id"])
+    db.add(skill)
+    db.commit()
+    spec = schemas.SkillExecutableSpec(version=1, steps=[schemas.SkillStepSpec(
+        key="sum", tool="decimal_calculate", inputs={"operation": "add", "left": "0.1", "right": "0.2"})],
+        specialist=schemas.SpecialistContract(role="reasoning", objective="Synthetic decimal sum",
+            demonstrated_gap="Reusable receipt-backed execution", expected_benefit="No inference",
+            output_step="sum", max_tool_calls=1, deadline_seconds=60))
+    skill_execution.configure(db, skill.id, spec)
+    plan = skill_execution.create_run(db, skill.id, schemas.SkillRunRequest(
+        idempotency_key="synthetic-specialist-evaluation-" + case["id"], max_tool_calls=1, deadline_seconds=60))
+    plan_engine.approve_plan(db, plan.id)
+    result = skill_execution.resume(db, plan.id, confirm=True)
+    if result.get("specialist", {}).get("outcome") != "verified":
+        return "fail", "Specialist did not produce verified deterministic evidence"
+    run = db.get(ToolRun, result["steps"][0]["run_id"])
+    if run.output_json.get("result") != "0.300000":
+        return "fail", "Specialist arithmetic result differed"
+    if case.get("tamper"):
+        output = {**run.output_json, "result": "0.300001"}
+        output["receipt_sha256"] = skill_execution.digest({k: v for k, v in output.items() if k != "receipt_sha256"})
+        run.output_json, run.verified_output_hash = output, skill_execution.digest(output)
+        step = plan.steps[0]
+        step.execution_json = {**step.execution_json, "output_hash": run.verified_output_hash}
+        db.commit()
+        if specialist_execution.handoff(db, plan.id, confirm=True)["outcome"] != "unverified":
+            return "fail", "Rehashed specialist forgery accepted"
+    return "pass", "L0 specialist verified by semantic replay; no model execution"
+
+
 def _check_skill_composition(db: Session, case: dict) -> tuple[str, str]:
     """Opt-in, synthetic L0 chain in the existing disposable evaluation database."""
     from app import schemas
@@ -339,6 +375,7 @@ _CHECKS = {
     "cad_application_contract": _check_cad_application,
     "mathematical_worksheet": _check_mathematical_worksheet,
     "skill_composition": _check_skill_composition,
+    "specialist_execution": _check_specialist_execution,
     "search_intent_current_info": _check_search_intent_current_info,
     "intent_source_need": _check_intent_source_need,
     "intent_classification": _check_intent_classification,
@@ -380,8 +417,12 @@ def _create_isolated_evaluation_session() -> tuple[Session, object]:
 
 
 def run_evaluation(db: Session, *, include_composition: bool = False, include_mathematics: bool = False,
-                   include_cad_application: bool = False) -> EvaluationRun:
+                   include_cad_application: bool = False, include_specialists: bool = False) -> EvaluationRun:
     cases = load_cases()
+    if include_specialists:
+        cases = [*cases, *[{"id": "specialist_" + name, "category": "specialist_execution",
+                           "check_type": "specialist_execution", "tamper": tamper}
+                          for name, tamper in (("exact", False), ("tamper", True))]]
     if include_cad_application:
         cases = [*cases, *[{"id": "cad_application_" + name, "category": "cad_application",
                            "check_type": "cad_application_contract", "tamper": tamper}

@@ -1,5 +1,23 @@
 # ECHO (formerly God Tear AI Brain) — Progress Log
 
+## 2026-12-13 - Task15 bounded deterministic specialist contracts (ready for review)
+
+Optional versioned L0 specialisations reuse existing skills, semantic composition,
+approval/permission gates, durable reservations and Evaluation Lab. Same-plan
+metadata-only handoffs retain budgets/deadlines; no source/private context copied.
+Existing local role names are descriptors, with no new agents or model/provider
+execution. Independent semantic replay verifies receipt-backed outcomes, never
+role agreement or hashes alone. Ordinary manifests/composition revisions preserved.
+166 distinct targeted checks verified across overlapping runs after repairing
+legacy null-field serialization; lint/diff/secret scan passed. Exact commands and
+separate pending source review status are in ACTIVE_TASK. No
+deployment, live skill/provider activation or whole specialist-capability claim.
+Historical external HOLD, Task14 deferrals, disabled CAD adapter and12R13 retained.
+R1 follow-up guards cleared/malformed executable contracts at both resume reads;
+controlled409/ValueError before redispatch, no budget/deadline changes.26new targeted
+cases plus4valid-path checks verified across overlapping repair runs. Separate
+local source review authorised; frozen source/evidence checkpoint in ACTIVE_TASK.
+
 ## 2026-12-13 — Task15 bounded AutoCAD startup repair / native verification
 
 Captured nativeErrorStatus53: minimalpreview DXF lacked nativeDB structures; relative
