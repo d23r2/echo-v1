@@ -17,6 +17,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
+from app.search_intent import is_code_review_request
 from app.services import context_router
 
 IntentCategory = Literal[
@@ -190,7 +191,7 @@ def classify_intent(
         (_CREATIVE_WRITING_PATTERN, "creative_writing", "asks for creative writing"),
         (_CODING_PATTERN, "coding", "asks to write/implement code"),
     ):
-        if pattern.search(text):
+        if pattern.search(text) or (intent == "code_review" and is_code_review_request(text)):
             profile = _profile_for(intent)
             return IntentClassification(
                 intent=intent, reason=reason, confidence=0.85, should_ask_clarifying_question=False,

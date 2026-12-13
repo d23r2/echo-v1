@@ -1,3 +1,118 @@
+# Task15 - bounded capability-selection and routing repair
+Status: Verified - independent bounded repair PASS; wholeTask15 HOLD
+Owner: User
+Implementer: Codex
+Reviewer: /root/math_creative_review (independent held-out fixtures/source review PASS)
+Branch: codex/task15-policy-repair
+Worktree: C:/Users/newte/.codex/worktrees/task15-policy-repair/echo-v1
+Base: d127ca1b234fdaa238ed841383833687d6929113
+
+## Required context / authority
+AGENTS/PROGRESS, canonical LEIA/Task15/12R13, dual-agent/DECISIONS, DEVELOPMENT/tests
+README and frozen Task15PolicyValidation CASES/RESULT/review. Existing search_intent,
+intent_classifier/context_router, tool_strategy, registry/orchestration planning and
+affected tests. Only parent edits implementation; separate reviewer supplies unread
+variations and reviews sequentially. No cloud/CAD activation, inference, acquisitions,
+push, deployment, unrelated changes or Task16. All historical HOLDs/deferrals remain.
+
+## Root causes / implementation map BEFORE edits
+Owner-approved isolated commit map: bind the six non-checkpoint files exactly to
+independent PASS snapshot and preserve the reviewer-approved ACTIVE content below.
+Add only this commit authority/checkpoint; stage the seven allowed paths, inspect
+staged exclusions/secrets, commit locally and verify immutable blobs/tree against
+the staged bindings and saved105/16/24 evidence. Preserve private checkouts/native
+records and initial failures. No tests, push, activation, acquisition or deployment.
+Resulting hash/tree and exact evidence binding will be recorded outside Git at
+D:/EchoSecureBackups/Task15PolicyRepair/local-commit-01/COMMIT_VERIFICATION.json.
+
+Retrieval-only tool_strategy cannot recommend newer deterministic capabilities;
+code-review regex misses TypeScript state review; broad update/result search signals
+misroute supplied local work. Add conservative local capability request matching
+within existing search_intent, consume it in existing tool_strategy and validate
+actual registry metadata. Reuse shared code-help pattern for intent role and source
+routing. Preserve genuine freshness/mixed requests, avoid incidental/negated tool
+mentions; no execution, argument extraction, autoapproval or new framework.
+Add focused regressions for frozen5 cases and negative controls. Independent review
+found ambiguous nonsoftware function/script nouns gaining coding roles; require
+explicit technical context for the new shared helper and add countercontrols. Freeze initial
+implementation before reading independent heldout fixtures; run them once and
+record any failures honestly. Rerun frozen16 policies because source changed,
+including the8passing permission/privacy/budget cases. Run affected routing/strategy/
+orchestration tests, lint and scanner, not full suite/frontend for backend scope.
+
+## Allowed paths
+backend/app/search_intent.py; backend/app/services/intent_classifier.py;
+backend/app/services/tool_strategy.py; backend/tests/test_capability_selection.py(new);
+PROGRESS.md; docs/development/TASK15_CAPABILITY_ASSESSMENT.md; tasks/ACTIVE_TASK.md.
+Protected evidence D:/EchoSecureBackups/Task15PolicyRepair. Any other source need:
+stop and flag. No production permission, provider, Constitution, Council or data edits.
+
+## Acceptance / checkpoint
+Five frozen failures repaired without losing8safetychecks; genuine current sources
+remain available, valid registered proposals retain confirmation/risk metadata;
+no automatic tool/model execution. Unseen cases separately disclosed after initial
+source freeze; independent reviewer assesses limitations and any mismatches.
+Current next step: owner-approved local commit of the unchanged verified repair;
+then immutable verification and publication-readiness report only. No more tests.
+Independent Verified status remains; wholeTask15/HOLD unchanged. No push,
+deployment, acquisition, activation orTask16. Receipt path above is the durable
+local commit checkpoint; publication requires separate owner approval.
+
+## Implementation handoff / exact verification and resume
+Final source has105targeted checks PASS31.18s (targeted-review-fix.log). Exact command
+from backend with C:/Users/newte/echo v1/backend/.venv/Scripts/python.exe -B:
+`-m pytest tests/test_capability_selection.py tests/test_search_intent.py tests/test_intent_classifier.py tests/test_layer2d_tool_strategy.py tests/test_layer2d_orchestration_policy.py tests/test_layer2d_orchestration_execution.py -q --tb=short`.
+HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1, WEB_SEARCH_ENABLED=false,
+WIKI_SEARCH_ENABLED=false, RSS_SEARCH_ENABLED=false, PYTHONDONTWRITEBYTECODE=1.
+Earlier targeted01:89pass/1fail (decimal proposal confirmation missing); metadata
+repair verified affectedcase1pass. Subsequent routing/negation fixes invalidated
+source and justified relevant regression reruns:96pass,98pass,100pass, final102pass.
+All original policy16 nowPASS; permission/privacy/budget8 retained.24variationcases
+nowPASS across12/8/4sets, initial blind scores6/12,6/8,3/4 retained; source freezes
+preceded each fixture disclosure, later passes are disclosed regression evidence.
+Final protected invocation same interpreter/environment plus PYTHONPATH=backend:
+`-m pytest -p tests.conftest D:/EchoSecureBackups/Task15PolicyRepair/acceptance.py D:/EchoSecureBackups/Task15PolicyRepair/heldout_check.py -q --tb=short`
+policy-review-fix.log:4passed4.94s. Original observation harness copied byte-exact;
+no expectation changes. RESULT/HELDOUT*_RESULT files contain actual decisions,
+initial failures archived as suffixed files. No inference/tool dispatch or spend.
+`-m ruff check backend/app/search_intent.py backend/app/services/intent_classifier.py backend/app/services/tool_strategy.py backend/tests/test_capability_selection.py`
+from root:PASS (ruff.log). Full suite/frontend/hostedCI not run for this bounded
+backend change. Diff/temporary-index scanner/private3/native33 and scoped hashes
+in protected MANIFEST. Real index remains empty; no commit/push/activation.
+Shared matching remains bounded heuristics, not generic language understanding.
+No authority from recommendations; dispatcher, permission, budget, recovery and
+provider code unchanged. General execution/input-assembly and priorHOLDgates remain.
+Independent review01 found ambiguous function/script/exception nouns could gain
+coding roles. Narrowed new helper to require separate technical context; added
+three nonsoftware controls. Source/reviewfinding snapshot preserved. Fresh105checks
+and16+24cases passed, no changed expectations. Next separate reviewer verifies
+this repair and finalbindings, records PASS/REPAIR/HOLD;
+parent freezes source. Only reviewer sets Verified. No Task16/deployment.
+
+## Independent reviewer report - 14 December 2026
+PASS for bounded recommendation/source-routing repair. Review01 identified new
+ambiguous function/script/exception role overmatch; separate technical-context
+guard and three nonsoftware controls resolve it. Legacy source patterns unchanged.
+Reviewer /root/math_creative_review matched7checkout/7snapshot/36evidence hashes to
+MANIFESTe32935ec134d087c29bf0d4de540e007a99bb04bc323dcf68d0f2c39a74a57e6.
+Complete scoped source/test/docs reviewed; final guard diff against prereview
+snapshot is narrow. Original16expectations unchanged/16pass including8safetychecks;
+all24variation raw predicates match. Initial6/12,6/8,3/4 failures/freezes retained;
+final passes are disclosed regressions, not fresh blind/general quality evidence.
+Actual105pass31.18s and4pytestpass4.94s logs, final Ruff/scanner inspected. Reviewer
+ran no app imports/tests/models/native/network calls or further heldout experiments.
+Independent diffcheck PASS; historical ACTIVE tail preserved. Protected
+INDEPENDENT_REVIEW.md records binding, resolved finding, limitations and gates.
+Recommendations preserve registry metadata/confirmation; no dispatch/argument
+construction/autoapproval/new framework/provider/permission/memory changes.
+Bounded heuristics leave general prose/workflow/mixed-effect/empirical quality
+unaccepted. LEIA/Constitution/12R13/cloud-disabled/defaultOFFCAD/wholeTask15 and
+historical external HOLD/device/native/deployment deferrals retained. Only top
+ACTIVE reviewer metadata changes after freeze; no commit/push/acquisition/Task16/
+deployment. Await owner instruction; only owner sets Completed after merging.
+
+## Historical specialist records (preserved)
+
 # Task15 - bounded deterministic specialist contracts
 
 Status: Verified - independent bounded local review PASS; historical external HOLD preserved

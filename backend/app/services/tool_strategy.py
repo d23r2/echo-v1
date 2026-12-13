@@ -1,5 +1,7 @@
 """ECHO Layer 2D — Tool Strategy Engine (Phase 4).
 
+Explicit bounded local requests propose existing verified capabilities alongside
+retrieval sources; neither proposal extracts inputs nor authorises execution.
 Deliberately does not re-derive context classification: wraps
 context_router.classify_context() (already a deterministic decision over
 memory/library/schedule/projects/tasks/wiki/rss/web) and maps its
@@ -11,6 +13,7 @@ tool_registry.run_tool(), unchanged (Phase 5).
 """
 
 from app import schemas
+from app.search_intent import requested_local_tool
 from app.services import context_router
 from app.services.tool_registry import TOOLS
 
@@ -43,6 +46,18 @@ def build_tool_plan(user_message: str, conversation_id: str | None = None, activ
 
     items: list[schemas.ToolPlanItemOut] = []
     seen_tool_names: set[str] = set()
+    local_tool = requested_local_tool(user_message)
+    if local_tool is not None and local_tool in TOOLS:
+        spec = TOOLS[local_tool]
+        items.append(schemas.ToolPlanItemOut(
+            tool_name=local_tool,
+            purpose="Propose the requested bounded local capability; typed inputs and fresh authorization still required.",
+            expected_evidence=spec.description, risk_level=spec.risk_level,
+            # Prose selection is not authority; default permission may ask even
+            # for a low-risk tool whose static registry flag is false.
+            requires_confirmation=True,
+        ))
+        seen_tool_names.add(local_tool)
     for source in route.selected_sources:
         if source in _NO_TOOL_SOURCES:
             continue
