@@ -13,7 +13,8 @@ Action System (camera/voice foundations).
 import logging
 import time
 from collections.abc import Callable
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
@@ -46,6 +47,8 @@ class ToolSpec:
     contract_revision: str | None = None
     model_free: bool = False
     verifier_uses_db: bool = False
+    receipt_binds_run: bool = False
+    enabled_by_default: bool = True
 
 
 # Fixed reviewed pin of calculator + replay source, not an automatically trusted digest.
@@ -57,6 +60,33 @@ _INSPECTION_REVISION = "d1ad2bc13b68162e2dba121659a23fa3b6455c173504fd1f4ca1f366
 _ENGINEERING_REVISION = "13da1bb295a85c2784432b5299a97d728098a4c1964e52f8007cc3cbb9ca4b58"
 _SCENARIO_REVISION = "3f4a5b262e34e9b6f26d605bd09ef2db43b1673baba5f7b221288c0340aa19f1"
 _CAD_REVISION = "8c9b12a21faef4955094959e9c3b71208a9d7c0f5d4a4e43012863d07cd3d20f"
+_CAD_APPLICATION_REVISION = "ca5a9f56cbd15db0d1281443f613d780d56deb8470a259b608e275e296f0dbfc"
+_active_tool_run: ContextVar[str | None] = ContextVar("active_tool_run", default=None)
+
+
+def current_tool_run():
+    return _active_tool_run.get()
+
+
+@contextmanager
+def _run_scope(run_id):
+    token = _active_tool_run.set(run_id)
+    try:
+        yield
+    finally:
+        _active_tool_run.reset(token)
+
+
+def _handle_cad_application(db: Session, input: dict) -> dict:
+    from app.services.cad_application import execute
+    return execute(db, input, revision=_CAD_APPLICATION_REVISION,
+                   cad_revision=_CAD_REVISION, decimal_revision=_DECIMAL_REVISION)
+
+
+def _verify_cad_application(db: Session, input: dict, output: dict) -> bool:
+    from app.services.cad_application import verify
+    return verify(db, input, output, revision=_CAD_APPLICATION_REVISION,
+                  cad_revision=_CAD_REVISION, decimal_revision=_DECIMAL_REVISION)
 
 
 def _artifact_dependencies():
@@ -171,10 +201,22 @@ def _tool_execution_scope(spec: ToolSpec, db: Session | None = None):
     return l0_execution_scope(db) if spec.model_free else nullcontext()
 
 
-def output_verified(spec: ToolSpec, input: dict, output: dict, *, db: Session | None = None) -> bool:
+def output_verified(spec: ToolSpec, input: dict, output: dict, *, db: Session | None = None,
+                    trusted_run_id: str | None = None) -> bool:
     """Optional semantic boundary; existing tools retain their original contract."""
     if spec.output_verifier is None:
         return not spec.verifier_uses_db
+    if spec.receipt_binds_run:
+        if trusted_run_id is None and db is not None:
+            # Task13 already supplies the actual persisted JSON attribute objects.
+            # Bind to their unique owning ORM row, not to a caller's receipt ID.
+            # Copies/unattached receipts require an explicit trusted identity.
+            owners = [row.id for row in db.identity_map.values() if isinstance(row, ToolRun)
+                      and row.input_json is input and row.output_json is output]
+            if len(owners) == 1:
+                trusted_run_id = owners[0]
+        if not trusted_run_id or type(output) is not dict or output.get("run_id") != trusted_run_id:
+            return False
     try:
         with _tool_execution_scope(spec, db):
             if spec.verifier_uses_db:
@@ -219,6 +261,14 @@ def _handle_task_search(db: Session, input: dict) -> dict:
 TOOLS: dict[str, ToolSpec] = {
     t.tool_name: t
     for t in [
+        ToolSpec("autocad_dxf_roundtrip", "AutoCAD synthetic DXF roundtrip", "Named local AutoCAD2024 adapter; synthetic rectangles only, no existing documents or arbitrary commands. Requires confirmed code execution and file writes.",
+                 "engineering", _handle_cad_application, permission_key="code_execution", requires_confirmation=True,
+                 risk_level="high", input_schema={"cad_json": "str"}, durable=True, replay_safe=False,
+                 cacheable=False, model_free=True, verifier_uses_db=True,
+                 receipt_binds_run=True,
+                 enabled_by_default=False,
+                 output_keys=("contract", "run_id", "output_sha256", "receipt_sha256"),
+                 output_verifier=_verify_cad_application, contract_revision=_CAD_APPLICATION_REVISION),
         ToolSpec("artifact_preview", "Editable structured report preview", "Bounded local report/math source; citations pending export validation; no writes.",
                  "report", _handle_artifact_preview, permission_key="code_execution", requires_confirmation=True,
                  input_schema={"artifact_json": "str"}, durable=True, replay_safe=True, cacheable=False,
@@ -342,6 +392,7 @@ def ensure_registered(db: Session) -> None:
                 risk_level=tool.risk_level,
                 requires_confirmation=tool.requires_confirmation,
                 permission_key=tool.permission_key,
+                enabled=tool.enabled_by_default,
             )
         )
     db.commit()
@@ -405,11 +456,11 @@ def run_tool(db: Session, tool_name: str, input: dict, confirm: bool = False,
         db.commit()
         return run
     try:
-        with _tool_execution_scope(spec, db):
+        with _tool_execution_scope(spec, db), _run_scope(run.id):
             if spec.model_free or prepared_run_id:
                 check_execution_deadline()
             output = spec.handler(db, input)
-            if not output_verified(spec, input, output, db=db):
+            if not output_verified(spec, input, output, db=db, trusted_run_id=run.id):
                 raise ValueError("Tool output failed semantic verification")
             if spec.model_free or prepared_run_id:
                 check_execution_deadline()
