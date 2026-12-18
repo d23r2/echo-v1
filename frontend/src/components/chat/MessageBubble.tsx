@@ -202,6 +202,9 @@ export default function MessageBubble({ message }: { message: DisplayMessage }) 
           ) : (
             <>
               <MarkdownContent content={message.content} />
+              {message.streamIncomplete && (
+                <p className="mt-2 text-xs text-amber-200">Reply incomplete. Check the conversation before resending.</p>
+              )}
               {message.streaming && (
                 <span className="ml-0.5 inline-block h-[1em] w-[2px] animate-pulse bg-zinc-400 align-text-bottom" />
               )}

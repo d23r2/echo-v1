@@ -16,6 +16,8 @@ export interface LocalRecognizer {
   onresult: ((event: any) => void) | null;
   onerror: ((event: any) => void) | null;
   onend: (() => void) | null;
+  onaudiostart?: (() => void) | null;
+  onaudioend?: (() => void) | null;
   start(): void;
   stop(): void;
   abort(): void;

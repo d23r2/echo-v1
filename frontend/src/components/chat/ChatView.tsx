@@ -39,6 +39,7 @@ export interface DisplayMessage extends MessageOut {
   // POST /api/chat/stream — lets MessageBubble show a live typing indicator
   // and lets a cancel wipe just this one message's in-progress state.
   streaming?: boolean;
+  streamIncomplete?: boolean;
 }
 
 // Module-level (not component state): persists across ChatView remounts caused by
@@ -141,7 +142,8 @@ export default function ChatView() {
   const [showUsage, setShowUsage] = useState(true);
   const [showModelSelector, setShowModelSelector] = useState(true);
   const [voiceMode, setVoiceMode] = useState<"off" | "push_to_talk" | "hands_free_placeholder">("push_to_talk");
-  const [listening, setListening] = useState(false);
+  const [voiceCapture, setVoiceCapture] = useState<"starting" | "capturing" | "finishing" | null>(null);
+  const listening = voiceCapture !== null;
   const [showCamera, setShowCamera] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [speakEnabled, setSpeakEnabled] = useState(false);
@@ -149,6 +151,7 @@ export default function ChatView() {
   const [blockedSpeechText, setBlockedSpeechText] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
+  const [networkInterrupted, setNetworkInterrupted] = useState(() => navigator.onLine === false);
   const [summary, setSummary] = useState<ConversationSummaryOut | null>(null);
   const [summarizing, setSummarizing] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -180,13 +183,13 @@ export default function ChatView() {
 
   const sending = sendingText || sendingFiles || isStreaming;
   const error = sendError || filesError || streamError;
-  const presenceState: PresenceState = listening
-    ? "listening"
-    : isSpeaking
-      ? "speaking"
-      : sending
-        ? "thinking"
-        : "idle";
+  let presenceState: PresenceState = "idle";
+  if (voiceCapture === "capturing") presenceState = "listening";
+  else if (voiceCapture === "starting") presenceState = "starting-mic";
+  else if (voiceCapture === "finishing") presenceState = "finishing-mic";
+  else if (isSpeaking) presenceState = "speaking";
+  else if (sending || welcomeLoading || generatingImage) presenceState = "thinking";
+  else if (error || voiceError || attachmentError || generateImageError || blockedSpeechText || networkInterrupted) presenceState = "error";
 
   useEffect(() => {
     setSummary(null);
@@ -307,22 +310,37 @@ export default function ChatView() {
   // permission/availability requests and late recognition events.
   useEffect(() => {
     mediaAliveRef.current = true;
-    const stop = stopLocalMedia;
-    const hide = () => { if (document.visibilityState === "hidden") stop(); };
+    const endSession = () => {
+      stopLocalMedia();
+      setShowCamera(false);
+      handleStopStreaming();
+    };
+    const hide = () => { if (document.visibilityState === "hidden") stopLocalMedia(); };
+    const offline = () => {
+      setNetworkInterrupted(true);
+      endSession();
+    };
+    const online = () => setNetworkInterrupted(false);
     document.addEventListener("visibilitychange", hide);
-    window.addEventListener("echo-auth-expired", stop);
-    stop();
+    window.addEventListener("echo-auth-expired", endSession);
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    stopLocalMedia();
     return () => {
-      stop();
+      endSession();
       mediaAliveRef.current = false;
       document.removeEventListener("visibilitychange", hide);
-      window.removeEventListener("echo-auth-expired", stop);
+      window.removeEventListener("echo-auth-expired", endSession);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
     };
   }, []);
 
   useEffect(() => {
     if (lastMediaConversationRef.current !== conversationId) {
       if (expectedReplyConversationRef.current !== conversationId) {
+        handleStopStreaming();
+        setStreamError(null);
         stopLocalMedia(); setAttachedFiles([]); setAnalyzeMedia(false); setAttachmentError(null); setShowCamera(false);
       }
       expectedReplyConversationRef.current = null;
@@ -509,7 +527,7 @@ export default function ChatView() {
     const recognition = recognitionRef.current;
     recognitionRef.current = null;
     try { recognition?.abort(); } catch { /* already ended */ }
-    setListening(false);
+    setVoiceCapture(null);
   }
 
   async function startListening() {
@@ -521,7 +539,7 @@ export default function ChatView() {
     setBlockedSpeechText(null);
     setVoiceError(null);
     const epoch = mediaEpochRef.current;
-    setListening(true); // a second tap also cancels pending capability checks
+    setVoiceCapture("starting"); // A second tap also cancels pending capability checks.
     try {
       const [settings] = await Promise.all([getPersonaSettings(), mediaPermission("voice_input")]);
       if (settings.voice_mode === "off") throw new Error("Voice input is turned off in Settings.");
@@ -531,6 +549,14 @@ export default function ChatView() {
       recognition.continuous = true;
       let finalTranscript = "";
       const baseInput = input.trim();
+      const currentRecognition = () =>
+        epoch === mediaEpochRef.current && recognitionRef.current === recognition;
+      recognition.onaudiostart = () => {
+        if (currentRecognition()) setVoiceCapture("capturing");
+      };
+      recognition.onaudioend = () => {
+        if (currentRecognition()) setVoiceCapture("finishing");
+      };
       recognition.onresult = (event: any) => {
         if (epoch !== mediaEpochRef.current || recognitionRef.current !== recognition) return;
         armSilenceTimer();
@@ -601,6 +627,7 @@ export default function ChatView() {
     const responseEpoch = mediaEpochRef.current;
     const text = input.trim();
     if ((!text && attachedFiles.length === 0) || sending) return;
+    setStreamError(null);
     const analyzeThisTurn = analyzeMedia;
     setAnalyzeMedia(false);
     const filesToSend = attachedFiles;
@@ -714,7 +741,6 @@ export default function ChatView() {
     const controller = new AbortController();
     streamAbortRef.current = controller;
     setIsStreaming(true);
-    setStreamError(null);
 
     await streamChatMessage(
       text,
@@ -722,11 +748,14 @@ export default function ChatView() {
       conversationId,
       {
         onToken: (piece) => {
+          if (streamAbortRef.current !== controller) return;
           setMessages((prev) =>
             prev.map((m) => (m.id === streamingId ? { ...m, content: m.content + piece } : m))
           );
         },
         onDone: (data: StreamDoneEvent) => {
+          if (streamAbortRef.current !== controller) return;
+          streamAbortRef.current = null;
           if (responseEpoch === mediaEpochRef.current) expectedReplyConversationRef.current = data.conversation_id;
           selectConversation(data.conversation_id);
           setMessages((prev) =>
@@ -757,31 +786,25 @@ export default function ChatView() {
           if (responseEpoch === mediaEpochRef.current) void speak(data.content);
           refreshConversations();
           setIsStreaming(false);
-          streamAbortRef.current = null;
         },
         onError: (detail) => {
+          if (streamAbortRef.current !== controller) return;
+          handleStopStreaming();
           setStreamError(detail);
-          setMessages((prev) =>
-            prev.map((m) => (m.id === streamingId ? { ...m, streaming: false } : m))
-          );
-          setIsStreaming(false);
-          streamAbortRef.current = null;
         },
       },
       controller.signal
     );
   }
 
-  // Aborts the in-flight stream request. The server-side generator sees the
-  // dropped connection and stops before saving anything (see
-  // POST /api/chat/stream) — so on cancel, nothing gets persisted for this
-  // turn; the partial text stays visible locally for reference this session
-  // only, clearly marked as no longer streaming.
+  // Local cancellation cannot confirm the backend outcome.
   function handleStopStreaming() {
-    streamAbortRef.current?.abort();
+    const controller = streamAbortRef.current;
+    if (!controller) return;
     streamAbortRef.current = null;
+    controller.abort();
     setIsStreaming(false);
-    setMessages((prev) => prev.map((m) => (m.streaming ? { ...m, streaming: false } : m)));
+    setMessages((prev) => prev.map((m) => (m.streaming ? { ...m, streaming: false, streamIncomplete: true } : m)));
   }
 
   // Deliberately separate action from handleSend — must only ever run from an
@@ -838,10 +861,10 @@ export default function ChatView() {
         <ConversationList compact />
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-zinc-800 px-3 py-2 sm:px-4">
           <EchoPresence state={presenceState} showLabel />
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {speechSynthesisSupported && (
               <button
                 onClick={handleSpeakerClick}
@@ -852,7 +875,7 @@ export default function ChatView() {
                       ? "Voice replies: on (click to turn off)"
                       : "Voice replies: off (click to turn on)"
                 }
-                className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-colors ${
+                className={`flex h-11 w-11 items-center justify-center rounded-lg text-sm transition-colors sm:h-8 sm:w-8 ${
                   speakEnabled
                     ? "bg-accent/15 text-accent"
                     : "text-zinc-500 hover:bg-zinc-900 hover:text-zinc-300"
@@ -866,7 +889,7 @@ export default function ChatView() {
                 onClick={() => void handleSummarize(false)}
                 disabled={summarizing}
                 title="Summarize this conversation"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-sm text-zinc-500 hover:bg-zinc-900 hover:text-zinc-300 disabled:opacity-50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-sm text-zinc-500 sm:h-8 sm:w-8 hover:bg-zinc-900 hover:text-zinc-300 disabled:opacity-50"
               >
                 📝
               </button>
@@ -925,7 +948,7 @@ export default function ChatView() {
           {messages.length === 0 && (
             <div className="mx-auto flex max-w-md flex-col items-center pt-12">
               <div className="mb-5">
-                <EchoPresence state={welcomeLoading ? "thinking" : "idle"} size="lg" />
+                <EchoPresence state={presenceState} size="lg" />
               </div>
               {welcome ? (
                 <div className="flex w-full justify-start">
@@ -940,9 +963,7 @@ export default function ChatView() {
                         policy for regular replies. */}
                   </div>
                 </div>
-              ) : welcomeLoading ? (
-                <div className="text-xs text-zinc-500">Echo is remembering…</div>
-              ) : (
+              ) : !welcomeLoading && (
                 <div className="text-center text-sm text-zinc-500">
                   Ask Echo anything.
                 </div>
@@ -952,11 +973,6 @@ export default function ChatView() {
           {messages.map((m) => (
             <MessageBubble key={m.id} message={m} />
           ))}
-          {sending && (
-            <div className="flex items-center pl-1">
-              <EchoPresence state="thinking" size="sm" showLabel />
-            </div>
-          )}
           {generatingImage && (
             <div className="flex items-center gap-2 pl-1 text-xs text-zinc-500">
               <span className="animate-pulse">🎨</span>
@@ -977,6 +993,11 @@ export default function ChatView() {
         </div>
 
         <div className="border-t border-zinc-800 p-3">
+          {networkInterrupted && (
+            <p role="alert" className="mb-2 text-sm text-amber-200">
+              Network interrupted. Check the connection to Echo before resending.
+            </p>
+          )}
           {localIntelligenceEnabled && (provider === "auto" || provider === "ollama") && goals.length > 0 && (
             <div className="mb-2 flex items-center gap-2">
               <label htmlFor="chat-goal" className="text-[10px] uppercase tracking-wide text-zinc-500">
@@ -1052,10 +1073,10 @@ export default function ChatView() {
             </div>
           )}
           {listening && (
-            <div className="mb-2 flex items-center gap-1.5 pl-1 text-xs text-accent">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              Listening…
-            </div>
+            <button type="button" onClick={stopListening}
+              className="mb-2 min-h-11 rounded-lg border border-zinc-700 px-3 text-sm text-accent hover:bg-zinc-900">
+              Stop voice input
+            </button>
           )}
           <div className="flex items-end gap-2">
             <input
@@ -1088,13 +1109,14 @@ export default function ChatView() {
                 }
               }}
               rows={1}
+              aria-label="Message Echo"
               placeholder="Message Echo…"
-              className="flex-1 resize-none rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-accent focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-accent focus:outline-none"
             />
             {isStreaming ? (
               <button
                 onClick={handleStopStreaming}
-                className="rounded-xl border border-red-800 bg-red-950/40 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-950/70"
+                className="min-h-11 rounded-xl border border-red-800 bg-red-950/40 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-950/70"
               >
                 Stop
               </button>
@@ -1102,7 +1124,7 @@ export default function ChatView() {
               <button
                 onClick={handleSend}
                 disabled={sending || (!input.trim() && attachedFiles.length === 0)}
-                className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-40"
+                className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-40"
               >
                 Send
               </button>

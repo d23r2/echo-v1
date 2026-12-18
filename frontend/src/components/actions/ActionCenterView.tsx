@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActionDefinitionOut,
   ActionRunOut,
@@ -27,13 +27,34 @@ export default function ActionCenterView() {
   const [error, setError] = useState<string | null>(null);
   const [stop, setStop] = useState<OwnerStopStatus | null>(null);
   const [stopping, setStopping] = useState(false);
+  const [stopError, setStopError] = useState<string | null>(null);
+  const stopRead = useRef(0);
+  const stopMutation = useRef({ pending: false });
+
+  async function checkStopStatus() {
+    const mutation = stopMutation.current;
+    if (mutation.pending) return;
+    const read = ++stopRead.current;
+    const current = () => mutation === stopMutation.current && read === stopRead.current;
+    try {
+      const status = await getOwnerStop();
+      if (!current()) return;
+      setStop(status);
+      setStopError(null);
+    } catch {
+      if (!current()) return;
+      setStop(null);
+      setStopError("Echo could not confirm its stop state. Check the connection and try again.");
+    }
+  }
 
   async function refresh() {
+    void checkStopStatus();
     try {
-      const [a, r, s] = await Promise.all([listActions(), listActionRuns(), getOwnerStop()]);
+      const [a, r] = await Promise.all([listActions(), listActionRuns()]);
       setActions(a);
       setRuns(r);
-      setStop(s);
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load actions.");
     }
@@ -54,14 +75,19 @@ export default function ActionCenterView() {
   }
 
   async function handleStop(reset = false) {
+    if (stopMutation.current.pending) return;
     if (reset && !window.confirm("Allow new work? Cancelled runs remain cancelled. Already admitted work may still finish.")) return;
+    // A status read started before or during this write cannot overwrite its receipt.
+    stopMutation.current = { pending: true };
     setStopping(true);
     try {
       setStop(await (reset ? allowNewOwnerRuns() : stopOwnerRuns()));
-      setError(null);
+      setStopError(null);
     } catch {
-      setError("Owner stop request failed or its state is unconfirmed. Check the connection; do not assume work stopped.");
+      setStop(null);
+      setStopError("Owner stop request failed or its state is unconfirmed. Check the connection; do not assume work stopped.");
     } finally {
+      stopMutation.current = { pending: false };
       setStopping(false);
     }
   }
@@ -85,7 +111,7 @@ export default function ActionCenterView() {
 
       <section aria-label="Owner emergency stop" className="rounded-xl border border-red-900 p-4">
         <button type="button" disabled={stopping} onClick={() => void handleStop()}
-          className="rounded bg-red-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          className="min-h-11 rounded bg-red-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           Stop tools and orchestration
         </button>
         <p role="status" className="mt-2 text-xs text-zinc-300">
@@ -96,6 +122,11 @@ export default function ActionCenterView() {
           supported native workers observe cancellation. This cannot undo completed effects.
           Actions below retain their separate Cancel controls.
         </p>
+        {stop === null && (
+          <button type="button" disabled={stopping} onClick={() => void checkStopStatus()}
+            className="mt-2 min-h-11 rounded border border-zinc-600 px-3 text-xs">Check stop status</button>
+        )}
+        {stopError && <p role="alert" className="mt-2 text-sm text-red-300">{stopError}</p>}
         {stop?.stopped && <button type="button" disabled={stopping} onClick={() => void handleStop(true)}
           className="mt-2 rounded border border-zinc-600 px-3 py-2 text-xs">Allow new work</button>}
       </section>

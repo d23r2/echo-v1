@@ -19,3 +19,53 @@ body,
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Shared Echo Pocket orb. The highlights are original gradients, with no image fetch. */
+.echo-orb {
+  --orb-edge: #7b93f1;
+  --orb-light: #bdcaff;
+  --orb-flow: #78c9ee;
+  --orb-deep: #1d2357;
+  position: relative;
+  display: inline-block;
+  border-radius: 49% 51% 45% 55% / 53% 46% 54% 47%;
+  background:
+    radial-gradient(ellipse at 32% 26%, var(--orb-light), transparent 38%),
+    radial-gradient(ellipse at 72% 69%, var(--orb-flow), transparent 49%),
+    radial-gradient(ellipse at 56% 50%, var(--orb-edge), var(--orb-deep) 76%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--orb-edge) 70%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--orb-light) 60%, transparent);
+}
+.echo-orb::after {
+  content: "";
+  position: absolute;
+  inset: 12% 10% 14% 11%;
+  border-radius: 46% 54% 59% 41% / 53% 39% 61% 47%;
+  background: conic-gradient(from 70deg, transparent 4%, var(--orb-light) 20%, transparent 42%,
+    var(--orb-flow) 65%, transparent 84%);
+  opacity: .47;
+}
+
+.echo-orb[data-state="thinking"] { --orb-edge: #a393fa; --orb-flow: #75a3fd; }
+.echo-orb[data-state="listening"] { --orb-edge: #559bdb; --orb-flow: #78e1db; }
+.echo-orb[data-state="speaking"] { --orb-edge: #859bf7; --orb-flow: #c4b1fb; }
+.echo-orb[data-state="error"] {
+  --orb-edge: #b56a62;
+  --orb-light: #fbc6a7;
+  --orb-flow: #d68864;
+  --orb-deep: #452650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .echo-orb[data-state="idle"]::after { animation: echo-orb-flow 4s ease-in-out; }
+  .echo-orb[data-state="thinking"]::after { animation: echo-orb-flow 2.2s ease-in-out 2; }
+  .echo-orb[data-state="listening"] { animation: echo-orb-pulse 1.4s ease-in-out 3; }
+  .echo-orb[data-state="speaking"]::after { animation: echo-orb-flow 1.1s ease-in-out 4; }
+}
+@keyframes echo-orb-flow {
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: .47; }
+  50% { transform: rotate(35deg) scale(1.08); opacity: .72; }
+}
+@keyframes echo-orb-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}

@@ -61,7 +61,7 @@ export default function ChatActionMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         title="More actions"
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-lg transition-colors ${
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-lg transition-colors ${
           open
             ? "border-accent bg-accent/15 text-accent"
             : "border-zinc-700 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"

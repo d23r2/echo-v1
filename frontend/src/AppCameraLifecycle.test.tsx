@@ -17,6 +17,8 @@ vi.mock("./api/client", () => ({
   getLocalIntelligenceSettings: vi.fn(async () => ({ local_intelligence_engine_enabled: true })),
   getPersonaSettings: vi.fn(async () => ({ voice_mode: "push_to_talk", tts_enabled: true })),
   getWelcomeGreeting: vi.fn(async () => null), listGoals: vi.fn(async () => []),
+  listActions: vi.fn(async () => []), listActionRuns: vi.fn(async () => []),
+  getOwnerStop: vi.fn(async () => ({ stopped: false })), stopOwnerRuns: vi.fn(),
   listPermissions: vi.fn(async () => ["voice_input", "voice_output", "camera_input"].map((permission_key) => ({ permission_key, level: "allowed" }))),
   sendChatMessage: vi.fn(async () => ({ content: "Synthetic reply", conversation_id: "synthetic-conversation", provider_used: "ollama" })),
   sendChatMessageWithFiles: vi.fn(), streamChatMessage: vi.fn(), generateImage: vi.fn(), summarizeConversation: vi.fn(),
@@ -24,7 +26,6 @@ vi.mock("./api/client", () => ({
 
 
 // Keep real App, Sidebar, ChatView and LocalCamera; stub unrelated destinations/data only.
-vi.mock("./components/actions/ActionCenterView", () => ({ default: () => null }));
 vi.mock("./components/AmendmentsView", () => ({ default: () => null }));
 vi.mock("./components/atlas/AtlasView", () => ({ default: () => null }));
 vi.mock("./components/cognitive/CognitiveCoreView", () => ({ default: () => null }));
@@ -105,6 +106,31 @@ async function capture() {
   fireEvent.loadedMetadata(video);
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Capture frame" })));
 }
+
+it("opens the existing owner controls and releases camera without issuing a stop request", async () => {
+  await openCamera();
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Emergency controls" })));
+  expect(screen.getByRole("region", { name: "Owner emergency stop" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Stop tools and orchestration" })).toBeEnabled();
+  expect(api.stopOwnerRuns).not.toHaveBeenCalled();
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(track.readyState).toBe("ended");
+  assertNoTransmission();
+});
+
+it("disconnect releases active camera immediately and reconnect does not reopen it", async () => {
+  await openCamera();
+  const video = document.querySelector("video")!;
+  await act(async () => { window.dispatchEvent(new Event("offline")); });
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(video.srcObject).toBeNull();
+  expect(screen.queryByRole("region", { name: "Local camera" })).not.toBeInTheDocument();
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  expect(getUserMedia).toHaveBeenCalledOnce();
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(api.stopOwnerRuns).not.toHaveBeenCalled();
+  assertNoTransmission();
+});
 
 it("actual sidebar navigation releases a live synthetic track at navigation time, before any timeout", async () => {
   await openCamera(); expect(track.readyState).toBe("live"); expect(track.stop).not.toHaveBeenCalled();
