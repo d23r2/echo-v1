@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import ChatView from "./ChatView";
+import ChatView, { type DisplayMessage } from "./ChatView";
 import * as api from "../../api/client";
 
 const context = vi.hoisted(() => ({ conversationId: "synthetic-conversation", selectConversation: vi.fn(), refreshConversations: vi.fn() }));
@@ -9,7 +9,10 @@ vi.mock("../../state/roleContext", () => ({ useRole: () => ({ provider: "ollama"
 vi.mock("./ConversationList", () => ({ default: () => null }));
 vi.mock("./UsageStatus", () => ({ default: () => null }));
 vi.mock("./ModelPicker", () => ({ default: () => null }));
-vi.mock("./MessageBubble", () => ({ default: () => null }));
+vi.mock("./MessageBubble", () => ({
+  default: ({ message }: { message: DisplayMessage }) => message.streamIncomplete
+    ? <span data-testid="incomplete-fixture">{message.content}</span> : null,
+}));
 vi.mock("../../api/client", () => ({
   getConversation: vi.fn(async () => ({ messages: [] })),
   getFeatureAvailability: vi.fn(async () => ({ vision: { available: false }, image_generation: false, image_generation_detail: { reason: "disabled" } })),
@@ -27,6 +30,8 @@ class Recognition {
   static available = vi.fn(async () => "available");
   processLocally = false; lang = ""; interimResults = false; continuous = false;
   onresult: any = null; onerror: any = null; onend: any = null;
+  onaudiostart: (() => void) | null = null;
+  onaudioend: (() => void) | null = null;
   start = vi.fn(); stop = vi.fn(); abort = vi.fn();
   constructor() { recognizers.push(this); }
 }
@@ -60,6 +65,24 @@ it("only starts forced-local recognition after permissions; transcript stays an 
   expect(api.sendChatMessage).not.toHaveBeenCalled(); expect(api.streamChatMessage).not.toHaveBeenCalled();
 });
 
+it("reports microphone setup, observed capture, and failure without reviving a stopped session", async () => {
+  render(<ChatView />);
+  await microphone();
+  await waitFor(() => expect(recognizers[0]?.start).toHaveBeenCalledOnce());
+  const recognition = recognizers[0];
+  expect(screen.getByRole("status")).toHaveTextContent("Echo is preparing voice input…");
+  act(() => recognition.onaudiostart?.());
+  expect(screen.getByRole("status")).toHaveTextContent("Echo is listening…");
+  act(() => recognition.onaudioend?.());
+  expect(screen.getByRole("status")).toHaveTextContent("Echo is finishing voice input…");
+  act(() => recognition.onerror());
+  expect(screen.getByRole("status")).toHaveTextContent("Echo needs attention");
+  expect(screen.getByText(/Check microphone access or use typing/)).toBeVisible();
+  act(() => recognition.onaudiostart?.());
+  expect(screen.getByRole("status")).toHaveTextContent("Echo needs attention");
+  expect(screen.getByRole("textbox", { name: "Message Echo" })).toBeEnabled();
+});
+
 it("cancels pending recognition when chat unmounts and ignores late result callbacks", async () => {
   let resolve!: (v: string) => void;
   Recognition.available.mockImplementationOnce(() => new Promise((r) => { resolve = r; }));
@@ -78,6 +101,37 @@ it("stops active input on auth loss/background and cannot insert a stale transcr
   expect(screen.getByPlaceholderText("Message Echo…")).toHaveValue("");
 });
 
+it("ends the local stream on disconnect and ignores late success after reconnect", async () => {
+  vi.mocked(api.getLocalIntelligenceSettings).mockResolvedValueOnce({ local_intelligence_engine_enabled: false } as Awaited<ReturnType<typeof api.getLocalIntelligenceSettings>>);
+  let callbacks!: Parameters<typeof api.streamChatMessage>[3];
+  let signal: AbortSignal | undefined;
+  vi.mocked(api.streamChatMessage).mockImplementationOnce(async (_text, _provider, _id, events, controllerSignal) => {
+    callbacks = events;
+    signal = controllerSignal;
+    events.onToken?.("Partial reply");
+  });
+  await act(async () => { render(<ChatView />); });
+  fireEvent.change(screen.getByRole("textbox", { name: "Message Echo" }), { target: { value: "Synthetic request" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  await screen.findByRole("button", { name: /^Stop$/ });
+  act(() => window.dispatchEvent(new Event("offline")));
+  expect(signal?.aborted).toBe(true);
+  expect(screen.getByTestId("incomplete-fixture")).toHaveTextContent("Partial reply");
+  expect(screen.getByRole("alert")).toHaveTextContent("Network interrupted");
+  fireEvent.change(screen.getByRole("textbox", { name: "Message Echo" }), { target: { value: "Unsent draft" } });
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+    callbacks.onToken?.(" late");
+    callbacks.onDone?.({ conversation_id: "late-reply", content: "Late completion" } as api.StreamDoneEvent);
+  });
+  expect(screen.getByTestId("incomplete-fixture")).toHaveTextContent(/^Partial reply$/);
+  expect(screen.getByRole("textbox", { name: "Message Echo" })).toHaveValue("Unsent draft");
+  expect(context.selectConversation).not.toHaveBeenCalled();
+  expect(synthesis.speak).not.toHaveBeenCalled();
+  expect(api.streamChatMessage).toHaveBeenCalledOnce();
+  expect(api.sendChatMessage).not.toHaveBeenCalled();
+});
+
 it("disabled permission never starts capture", async () => {
   vi.mocked(api.listPermissions).mockResolvedValue([]);
   render(<ChatView />); await microphone();
@@ -90,7 +144,13 @@ it("uses an explicit local synthesis voice; no remote default is allowed", async
   fireEvent.change(screen.getByPlaceholderText("Message Echo…"), { target: { value: "Synthetic input" } });
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await waitFor(() => expect(synthesis.speak).toHaveBeenCalledOnce());
-  expect(synthesis.speak.mock.calls[0][0].voice).toBe(localVoice);
+  const utterance = synthesis.speak.mock.calls[0][0];
+  expect(utterance.voice).toBe(localVoice);
+  expect(screen.queryByText("Echo is speaking…")).not.toBeInTheDocument();
+  act(() => utterance.onstart());
+  expect(screen.getByRole("status")).toHaveTextContent("Echo is speaking…");
+  act(() => utterance.onend());
+  expect(screen.getByRole("status")).toHaveTextContent(/^Echo$/);
 });
 
 it("does not speak when only remote voices are present", async () => {

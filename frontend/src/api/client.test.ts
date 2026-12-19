@@ -5,6 +5,29 @@ import { authHeaders, clearSessionToken, getAuthStatus, login, logout, resolveBa
 
 afterEach(() => { clearSessionToken(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+describe("stream termination", () => {
+  it("reports a premature close once and does not confirm partial text", async () => {
+    const request = vi.fn().mockResolvedValue(new Response('event: token\ndata: {"text":"partial"}\n\n'));
+    const onToken = vi.fn(), onDone = vi.fn(), onError = vi.fn();
+    vi.stubGlobal("fetch", request);
+    await streamChatMessage("test", "ollama", undefined, { onToken, onDone, onError });
+    expect(onToken).toHaveBeenCalledExactlyOnceWith("partial");
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledExactlyOnceWith("Connection ended before Echo confirmed a reply.");
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("accepts the first terminal event and ignores following events", async () => {
+    const wire = 'event: done\ndata: {"content":"complete"}\n\nevent: token\ndata: {"text":"late"}\n\n';
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(wire)));
+    const onToken = vi.fn(), onDone = vi.fn(), onError = vi.fn();
+    await streamChatMessage("test", "ollama", undefined, { onToken, onDone, onError });
+    expect(onDone).toHaveBeenCalledExactlyOnceWith({ content: "complete" });
+    expect(onError).not.toHaveBeenCalled();
+    expect(onToken).not.toHaveBeenCalled();
+  });
+});
+
 describe("authentication transport", () => {
   it("uses the same-origin proxy by default for local browser sessions", () => {
     expect(resolveBaseUrlForEnvironment(undefined, "localhost")).toBe("");

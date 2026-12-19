@@ -795,8 +795,13 @@ export async function streamChatMessage(
       signal,
     });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") return;
+    if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
     callbacks.onError?.(err instanceof Error ? err.message : String(err));
+    return;
+  }
+
+  if (signal?.aborted) {
+    void res.body?.cancel().catch(() => {});
     return;
   }
 
@@ -816,7 +821,8 @@ export async function streamChatMessage(
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (signal?.aborted) return;
+      if (done) throw new Error("Connection ended before Echo confirmed a reply.");
       buffer += decoder.decode(value, { stream: true });
 
       let sepIndex: number;
@@ -829,14 +835,21 @@ export async function streamChatMessage(
         if (!eventLine || !dataLine) continue;
         const event = eventLine.slice("event: ".length);
         const data = JSON.parse(dataLine.slice("data: ".length));
+        if (event === "done" || event === "error") {
+          if (event === "done") callbacks.onDone?.(data as StreamDoneEvent);
+          else callbacks.onError?.(data.detail);
+          return;
+        }
         if (event === "token") callbacks.onToken?.(data.text);
-        else if (event === "done") callbacks.onDone?.(data as StreamDoneEvent);
-        else if (event === "error") callbacks.onError?.(data.detail);
+        if (signal?.aborted) return;
       }
     }
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") return;
+    if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
     callbacks.onError?.(err instanceof Error ? err.message : String(err));
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 }
 

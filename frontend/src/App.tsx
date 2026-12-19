@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getInterfaceSettings, InterfaceSettingsOut } from "./api/client";
 import MobileDrawer from "./components/MobileDrawer";
 import RoleSwitcher from "./components/RoleSwitcher";
@@ -30,6 +30,7 @@ import ToolCenterView from "./components/tools/ToolCenterView";
 export default function App() {
   const [view, setView] = useState<View>("mission-control");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   const [interfaceSettings, setInterfaceSettings] = useState<InterfaceSettingsOut | null>(null);
 
   useEffect(() => {
@@ -64,11 +65,21 @@ export default function App() {
           >
             ☰
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (mainRef.current) mainRef.current.scrollTop = 0;
+              setView("action-center");
+            }}
+            className="min-h-11 rounded-lg px-3 text-sm font-medium text-red-200 hover:bg-red-950/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-300"
+          >
+            Emergency controls
+          </button>
           <div className="flex-1" />
           {showDeveloperControls && <RoleSwitcher />}
         </div>
 
-        <main className="flex-1 overflow-y-auto">
+        <main ref={mainRef} className="flex-1 overflow-y-auto">
           {view === "mission-control" && <MissionControlView onNavigate={setView} />}
           {view === "chat" && <ChatView />}
           {view === "projects" && <ProjectsView />}
