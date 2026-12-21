@@ -2,6 +2,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaPermission, stopMediaTracks } from "../../lib/localMedia";
 
 const pageHidden = () => document.visibilityState === "hidden";
+const MAX_PREVIEW = { width: 1920, height: 1080, frameRate: 15 };
+const PREFERRED_VIDEO: MediaTrackConstraints = {
+  facingMode: { ideal: "environment" },
+  width: { ideal: 1280, max: MAX_PREVIEW.width },
+  height: { ideal: 720, max: MAX_PREVIEW.height },
+  frameRate: { ideal: 15, max: MAX_PREVIEW.frameRate },
+};
+const SMALL_VIDEO: MediaTrackConstraints & { resizeMode: ConstrainDOMString } = {
+  facingMode: PREFERRED_VIDEO.facingMode,
+  width: { ideal: 640, max: 960 },
+  height: { ideal: 480, max: 720 },
+  frameRate: { ideal: 15, max: MAX_PREVIEW.frameRate },
+  resizeMode: { ideal: "crop-and-scale" },
+};
+const NEGOTIATION_MS = 5000;
+const RESOLUTION_ERROR = "Camera resolution exceeds local preview limits.";
+
+function previewExceedsLimits(node: HTMLVideoElement, track: MediaStreamTrack) {
+  const settings = track.getSettings?.();
+  return node.videoWidth > MAX_PREVIEW.width || node.videoHeight > MAX_PREVIEW.height
+    || (settings?.width ?? 0) > MAX_PREVIEW.width || (settings?.height ?? 0) > MAX_PREVIEW.height
+    || (settings?.frameRate ?? 0) > MAX_PREVIEW.frameRate;
+}
 
 /** Local pixel preview/frame capture only. Upload is the existing explicit Send. */
 export default function LocalCamera({ onAttach, onClose, visionAvailable = false }: { onAttach: (file: File) => void; onClose: () => void; visionAvailable?: boolean }) {
@@ -14,6 +37,8 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
   const stream = useRef<MediaStream | null>(null);
   const operation = useRef(0);
   const alive = useRef(true);
+  const negotiation = useRef<"available" | "applying" | "awaiting-size" | "used">("available");
+  const negotiationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const preview = useRef<string | null>(null);
   const frame = useRef<File | null>(null);
   const [active, setActive] = useState(false);
@@ -22,12 +47,18 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
   const [image, setImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  function releaseCamera() {
+    clearTimeout(negotiationTimer.current);
+    const opened = stream.current;
+    stream.current = null;
+    stopMediaTracks(opened);
+    if (video.current) video.current.srcObject = null;
+    setActive(false); setReady(false);
+  }
   function stopStream() {
     operation.current++;
-    stopMediaTracks(stream.current);
-    stream.current = null;
-    if (video.current) video.current.srcObject = null;
-    setActive(false); setBusy(false); setReady(false);
+    releaseCamera();
+    setBusy(false);
   }
   function clearFrame() {
     if (preview.current) URL.revokeObjectURL(preview.current);
@@ -41,10 +72,12 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
     const hide = () => { if (pageHidden()) stop(); };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("echo-auth-expired", stop);
+    window.addEventListener("pagehide", stop);
     return () => {
       alive.current = false; stop();
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("echo-auth-expired", stop);
+      window.removeEventListener("pagehide", stop);
     };
   }, []);
 
@@ -61,8 +94,56 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
     return () => { clearInterval(monitor); clearTimeout(limit); };
   }, [active]);
 
+  function isCurrent(epoch: number) {
+    return alive.current && epoch === operation.current && !pageHidden();
+  }
+
+  function rejectResolution() {
+    stopAll(); setError(RESOLUTION_ERROR);
+  }
+
+  async function negotiateResolution(track: MediaStreamTrack, epoch: number) {
+    negotiation.current = "applying";
+    setReady(false);
+    negotiationTimer.current = setTimeout(() => {
+      if (isCurrent(epoch)) rejectResolution();
+    }, NEGOTIATION_MS);
+    try {
+      await mediaPermission("camera_input");
+      if (!isCurrent(epoch)) return;
+      await track.applyConstraints(SMALL_VIDEO);
+      if (!isCurrent(epoch)) return;
+      // The element may still report the previous frame until its next resize event.
+      negotiation.current = "awaiting-size";
+      inspectPreview();
+    } catch {
+      if (isCurrent(epoch)) rejectResolution();
+    }
+  }
+
+  function inspectPreview() {
+    const node = video.current;
+    const track = stream.current?.getVideoTracks()[0];
+    if (!node || !track || pageHidden() || negotiation.current === "applying") return;
+
+    if (previewExceedsLimits(node, track)) {
+      if (negotiation.current === "awaiting-size") return; // Bounded by the negotiation timer.
+      if (negotiation.current === "available" && typeof track.applyConstraints === "function") {
+        void negotiateResolution(track, operation.current);
+      } else rejectResolution();
+      return;
+    }
+    const hasFrame = node.videoWidth > 0 && node.videoHeight > 0;
+    if (hasFrame && negotiation.current === "awaiting-size") {
+      negotiation.current = "used";
+      clearTimeout(negotiationTimer.current);
+    }
+    setReady(hasFrame);
+  }
+
   async function start() {
     stopAll(); setError(null);
+    negotiation.current = "available";
     const epoch = operation.current;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       setError("Local camera preview requires a supported secure browser context."); return;
@@ -70,15 +151,25 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
     setBusy(true);
     try {
       await mediaPermission("camera_input"); // explicit Start confirms ask_first
-      if (!alive.current || epoch !== operation.current || pageHidden()) return;
-      const opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
-        facingMode: { ideal: "environment" }, width: { ideal: 1280, max: 1920 },
-        height: { ideal: 720, max: 1080 }, frameRate: { ideal: 15, max: 15 },
-      } });
-      if (!alive.current || epoch !== operation.current || pageHidden()) { stopMediaTracks(opened); return; }
+      if (!isCurrent(epoch)) return;
+      let opened: MediaStream;
+      try {
+        opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: PREFERRED_VIDEO });
+      } catch (error) {
+        if (!(error instanceof DOMException) || error.name !== "OverconstrainedError") throw error;
+        if (!isCurrent(epoch)) return;
+        await mediaPermission("camera_input");
+        if (!isCurrent(epoch)) return;
+        negotiation.current = "used";
+        opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: SMALL_VIDEO });
+      }
+      if (!isCurrent(epoch)) { stopMediaTracks(opened); return; }
       stream.current = opened;
-      opened.getTracks().forEach((track) => { track.onended = () => { if (stream.current === opened) stopStream(); }; });
-      if (!video.current) { stopStream(); return; }
+      const [track, extra] = opened.getVideoTracks();
+      if (!track || extra || opened.getAudioTracks().length || !video.current) {
+        throw new Error("Video-only camera unavailable");
+      }
+      track.onended = () => { if (stream.current === opened) stopStream(); };
       video.current.srcObject = opened;
       setActive(true); setBusy(false);
       await video.current.play();
@@ -94,16 +185,26 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
     try {
       await mediaPermission("camera_input");
       if (!alive.current || epoch !== operation.current || !stream.current) return;
-      const width = video.current?.videoWidth ?? 0, height = video.current?.videoHeight ?? 0;
-      if (!width || !height || width > 1920 || height > 1080) throw new Error("unsupported frame");
+      const node = video.current;
+      const track = stream.current.getVideoTracks()[0];
+      if (!node || !track || !node.videoWidth || !node.videoHeight || previewExceedsLimits(node, track)
+        || negotiation.current === "applying" || negotiation.current === "awaiting-size") {
+        throw new Error("unsupported frame");
+      }
+      const { videoWidth: width, videoHeight: height } = node;
       const scale = Math.min(1, 1280 / width, 720 / height);
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
       const ctx = canvas.getContext("2d");
-      if (!ctx || !video.current) throw new Error("canvas unavailable");
-      ctx.drawImage(video.current, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-      canvas.width = canvas.height = 0;
+      if (!ctx) throw new Error("canvas unavailable");
+      ctx.drawImage(node, 0, 0, canvas.width, canvas.height);
+      releaseCamera(); // The drawn frame no longer needs an active camera.
+      let blob: Blob | null;
+      try {
+        blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      } finally {
+        canvas.width = canvas.height = 0;
+      }
       if (!alive.current || epoch !== operation.current) return;
       if (!blob || blob.type !== "image/jpeg" || blob.size > 2 * 1024 * 1024) throw new Error("unsupported frame");
       stopStream(); clearFrame();
@@ -118,19 +219,16 @@ export default function LocalCamera({ onAttach, onClose, visionAvailable = false
     const epoch = operation.current;
     try {
       await mediaPermission("camera_input");
-      if (!alive.current || epoch !== operation.current || !frame.current) return;
+      if (!isCurrent(epoch) || !frame.current) return;
       onAttach(frame.current); stopAll(); onClose();
-    } catch { if (alive.current) { stopAll(); setError("Camera attachment access could not be verified."); } }
+    } catch { if (isCurrent(epoch)) { stopAll(); setError("Camera attachment access could not be verified."); } }
   }
 
   return <section aria-label="Local camera" className="mb-2 rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-200">
     <p>Preview stays on this device. Capture a frame, then choose Attach and Send to upload it.</p>
     <p className="mt-1 text-xs text-zinc-400">{visionAvailable ? "Choose local media analysis on Send for an unverified visual interpretation." : "Image understanding is unavailable until a supported local vision model is enabled."} No microphone or background recording.</p>
-    <video ref={setVideo} muted playsInline onLoadedMetadata={() => {
-      if (!alive.current || !stream.current || !video.current) return;
-      if (video.current.videoWidth > 1920 || video.current.videoHeight > 1080) { stopAll(); setError("Camera resolution exceeds local preview limits."); }
-      else setReady(video.current.videoWidth > 0 && video.current.videoHeight > 0);
-    }} className={active ? "my-2 max-h-56 max-w-full" : "hidden"} />
+    <video ref={setVideo} muted playsInline onLoadedMetadata={inspectPreview} onResize={inspectPreview}
+      className={active && ready ? "my-2 max-h-56 max-w-full" : "invisible absolute h-px w-px"} />
     {image && <img src={image} alt="Local captured frame, not uploaded" className="my-2 max-h-56 max-w-full" />}
     <div className="mt-2 flex flex-wrap gap-3">
       {!active && !image && <button onClick={() => void start()} disabled={busy}>Start local camera</button>}
