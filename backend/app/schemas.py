@@ -690,6 +690,7 @@ class ImageGenerationAvailability(BaseModel):
 
 
 class FeatureAvailability(BaseModel):
+    local_voice_draft: bool = False
     chat: bool
     voice_input: bool
     file_upload: bool

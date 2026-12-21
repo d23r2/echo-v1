@@ -170,6 +170,10 @@ def _token(request: Request) -> str | None:
     return request.cookies.get(COOKIE)
 
 
+def request_session_valid(request: Request) -> bool:
+    return store().valid(_token(request))
+
+
 class AuthenticationMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         settings = get_settings()
@@ -198,7 +202,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 body.extend(chunk)
             request._body = bytes(body)
         try:
-            if not public and not store().valid(_token(request)):
+            if not public and not request_session_valid(request):
                 return JSONResponse({"detail": "Authentication required."}, 401,
                                     headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
             response = await call_next(request)

@@ -42,6 +42,7 @@ from app.routers import (
     tasks,
     tools,
     usage,
+    voice_draft,
 )
 from app.services import identity_runtime
 
@@ -91,6 +92,7 @@ register_exception_handlers(app)
 app.include_router(auth_router)
 
 app.include_router(chat.router)
+app.include_router(voice_draft.router)
 app.include_router(atlas.router)
 app.include_router(constitution.router)
 app.include_router(amendments.router)

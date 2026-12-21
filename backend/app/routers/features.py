@@ -6,6 +6,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.image_router import clean_unavailable_reason, image_router
 from app.router import router as model_router
+from app.services.local_media import voice_draft_available
 
 router = APIRouter(prefix="/api", tags=["features"])
 
@@ -66,6 +67,7 @@ def get_feature_availability(db: Session = Depends(get_db)):
     rss_enabled = bool(settings.rss_search_enabled and settings.rss_feed_url_list)
 
     return schemas.FeatureAvailability(
+        local_voice_draft=voice_draft_available(),
         chat=any_chat_provider,
         voice_input=True,  # browser-native (SpeechRecognition) — frontend checks support itself
         file_upload=True,  # attachments are always stored; analysis depth varies (see Attachment.analysis_status)

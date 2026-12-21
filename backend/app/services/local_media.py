@@ -9,10 +9,11 @@ import os
 import subprocess
 import sys
 import threading
+from importlib.util import find_spec
 from pathlib import Path
 
 from app.config import get_settings
-from app.providers.base import check_execution_deadline, model_dispatch
+from app.providers.base import DispatchBlocked, check_execution_deadline, model_dispatch
 
 _MODEL_FILES = {
     "model.bin": (75537502, "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a"),
@@ -81,19 +82,31 @@ def memory_sample():
     }
 
 
-def require_vision_memory():
-    """Deny before transport; do not queue, kill apps or retry/reset budgets."""
+def require_media_memory(label):
+    """Deny before native work without queuing or resetting budgets."""
     if memory_sample()["available_mib"] < 4096:
-        raise MediaUnavailable(
-            "Local vision needs at least 4096 MiB available RAM; free memory and retry explicitly"
-        )
+        raise MediaUnavailable(f"{label} needs at least 4096 MiB available RAM; free memory and retry explicitly")
+
+
+def require_vision_memory():
+    require_media_memory("Local vision")
+
+
+def voice_draft_available():
+    settings = get_settings()
+    return bool(
+        settings.local_voice_draft_enabled and settings.local_whisper_dir
+        and all((Path(settings.local_whisper_dir) / name).is_file() for name in _MODEL_FILES)
+        and all(find_spec(name) is not None for name in ("av", "ctranslate2", "faster_whisper"))
+    )
 
 
 class AccountedWhisper:
     """Every native call, including retries, uses the existing atomic budget."""
 
-    def __init__(self, native):
+    def __init__(self, native, before_call=None):
         self.native = native
+        self.before_call = before_call
 
     def __getattr__(self, name):
         value = getattr(self.native, name)
@@ -101,6 +114,8 @@ class AccountedWhisper:
             return value
 
         def call(*args, **kwargs):
+            if self.before_call is not None:
+                self.before_call()
             with model_dispatch("local_whisper", "tiny.en", operation=name):
                 return value(*args, **kwargs)
 
@@ -209,15 +224,19 @@ def describe_upload(content, mime_type, *, authorize):
         _SLOT.release()
 
 
-def transcribe_upload(content, *, allow_no_audio=False):
+def transcribe_upload(content, *, allow_no_audio=False, draft_check=None):
     settings = get_settings()
-    if not settings.local_media_enabled or not settings.local_whisper_dir:
+    enabled = settings.local_voice_draft_enabled if draft_check is not None else settings.local_media_enabled
+    if not enabled or not settings.local_whisper_dir:
         raise MediaUnavailable("Local media transcription is not enabled")
     if not _SLOT.acquire(blocking=False):
         raise MediaUnavailable("Local transcription is busy; try again later")
     model = None
     native = None
     try:
+        if draft_check is not None:
+            draft_check()
+            require_media_memory("Local voice transcription")
         folder = Path(settings.local_whisper_dir)
         for name, (size, expected) in _MODEL_FILES.items():
             path = folder / name
@@ -227,6 +246,8 @@ def transcribe_upload(content, *, allow_no_audio=False):
                 digest = hashlib.file_digest(source, "sha256").hexdigest()
             if digest != expected:
                 raise MediaUnavailable("The approved local transcription model is unavailable")
+        if draft_check is not None:
+            draft_check()
         pcm, duration = (
             decode_audio(content, allow_no_audio=True) if allow_no_audio else decode_audio(content)
         )
@@ -241,6 +262,8 @@ def transcribe_upload(content, *, allow_no_audio=False):
         audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
         if float(np.max(np.abs(audio))) < 0.001:
             return {"text": "", "segments": [], "duration_seconds": duration, "silence": True}
+        if draft_check is not None:
+            draft_check()
         model = WhisperModel(
             str(folder),
             device="cpu",
@@ -250,7 +273,7 @@ def transcribe_upload(content, *, allow_no_audio=False):
             local_files_only=True,
         )
         native = model.model
-        model.model = AccountedWhisper(native)
+        model.model = AccountedWhisper(native, before_call=draft_check)
         segments, _ = model.transcribe(
             audio,
             language="en",
@@ -287,13 +310,9 @@ def transcribe_upload(content, *, allow_no_audio=False):
             "duration_seconds": duration,
             "silence": False,
         }
-    except MediaUnavailable:
+    except (MediaUnavailable, DispatchBlocked):
         raise
-    except Exception as exc:
-        from app.providers.base import DispatchBlocked
-
-        if isinstance(exc, DispatchBlocked):
-            raise
+    except Exception:
         raise MediaUnavailable("Local transcription did not complete") from None
     finally:
         if model is not None:

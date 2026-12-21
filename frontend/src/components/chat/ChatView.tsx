@@ -22,6 +22,7 @@ import {
   streamChatMessage,
 } from "../../api/client";
 import { mediaPermission, prepareLocalRecognition, recognitionConstructor, selectLocalVoice } from "../../lib/localMedia";
+import { useVoiceDraft } from "../../lib/useVoiceDraft";
 import { useApi } from "../../api/useApi";
 import { useConversations } from "../../state/conversationsContext";
 import { useRole } from "../../state/roleContext";
@@ -143,6 +144,10 @@ export default function ChatView() {
   const [showModelSelector, setShowModelSelector] = useState(true);
   const [voiceMode, setVoiceMode] = useState<"off" | "push_to_talk" | "hands_free_placeholder">("push_to_talk");
   const [voiceCapture, setVoiceCapture] = useState<"starting" | "capturing" | "finishing" | null>(null);
+  const laptopVoice = useVoiceDraft(
+    (text) => setInput((draft) => [draft, text].filter(Boolean).join(" ")),
+    (message) => setVoiceError(message),
+  );
   const listening = voiceCapture !== null;
   const [showCamera, setShowCamera] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
@@ -326,6 +331,7 @@ export default function ChatView() {
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("echo-auth-expired", endSession);
     window.addEventListener("offline", offline);
+    window.addEventListener("pagehide", endSession);
     window.addEventListener("online", online);
     stopLocalMedia();
     return () => {
@@ -334,6 +340,7 @@ export default function ChatView() {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("echo-auth-expired", endSession);
       window.removeEventListener("offline", offline);
+      window.removeEventListener("pagehide", endSession);
       window.removeEventListener("online", online);
     };
   }, []);
@@ -351,11 +358,11 @@ export default function ChatView() {
   }, [conversationId]);
 
   useEffect(() => {
-    if (!listening && !isSpeaking) return;
+    if (!listening && !laptopVoice.phase && !isSpeaking) return;
     const check = () => {
       const epoch = mediaEpochRef.current;
       const checks = [
-        ...(listening ? [mediaPermission("voice_input"), getPersonaSettings().then((p) => { if (p.voice_mode === "off") throw new Error("disabled"); })] : []),
+        ...((listening || laptopVoice.phase) ? [mediaPermission("voice_input"), getPersonaSettings().then((p) => { if (p.voice_mode === "off") throw new Error("disabled"); })] : []),
         ...(isSpeaking ? [mediaPermission("voice_output")] : []),
       ];
       void Promise.all(checks).catch(() => {
@@ -365,7 +372,7 @@ export default function ChatView() {
     };
     const timer = setInterval(check, 5000);
     return () => clearInterval(timer);
-  }, [listening, isSpeaking]);
+  }, [listening, laptopVoice.phase, isSpeaking]);
 
   // getVoices() is notoriously async in some browsers — the list is empty until
   // the voiceschanged event fires, so this needs both an immediate attempt and a
@@ -513,6 +520,7 @@ export default function ChatView() {
   }
 
   function stopLocalMedia() {
+    laptopVoice.cancel();
     stopListening();
     activeUtteranceRef.current = null;
     if (speechSynthesisSupported) window.speechSynthesis.cancel();
@@ -533,6 +541,7 @@ export default function ChatView() {
   }
 
   async function startListening() {
+    laptopVoice.cancel();
     stopListening();
     activeUtteranceRef.current = null;
     clearSpeechWatchdog();
@@ -1111,6 +1120,25 @@ export default function ChatView() {
               ))}
             </div>
           )}
+          {laptopVoice.phase && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-zinc-200">
+              <span role="status">
+                {laptopVoice.phase === "requesting" && "Waiting for microphone…"}
+                {laptopVoice.phase === "recording" && "Recording a voice draft…"}
+                {laptopVoice.phase === "ready" && "Recording ready. Transcription sends it to your laptop only."}
+                {laptopVoice.phase === "transcribing" && "Transcribing on your laptop…"}
+              </span>
+              {laptopVoice.phase === "recording" && (
+                <button type="button" onClick={laptopVoice.stop} className="min-h-11 px-2">Stop recording</button>
+              )}
+              {laptopVoice.phase === "ready" && (
+                <button type="button" onClick={() => void laptopVoice.transcribe()} className="min-h-11 px-2">
+                  Transcribe on my laptop
+                </button>
+              )}
+              <button type="button" onClick={laptopVoice.cancel} className="min-h-11 px-2">Cancel voice draft</button>
+            </div>
+          )}
           {listening && (
             <button type="button" onClick={stopListening}
               className="mb-2 min-h-11 rounded-lg border border-zinc-700 px-3 text-sm text-accent hover:bg-zinc-900">
@@ -1133,6 +1161,9 @@ export default function ChatView() {
               onToggleVoice={toggleListening}
               onGenerateImage={handleGenerateImage}
               onOpenCamera={() => { stopLocalMedia(); setShowCamera(true); }}
+              onStartVoiceDraft={features?.local_voice_draft && isSecureContext && laptopVoice.supported
+                && voiceMode !== "off" && !laptopVoice.phase && !sending && !networkInterrupted && !showCamera
+                ? () => { stopLocalMedia(); setVoiceError(null); void laptopVoice.start(); } : undefined}
               voiceUnavailableReason={voiceUnavailableReason}
               listening={listening}
               canGenerateImage={canGenerateImage}
