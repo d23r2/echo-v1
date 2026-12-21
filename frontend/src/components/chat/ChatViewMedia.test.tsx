@@ -22,6 +22,7 @@ vi.mock("../../api/client", () => ({
   getWelcomeGreeting: vi.fn(async () => null), listGoals: vi.fn(async () => []),
   listPermissions: vi.fn(async () => ["voice_input", "voice_output", "camera_input"].map((permission_key) => ({ permission_key, level: "allowed" }))),
   sendChatMessage: vi.fn(async () => ({ content: "Synthetic reply", conversation_id: "synthetic-conversation", provider_used: "ollama" })),
+  transcribeVoiceDraft: vi.fn(),
   sendChatMessageWithFiles: vi.fn(), streamChatMessage: vi.fn(), generateImage: vi.fn(), summarizeConversation: vi.fn(),
 }));
 
@@ -49,7 +50,12 @@ beforeEach(() => {
   vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(() => { vi.unstubAllGlobals(); });
+const mediaDevicesDescriptor = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+afterEach(() => {
+  vi.unstubAllGlobals();
+  if (mediaDevicesDescriptor) Object.defineProperty(navigator, "mediaDevices", mediaDevicesDescriptor);
+  else Reflect.deleteProperty(navigator, "mediaDevices");
+});
 
 async function microphone() {
   fireEvent.click(screen.getByRole("button", { name: "More actions" }));
@@ -209,4 +215,103 @@ it("unavailable selected vision explains the explicit storage-only fallback", as
   fireEvent.click(choice);
   expect(screen.getByText(/Image will be stored without analysis unless/)).toBeInTheDocument();
   expect(screen.queryByText(/Local vision is unavailable. Uncheck/)).not.toBeInTheDocument();
+});
+
+
+function laptopRecorder() {
+  vi.mocked(api.getFeatureAvailability).mockResolvedValueOnce({
+    local_voice_draft: true, vision: { available: false },
+    image_generation: false, image_generation_detail: { reason: "disabled" },
+  } as api.FeatureAvailability);
+  const track = { stop: vi.fn(), onended: null };
+  const stream = { getTracks: () => [track], getAudioTracks: () => [track] };
+  const getUserMedia = vi.fn(async () => stream);
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+  const instances: Recorder[] = [];
+  class Recorder {
+    static isTypeSupported = (type: string) => type === "audio/mp4";
+    state = "inactive";
+    mimeType = "audio/mp4;codecs=mp4a.40.2";
+    ondataavailable: ((event: { data: Blob }) => void) | null = null;
+    onstop: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor() { instances.push(this); }
+    start() { this.state = "recording"; }
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob(["synthetic AAC fixture"], { type: this.mimeType }) });
+      this.onstop?.();
+    }
+  }
+  vi.stubGlobal("MediaRecorder", Recorder);
+  return { getUserMedia, stream, track, instances };
+}
+
+async function startLaptopDraft() {
+  fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Record voice draft" }));
+}
+
+it("uploads a laptop voice draft only after confirmation and adds editable text without sending", async () => {
+  const { track } = laptopRecorder();
+  vi.mocked(api.transcribeVoiceDraft).mockResolvedValueOnce({ text: "synthetic transcript" });
+  render(<ChatView />);
+  const composer = screen.getByRole("textbox", { name: "Message Echo" });
+  fireEvent.change(composer, { target: { value: "Existing draft" } });
+  await startLaptopDraft();
+  fireEvent.click(await screen.findByRole("button", { name: "Stop recording" }));
+  expect(track.stop).toHaveBeenCalled();
+  expect(api.transcribeVoiceDraft).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Transcribe on my laptop" }));
+  await waitFor(() => expect(composer).toHaveValue("Existing draft synthetic transcript"));
+  const [audio] = vi.mocked(api.transcribeVoiceDraft).mock.calls[0];
+  expect(audio.type).toMatch(/^audio\/mp4/);
+  expect(audio.size).toBeGreaterThan(0);
+  fireEvent.change(composer, { target: { value: "Edited draft" } });
+  expect(composer).toHaveValue("Edited draft");
+  expect(api.sendChatMessageWithFiles).not.toHaveBeenCalled();
+  expect(api.sendChatMessage).not.toHaveBeenCalled();
+  expect(api.streamChatMessage).not.toHaveBeenCalled();
+});
+
+it("denies the OS microphone request when Echo voice permission is disabled", async () => {
+  const { getUserMedia } = laptopRecorder();
+  vi.mocked(api.listPermissions).mockResolvedValueOnce([]);
+  render(<ChatView />);
+  await startLaptopDraft();
+  expect(await screen.findByText(/Could not start recording/)).toBeVisible();
+  expect(getUserMedia).not.toHaveBeenCalled();
+  expect(api.transcribeVoiceDraft).not.toHaveBeenCalled();
+});
+
+it("stops a late microphone grant after cancelling Setup", async () => {
+  const { track, stream, getUserMedia, instances } = laptopRecorder();
+  let resolvePermission!: (value: typeof stream) => void;
+  getUserMedia.mockImplementationOnce(() => new Promise((resolve) => { resolvePermission = resolve; }));
+  render(<ChatView />);
+  await startLaptopDraft();
+  await waitFor(() => expect(getUserMedia).toHaveBeenCalledOnce());
+  fireEvent.click(screen.getByRole("button", { name: "Cancel voice draft" }));
+  await act(async () => resolvePermission(stream));
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(instances).toHaveLength(0);
+  expect(api.transcribeVoiceDraft).not.toHaveBeenCalled();
+});
+
+it("aborts an in-flight draft on disconnect and never replays it on reconnect", async () => {
+  laptopRecorder();
+  let finish!: (result: { text: string }) => void;
+  vi.mocked(api.transcribeVoiceDraft).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  render(<ChatView />);
+  await startLaptopDraft();
+  fireEvent.click(await screen.findByRole("button", { name: "Stop recording" }));
+  fireEvent.click(screen.getByRole("button", { name: "Transcribe on my laptop" }));
+  await waitFor(() => expect(api.transcribeVoiceDraft).toHaveBeenCalledOnce());
+  act(() => window.dispatchEvent(new Event("offline")));
+  expect(vi.mocked(api.transcribeVoiceDraft).mock.calls[0][1].aborted).toBe(true);
+  act(() => window.dispatchEvent(new Event("online")));
+  await act(async () => finish({ text: "discarded late transcript" }));
+  expect(screen.getByRole("textbox", { name: "Message Echo" })).toHaveValue("");
+  expect(api.transcribeVoiceDraft).toHaveBeenCalledOnce();
+  expect(api.sendChatMessage).not.toHaveBeenCalled();
 });

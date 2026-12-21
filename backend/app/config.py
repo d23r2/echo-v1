@@ -48,6 +48,7 @@ class Settings(BaseSettings):
 
     # Optional explicit local file transcription; never downloads at runtime.
     local_media_enabled: bool = False
+    local_voice_draft_enabled: bool = False  # Separate opt-in for ephemeral dictation.
     local_whisper_dir: str | None = None
     local_vision_enabled: bool = False  # Explicit upload consent still required.
 

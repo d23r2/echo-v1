@@ -214,7 +214,8 @@ DEFAULT_PERMISSIONS: list[dict] = [
         "key": "voice_input",
         "level": "allowed",
         "risk_level": "low",
-        "description": "Using the browser's speech-to-text to fill the chat input. Runs entirely in your browser — no audio is ever sent to ECHO's backend.",
+        "description": ("On-device browser recognition fills an editable draft. If laptop transcription is enabled, "
+                        "each recording is sent only when you choose to transcribe it. Echo keeps no recording."),
     },
     {
         "key": "voice_output",
@@ -301,6 +302,7 @@ _RUN_EXECUTION_DEFAULT = {
     "description": "Owner stop latch for registered tools and model dispatch. Allowing new work never revives cancelled runs.",
 }
 _DEFAULTS_BY_KEY = {p["key"]: p for p in DEFAULT_PERMISSIONS}
+_LEGACY_VOICE_INPUT_DESCRIPTION = "Using the browser's speech-to-text to fill the chat input. Runs entirely in your browser — no audio is ever sent to ECHO's backend."
 
 
 @dataclass(frozen=True)
@@ -318,7 +320,10 @@ def list_permissions(db: Session) -> list[PermissionSetting]:
 def ensure_defaults(db: Session) -> None:
     """Idempotent — db.py's init_db() already seeds these at startup, but
     tests that build a fresh in-memory DB per test call this directly."""
-    existing = {p.permission_key for p in db.query(PermissionSetting).all()}
+    existing = {p.permission_key: p for p in db.query(PermissionSetting).all()}
+    voice = existing.get("voice_input")
+    if voice is not None and voice.description == _LEGACY_VOICE_INPUT_DESCRIPTION:
+        voice.description = _DEFAULTS_BY_KEY["voice_input"]["description"]
     for perm in [*DEFAULT_PERMISSIONS, _RUN_EXECUTION_DEFAULT]:
         if perm["key"] in existing:
             continue

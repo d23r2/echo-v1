@@ -512,7 +512,19 @@ export interface ImageGenerationAvailability {
   providers: Record<string, string>;
 }
 
+export function transcribeVoiceDraft(audio: Blob, signal: AbortSignal): Promise<{ text: string }> {
+  return request("/api/voice-draft", {
+    method: "POST",
+    headers: { "Content-Type": audio.type, "X-Echo-Voice-Confirmed": "1" },
+    body: audio,
+    cache: "no-store",
+    redirect: "error",
+    signal,
+  });
+}
+
 export interface FeatureAvailability {
+  local_voice_draft?: boolean;
   chat: boolean;
   voice_input: boolean;
   file_upload: boolean;

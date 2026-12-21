@@ -5,6 +5,7 @@ interface ChatActionMenuProps {
   onToggleVoice: () => void;
   onGenerateImage: () => void;
   onOpenCamera?: () => void;
+  onStartVoiceDraft?: () => void;
   voiceUnavailableReason: string | null;
   listening: boolean;
   canGenerateImage: boolean;
@@ -25,6 +26,7 @@ export default function ChatActionMenu({
   canGenerateImage,
   imageGenerationUnavailableReason,
   onOpenCamera,
+  onStartVoiceDraft,
 }: ChatActionMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,6 +94,13 @@ export default function ChatActionMenu({
           >
             🎤 {voiceUnavailableReason ? `Voice input (${voiceUnavailableReason})` : listening ? "Stop voice input" : "Voice input"}
           </button>
+
+          {onStartVoiceDraft && (
+            <button type="button" role="menuitem" onClick={() => choose(onStartVoiceDraft)}
+              className="flex w-full rounded-lg px-3 py-2 text-left text-sm text-zinc-200 hover:bg-zinc-800">
+              Record voice draft
+            </button>
+          )}
 
           <button
             role="menuitem"
