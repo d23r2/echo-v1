@@ -5,6 +5,20 @@ import { authHeaders, clearSessionToken, getAuthStatus, login, logout, resolveBa
 
 afterEach(() => { clearSessionToken(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+it("sends the Save only receipt key through the authenticated multipart upload", async () => {
+  const request = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", request);
+  const file = new File(["synthetic JPEG"], "synthetic.jpg", { type: "image/jpeg" });
+  const key = "581f6177-47aa-4ec4-9d15-98ae55cff2bd";
+  await sendChatMessageWithFiles("", "ollama", [file], undefined, false, key);
+  expect(request).toHaveBeenCalledOnce();
+  const [url, init] = request.mock.calls[0];
+  expect(url).toContain("/api/chat/send-with-files");
+  expect(init.body.get("save_only_id")).toBe(key);
+  expect(init.body.get("analyze_media")).toBe("false");
+  expect(init.body.get("files").name).toBe("synthetic.jpg");
+});
+
 describe("stream termination", () => {
   it("reports a premature close once and does not confirm partial text", async () => {
     const request = vi.fn().mockResolvedValue(new Response('event: token\ndata: {"text":"partial"}\n\n'));

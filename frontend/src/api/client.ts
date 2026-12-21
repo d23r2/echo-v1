@@ -858,12 +858,14 @@ export const sendChatMessageWithFiles = (
   provider: string,
   files: File[],
   conversationId?: string,
-  analyzeMedia = false
+  analyzeMedia = false,
+  saveOnlyId?: string
 ) => {
   const form = new FormData();
   form.append("message", message);
   form.append("provider", provider);
   form.append("analyze_media", String(analyzeMedia));
+  if (saveOnlyId) form.append("save_only_id", saveOnlyId);
   if (conversationId) form.append("conversation_id", conversationId);
   for (const file of files) form.append("files", file);
   return requestMultipart<SendWithFilesResponse>("/api/chat/send-with-files", form);
