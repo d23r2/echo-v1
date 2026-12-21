@@ -99,6 +99,33 @@ function assertNoTransmission() {
   expect(fetch).not.toHaveBeenCalled();
 }
 function trace(name: string) { console.info(JSON.stringify({ scenario: name, sourceClockMs: performance.now(), receipts })); }
+
+it("saves only by explicit click and reuses the request ID after a failed response", async () => {
+  const save = vi.mocked(api.sendChatMessageWithFiles);
+  save.mockRejectedValueOnce(new Error("Synthetic response interruption"));
+  render(<App />);
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /New chat/ })));
+  const file = new File(["synthetic JPEG"], "synthetic.jpg", { type: "image/jpeg" });
+  await act(async () => fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } }));
+  const button = screen.getByRole("button", { name: "Save only" });
+  const analysis = screen.getByRole("checkbox", { name: /Analyse media locally/ });
+  fireEvent.click(analysis);
+  expect(button).toBeDisabled();
+  fireEvent.click(analysis);
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => fireEvent.click(button));
+  const first = save.mock.calls[0];
+  expect(first.slice(0, 5)).toEqual(["", "ollama", [file], "synthetic-conversation", false]);
+  expect(first[5]).toMatch(/^[\da-f-]{36}$/);
+  expect(save).toHaveBeenCalledOnce();
+  save.mockRejectedValueOnce(new Error("Synthetic retry interruption"));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save only" })));
+  expect(save.mock.calls).toEqual([first, first]);
+  expect(api.sendChatMessage).not.toHaveBeenCalled();
+  expect(api.streamChatMessage).not.toHaveBeenCalled();
+  expect(getUserMedia).not.toHaveBeenCalled();
+});
+
 async function capture() {
   const video = document.querySelector("video")!;
   Object.defineProperty(video, "videoWidth", { configurable: true, value: 1280 });

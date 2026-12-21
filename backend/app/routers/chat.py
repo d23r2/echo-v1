@@ -1,12 +1,15 @@
 import json
 import logging
 from dataclasses import asdict
+from datetime import UTC
 from functools import wraps
+from hashlib import sha256
 from pathlib import Path
-from uuid import uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import (
@@ -775,6 +778,100 @@ def _media_execution_scope(function):
     return wrapped
 
 
+def _save_attachments_only(
+    db: Session, tester_id: str, conversation_id: str | None, message: str,
+    uploads: list[tuple[UploadFile, bytes]], request_id: UUID,
+) -> schemas.SendWithFilesResponse:
+    """Persist an owner-driven upload and return its stored message as the receipt."""
+    receipt_id = uuid5(NAMESPACE_URL, json.dumps(["echo/save-only/v1", tester_id, str(request_id)]))
+    target_id = conversation_id or str(uuid5(receipt_id, "conversation"))
+    note = message if message.strip() else "(files saved)"
+    conversation = db.get(Conversation, target_id)
+    if ((conversation_id is not None and conversation is None)
+            or (conversation is not None and conversation.tester_id != tester_id)):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    files = []
+    for index, (upload, content) in enumerate(uploads):
+        name = upload.filename or "file"
+        mime = attachments_lib.guess_mime_type(name, upload.content_type)
+        key = uuid5(receipt_id, json.dumps([target_id, note, index, name, mime, sha256(content).hexdigest()]))
+        path = attachments_lib.attachment_path(name, key)
+        files.append((key, path, name, mime, content))
+
+    def receipt(row: Message) -> schemas.SendWithFilesResponse:
+        message_out = schemas.MessageOut.model_validate(row)
+        if message_out.created_at.tzinfo is None:
+            message_out.created_at = message_out.created_at.replace(tzinfo=UTC)
+        stored = {a.id: a for a in row.attachments}
+        message_out.attachments = [schemas.AttachmentOut.model_validate(stored[str(key)]) for key, *_ in files]
+        return schemas.SendWithFilesResponse(
+            conversation_id=target_id, message=message_out,
+        )
+
+    def replay(row: Message) -> schemas.SendWithFilesResponse:
+        stored = {a.id: a for a in row.attachments}
+        if (row.role != "user" or row.conversation_id != target_id or row.conversation.tester_id != tester_id
+                or row.content != note or set(stored) != {str(key) for key, *_ in files}):
+            raise HTTPException(status_code=409, detail="Save request already used for different content")
+        try:
+            for key, path, name, mime, content in files:
+                attachment = stored[str(key)]
+                if ((attachment.storage_path, attachment.filename, attachment.mime_type,
+                     attachment.size_bytes, attachment.analysis_status)
+                        != (str(path), name, mime, len(content), "stored") or path.is_symlink()):
+                    raise OSError
+                with path.open("rb") as stream:
+                    if stream.read(len(content) + 1) != content:
+                        raise OSError
+        except OSError:
+            raise HTTPException(status_code=409, detail="Stored attachment integrity could not be verified") from None
+        return receipt(row)
+
+    existing = db.get(Message, str(receipt_id))
+    if existing is not None:
+        return replay(existing)
+    if conversation is None:
+        conversation = Conversation(id=target_id, title=(message.strip() or files[0][2])[:60], tester_id=tester_id)
+    row = Message(id=str(receipt_id), conversation=conversation, role="user", content=note)
+    db.add(row)
+    try:
+        # Reserve the receipt before writing any file. A competing retry can only
+        # read the committed receipt or fail without creating more attachments.
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        existing = db.get(Message, str(receipt_id))
+        if existing is None:
+            raise
+        return replay(existing)
+
+    written = []
+    try:
+        for key, path, name, mime, content in files:
+            attachments_lib.save_to_disk(name, content, storage_id=key)
+            written.append(path)
+            row.attachments.append(Attachment(
+                id=str(key), filename=name, mime_type=mime, size_bytes=len(content),
+                storage_path=str(path), understood=attachments_lib.classify(name, mime), analysis_status="stored",
+            ))
+    except OSError:
+        # Clean while this transaction still owns the receipt reservation.
+        for path in written:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Save-only attachment cleanup failed")
+        db.rollback()
+        raise HTTPException(status_code=503, detail="Attachment storage is unavailable; retry the same save") from None
+    # On uncertain commit, leave complete files at their content-bound addresses.
+    # A retry finds the committed receipt or reuses the same files.
+    db.flush()
+    result = receipt(row)
+    db.commit()
+    return result
+
+
 @router.post("/chat/send-with-files", response_model=schemas.SendWithFilesResponse)
 @_media_execution_scope
 async def send_chat_message_with_files(
@@ -783,6 +880,7 @@ async def send_chat_message_with_files(
     device_label: str | None = Form(None),
     provider: str = Form("auto"),
     analyze_media: bool = Form(False),
+    save_only_id: UUID | None = Form(None),
     files: list[UploadFile] = File(default_factory=list),
     db: Session = Depends(get_db),
     tester_id: str = Depends(get_tester_id),
@@ -790,6 +888,8 @@ async def send_chat_message_with_files(
     if provider not in {"auto", "ollama"}:
         raise HTTPException(status_code=403, detail="File uploads support local processing only in this build")
     settings = get_settings()
+    if save_only_id is not None and (analyze_media or not files):
+        raise HTTPException(status_code=400, detail="Save only requires files and cannot analyse them")
     if analyze_media:
         if not permission_center.check(db, "file_read").allowed:
             raise HTTPException(status_code=403, detail="File reading is disabled")
@@ -808,6 +908,9 @@ async def send_chat_message_with_files(
 
     if not message.strip() and not uploads:
         raise HTTPException(status_code=400, detail="Message text or at least one file is required")
+
+    if save_only_id is not None:
+        return _save_attachments_only(db, tester_id, conversation_id, message, uploads, save_only_id)
 
     if conversation_id:
         conversation = db.get(Conversation, conversation_id)

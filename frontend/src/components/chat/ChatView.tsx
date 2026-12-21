@@ -169,6 +169,8 @@ export default function ChatView() {
   const voiceDeadlineRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const outputPermissionRef = useRef<{ level: string; checked: number } | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
+  const saveOnlyBusyRef = useRef(false);
+  const saveOnlyDraftRef = useRef<{ id: string; text: string; files: File[]; conversationId: typeof conversationId } | null>(null);
 
   const { run: runSend, loading: sendingText, error: sendError } = useApi(sendChatMessage);
   const { run: runSendWithFiles, loading: sendingFiles, error: filesError } = useApi(sendChatMessageWithFiles);
@@ -626,7 +628,7 @@ export default function ChatView() {
     setShowCamera(false);
     const responseEpoch = mediaEpochRef.current;
     const text = input.trim();
-    if ((!text && attachedFiles.length === 0) || sending) return;
+    if ((!text && attachedFiles.length === 0) || sending || saveOnlyBusyRef.current) return;
     setStreamError(null);
     const analyzeThisTurn = analyzeMedia;
     setAnalyzeMedia(false);
@@ -805,6 +807,36 @@ export default function ChatView() {
     controller.abort();
     setIsStreaming(false);
     setMessages((prev) => prev.map((m) => (m.streaming ? { ...m, streaming: false, streamIncomplete: true } : m)));
+  }
+
+  async function handleSaveOnly() {
+    if (sending || saveOnlyBusyRef.current || analyzeMedia || !attachedFiles.length) return;
+    stopLocalMedia();
+    setShowCamera(false);
+    setStreamError(null);
+    setAttachmentError(null);
+    const epoch = mediaEpochRef.current;
+    const text = input.trim();
+    const prior = saveOnlyDraftRef.current;
+    const draft = prior?.text === text && prior.files === attachedFiles && prior.conversationId === conversationId
+      ? prior
+      : { id: crypto.randomUUID(), text, files: attachedFiles, conversationId };
+    saveOnlyDraftRef.current = draft;
+    saveOnlyBusyRef.current = true;
+    try {
+      const result = await runSendWithFiles(text, "ollama", draft.files, conversationId, false, draft.id);
+      if (!result) return;
+      saveOnlyDraftRef.current = null;
+      if (!mediaAliveRef.current || epoch !== mediaEpochRef.current) return;
+      setInput((value) => value.trim() === text ? "" : value);
+      setAttachedFiles((files) => files.filter((file) => !draft.files.includes(file)));
+      expectedReplyConversationRef.current = result.conversation_id;
+      selectConversation(result.conversation_id);
+      setMessages((prev) => [...prev.filter((item) => item.id !== result.message.id), result.message]);
+      refreshConversations();
+    } finally {
+      saveOnlyBusyRef.current = false;
+    }
   }
 
   // Deliberately separate action from handleSend — must only ever run from an
@@ -1028,6 +1060,13 @@ export default function ChatView() {
               <input type="checkbox" checked={analyzeMedia} onChange={(e) => setAnalyzeMedia(e.target.checked)} />
               Analyse media locally on Send (up to 30 seconds; videos use at most two visual samples)
             </label>
+          )}
+          {attachedFiles.length > 0 && (
+            <button type="button" onClick={() => void handleSaveOnly()} disabled={sending || analyzeMedia}
+              title="Save attachments without analysis or a model reply"
+              className="mb-2 min-h-11 rounded-lg border border-zinc-700 px-3 text-sm text-zinc-200 disabled:opacity-40">
+              Save only
+            </button>
           )}
           {visionWarning && (
             <div className="mb-2 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-1.5 text-xs text-amber-300">

@@ -13,7 +13,8 @@ be read as "the model saw this" — check analysis_status instead.
 import mimetypes
 from io import BytesIO
 from pathlib import Path
-from uuid import uuid4
+from tempfile import NamedTemporaryFile
+from uuid import UUID, uuid4
 
 from app.config import get_settings
 
@@ -67,13 +68,26 @@ def classify(filename: str, mime_type: str) -> bool:
     return Path(filename).suffix.lower() in _CODE_EXTENSIONS
 
 
-def save_to_disk(filename: str, content: bytes) -> str:
-    settings = get_settings()
-    attachments_dir = Path(settings.attachments_dir)
-    attachments_dir.mkdir(parents=True, exist_ok=True)
-    safe_name = f"{uuid4()}_{Path(filename).name}"
-    path = attachments_dir / safe_name
-    path.write_bytes(content)
+def attachment_path(filename: str, storage_id: UUID) -> Path:
+    return Path(get_settings().attachments_dir) / f"{storage_id}_{Path(filename).name}"
+
+
+def save_to_disk(filename: str, content: bytes, *, storage_id: UUID | None = None) -> str:
+    path = attachment_path(filename, storage_id or uuid4())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if storage_id is None:
+        path.write_bytes(content)
+        return str(path)
+    # Save-only replay reuses a content-bound address. Publish only whole files.
+    scratch = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix=".save-only-", delete=False) as stream:
+            scratch = Path(stream.name)
+            stream.write(content)
+        scratch.replace(path)
+    finally:
+        if scratch is not None:
+            scratch.unlink(missing_ok=True)
     return str(path)
 
 
