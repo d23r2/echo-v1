@@ -114,18 +114,35 @@ def test_atomic_existing_daily_ledger_cannot_overshoot(db_session):
 
 
 def test_deadline_expiring_during_atomic_sql_reservation_prevents_transport(db_session, monkeypatch):
+    from types import SimpleNamespace
+
     from app import usage
+    from app.providers import base
+
+    now = 100.0
+    reserved_date = None
+    monkeypatch.setattr(base, "time", SimpleNamespace(monotonic=lambda: now))
     original = usage.reserve_request
-    def delayed(*args):
-        result = original(*args)
-        time.sleep(0.03)
-        return result
-    monkeypatch.setattr(usage, "reserve_request", delayed)
-    with execution_scope(db=db_session, latency_ms=10) as state, pytest.raises(DispatchBlocked):
+
+    def expire_after_reservation(*args):
+        nonlocal now, reserved_date
+        reserved_date = original(*args)
+        assert reserved_date is not None
+        # Let the real SQL reservation commit before moving the dispatch clock.
+        now = state.deadline
+        return reserved_date
+
+    monkeypatch.setattr(usage, "reserve_request", expire_after_reservation)
+    with execution_scope(db=db_session, latency_ms=10) as state, pytest.raises(
+        DispatchBlocked, match="^latency_budget_ms exceeded$"
+    ):
         with model_dispatch("synthetic-cloud", "synthetic"):
             pytest.fail("Deadline expired in reservation; transport must not start")
     assert not state.attempts
-    assert db_session.query(ProviderUsageDaily).filter_by(provider="synthetic-cloud").one().request_count == 0
+    assert reserved_date is not None
+    row = db_session.query(ProviderUsageDaily).filter_by(provider="synthetic-cloud").one()
+    assert row.date_key == reserved_date
+    assert row.request_count == 0
 
 
 def test_reservation_storage_failure_fails_closed(db_session, monkeypatch):
