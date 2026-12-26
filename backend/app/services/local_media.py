@@ -22,6 +22,7 @@ _MODEL_FILES = {
     "vocabulary.txt": (422309, "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"),
 }
 _SLOT = threading.BoundedSemaphore(1)
+_PDF_TIMEOUT_SECONDS = 5
 
 
 class MediaUnavailable(ValueError):
@@ -90,6 +91,128 @@ def require_media_memory(label):
 
 def require_vision_memory():
     require_media_memory("Local vision")
+
+
+def extract_pdf_text(content, *, max_chars=4000):
+    """Bounded L0 text extraction; no retained payload, OCR, replay or model call."""
+    import time
+
+    from sqlalchemy.orm import Session
+
+    from app.db import engine
+    from app.providers.base import current_execution
+    from app.services import permission_center
+
+    if not content or len(content) > 15 * 1024**2 or type(max_chars) is not int or not 1 <= max_chars <= 4000:
+        return None
+    state = current_execution()
+    if state is not None and state.recovery is not None:
+        raise DispatchBlocked("Durable recovery does not support PDF payloads")
+    bind = state.bind if state is not None and state.bind is not None else engine
+    epoch = None
+
+    def guard():
+        nonlocal epoch
+        check_execution_deadline()
+        if state is not None:
+            state.check_owner_stop()
+        try:
+            with Session(bind) as policy:
+                allowed, revision = permission_center.run_execution_state(db=policy)
+                readable = permission_center.check(policy, "file_read").allowed
+        except Exception:
+            raise DispatchBlocked("PDF authority unavailable") from None
+        if not allowed or (epoch is not None and epoch != revision):
+            raise DispatchBlocked("PDF extraction stopped by owner")
+        epoch = revision
+        if not readable:
+            raise PermissionError("File reading is disabled")
+        require_media_memory("PDF extraction")
+        check_execution_deadline()
+
+    guard()
+    if not _SLOT.acquire(blocking=False):
+        raise MediaUnavailable("Local media analysis is busy")
+    process = None
+    readers = []
+    output = []
+    oversized = threading.Event()
+    deadline = time.monotonic() + _PDF_TIMEOUT_SECONDS
+    if state is not None:
+        deadline = min(deadline, state.deadline)
+    try:
+        guard()
+        if time.monotonic() >= deadline:
+            raise MediaUnavailable("PDF extraction exceeded local limits")
+        process = subprocess.Popen(
+            [sys.executable, "-I", "-B", str(Path(__file__).with_name("local_media_worker.py")), "pdf", str(max_chars)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            creationflags=0x08000000 if sys.platform == "win32" else 0,
+            env={**{key: value for key, value in os.environ.items() if key.upper() in {
+                "SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP", "USERPROFILE",
+                "LOCALAPPDATA", "APPDATA", "PROGRAMDATA", "HOME", "LANG", "LC_ALL",
+            }}, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"},
+        )
+
+        def send():
+            try:
+                process.stdin.write(content)
+                process.stdin.close()
+            except (BrokenPipeError, OSError):
+                pass
+
+        def receive():
+            try:
+                value = process.stdout.read(32769)
+                if len(value) > 32768:
+                    oversized.set()
+                output.append(value)
+            except OSError:
+                oversized.set()
+
+        readers = [threading.Thread(target=send, daemon=True), threading.Thread(target=receive, daemon=True)]
+        for thread in readers:
+            thread.start()
+        while True:
+            guard()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or oversized.is_set():
+                raise MediaUnavailable("PDF extraction exceeded local limits")
+            try:
+                process.wait(timeout=min(0.1, remaining))
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        for thread in readers:
+            thread.join(timeout=1)
+        guard()
+        if time.monotonic() >= deadline or any(t.is_alive() for t in readers):
+            raise MediaUnavailable("PDF extraction exceeded local limits")
+        if process.returncode or oversized.is_set() or len(output) != 1:
+            return None
+        data = json.loads(output[0])
+        if (type(data) is not dict or set(data) != {"text", "pages_processed", "ocr"}
+                or type(data["text"]) is not str or len(data["text"]) > max_chars
+                or type(data["pages_processed"]) is not int or not 0 <= data["pages_processed"] <= 20
+                or data["ocr"] is not False):
+            return None
+        return data["text"] if data["text"].strip() else None
+    except (PermissionError, MediaUnavailable):
+        raise
+    except (OSError, ValueError):
+        return None
+    finally:
+        try:
+            if process is not None:
+                if process.poll() is None:
+                    process.kill()
+                process.wait(timeout=2)
+                for thread in readers:
+                    thread.join(timeout=1)
+                for stream in (process.stdin, process.stdout):
+                    stream.close()
+        finally:
+            _SLOT.release()
 
 
 def voice_draft_available():

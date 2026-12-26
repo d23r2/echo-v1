@@ -11,7 +11,6 @@ be read as "the model saw this" — check analysis_status instead.
 """
 
 import mimetypes
-from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
@@ -104,13 +103,8 @@ def extract_text_for_prompt(
             return None
 
     if mime_type == "application/pdf":
-        try:
-            from pypdf import PdfReader
+        from app.services.local_media import extract_pdf_text
 
-            reader = PdfReader(BytesIO(content))
-            text = "\n".join(page.extract_text() or "" for page in reader.pages)
-            return text[:max_chars] if text.strip() else None
-        except Exception:
-            return None
+        return extract_pdf_text(content, max_chars=max_chars)
 
     return None
