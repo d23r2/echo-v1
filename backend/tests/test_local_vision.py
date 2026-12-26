@@ -4,6 +4,7 @@ import base64
 import io
 import json
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,7 +15,7 @@ from app.db import init_db
 from app.main import app
 from app.providers import ollama_provider as provider
 from app.providers.base import DispatchBlocked, current_execution, execution_scope, model_dispatch
-from app.services import local_media, local_media_worker
+from app.services import host_resources, local_media, local_media_worker
 
 init_db()
 
@@ -288,8 +289,24 @@ def test_linux_memory_preflight_respects_container_headroom(monkeypatch):
                 "/sys/fs/cgroup/memory.current": str(1024**3),
             }[self.name]
 
+    settings = get_settings()
+    native_os_name = host_resources.os.name
+    host_read = Mock(return_value={"available_bytes": 8 * 1024**3})
     with monkeypatch.context() as patch:
-        patch.setattr(local_media.os, "name", "posix")
+        # Simulate Linux locally; do not change pathlib's global platform.
+        patch.setattr(local_media, "os", SimpleNamespace(name="posix"))
         patch.setattr(local_media, "Path", File)
+        patch.setattr(settings, "host_resource_required", True)
+        patch.setattr(settings, "host_resource_snapshot_path", "/synthetic-host/snapshot.json")
+        patch.setattr(settings, "host_resource_publisher_session", "a" * 32)
+        patch.setattr(host_resources, "read_host_sample", host_read)
         sample = local_media.memory_sample()
-    assert sample == {"available_mib": 2048.0, "system_used_mib": 1024.0}
+        assert host_resources.os.name == native_os_name
+    host_read.assert_called_once_with("/synthetic-host/snapshot.json", "a" * 32)
+    assert sample == {
+        "available_mib": 2048.0,
+        "system_used_mib": 1024.0,
+        "guest_available_mib": 2048.0,
+        "host_available_mib": 8192.0,
+        "memory_scope": "host_and_guest_minimum",
+    }

@@ -52,10 +52,12 @@ def memory_sample():
                     cap = int(maximum)
                     available = min(available, max(0, cap - int((group / "memory.current").read_text())))
                     total = min(total, cap)
-            return {
+            from app.services.host_resources import apply_host_boundary
+
+            return apply_host_boundary({
                 "system_used_mib": round((total - available) / 1048576, 1),
                 "available_mib": round(available / 1048576, 1),
-            }
+            })
         except (OSError, KeyError, ValueError):
             raise MediaUnavailable("Local memory telemetry unavailable") from None
 

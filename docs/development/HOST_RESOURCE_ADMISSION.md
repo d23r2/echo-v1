@@ -1,4 +1,4 @@
-# Host-aware native resource admission (design only)
+# Host-aware native resource admission (source only; not deployed)
 
 ECHO-MM-001 uses the existing permission center, owner Stop latch, execution
 state/deadlines, native media worker and local model provider. This design
@@ -29,51 +29,66 @@ parser receives selected bytes and no cloud credentials or external URL fetch
 instructions. Existing offline test-network policy applies to parent Python;
 it must not be relabelled as native-process egress isolation.
 
-## Missing Windows host boundary
+## Implemented host/guest boundary
 
-On Linux, memory_sample reads the VM/cgroup. This cannot establish available
-Windows host RAM when SysInfoCap consumes host memory. The Windows sampler is
-an assessment tool, not a trusted runtime admission channel. A process-local
-slot is not a cross-process memory reservation. Do not treat VM headroom or
-browser-supplied numbers as a host admission PASS.
+Native Windows retains GlobalMemoryStatusEx. Detected Docker, Podman and WSL
+require host telemetry even if HOST_RESOURCE_REQUIRED is false; other VMs must
+explicitly set it true. Linux admission uses the smaller of host and guest RAM.
+The existing 4,096 MiB floor and all stricter gates remain unchanged. Unavailable,
+malformed, stale, future, rollback or writable telemetry fails closed with no
+VM-only fallback. Existing media polling rechecks this boundary during work.
 
-For a native Windows backend, retain the existing GlobalMemoryStatusEx path.
-For Docker, keep semantic vision disabled until an existing permissioned
-desktop/native execution path can provide trustworthy host observations. Do
-not add an unauthenticated bridge or enable LAN/Tailscale inference access to
-solve telemetry. Current deployed browser/PWA access does not supply that
-trusted native channel; no concrete production transport is claimed here.
+The operator supplies HOST_RESOURCE_SNAPSHOT_PATH and
+HOST_RESOURCE_PUBLISHER_SESSION through existing Settings. The snapshot file
+must be a regular file on a read-only mount, checked on its opened descriptor;
+symlink paths are rejected. JSON is limited to 2,048 bytes, exact typed fields,
+a pinned publisher session/PID, advancing sequence for changed observations, and
+nondecreasing uptime/wall timestamps.
+Observations expire after 2,000 ms; at most 500 ms future skew is tolerated.
+Repeated fresh identical observations are valid measurements, not new dispatch
+permissions; local monotonic expiry prevents extending the same observation by
+clock rollback. Publisher restart requires an explicit new session binding.
 
-## Proposed contract, to bind before any future implementation
+scripts/publish_host_resources.ps1 is a manual bounded Windows producer using
+GlobalMemoryStatusEx and GetTickCount64, atomic JSON replacement, and a new
+owner/SYSTEM/Administrators-only output directory. It rejects untrusted write,
+delete-child and permission-change grants on the immediate parent. Operators
+must select a trusted local ancestry without replaceable ancestors or reparse
+points; the script does not establish that broader machine trust automatically.
+The session identifier is public provenance, not a credential. The transport
+trust is host ACL plus an operator-configured read-only mount, not cryptographic
+attestation or protection from malicious administrators/the same account.
 
-Reuse the current execution ID, source/request hash and Stop revision. A host
-observation must be produced by the approved local native runtime, with OS
-boot/session identity, monotonic observation time, physical RAM availability,
-GPU allocation/temperature when applicable and admitted worker demand. Bind
-it to the requesting execution and resource class; reject stale, missing,
-replayed, cross-boot, forged/client-supplied or authority-mismatched data.
-Freshness/transport specifics require explicit review, not invented guarantees.
+Example preparation, not an activated schedule or deployment:
 
-Admission requires BOTH host and guest gates. Preserve existing floors and
-stricter task-specific gates; account for conservative in-flight native demand
-using the existing execution ownership records. An admission snapshot alone
-cannot reserve memory against Windows or unrelated apps. Recheck during work
-and before publishing output; on failure cancel only the owned worker and
-reap it, retain failure evidence and require explicit new work. Never reset
-budgets, suppress a gate, evict another user's model or retry automatically.
+```powershell
+.\scripts\publish_host_resources.ps1 -OutputDirectory '<trusted-new-local-directory>' -Samples 60
+```
 
-For new OCR/parser work, a demand estimate must include worker/parent buffers
-and measured headroom, not only file size. Do not lower the 4,096 MiB floor
-because an operation uses CPU. Current vision fixture gates (3,072 MiB free
-VRAM, 87 C thermal abort and 1,024 MiB HP spike abort) remain test conditions,
-not newly implemented production sensors. Llama-specific stricter gates also
-remain unchanged. No numeric host freshness guarantee is implemented here.
+Pin the emitted session and read-only directory mount before explicitly approving
+any deployment. Stopping the producer leaves an observation that expires closed;
+restarting it needs a new pin. No background service, startup entry, listener,
+network exposure or production configuration is installed by this change.
+Without the approved mount/configuration, container media paths intentionally
+deny work. Rollback source to the prior reviewed PDF layer; operational rollback
+must keep semantic vision disabled and retain existing independent host gates.
 
-Required future regressions: host-low/guest-high denial, stale/forged/cross-boot
-observations, Stop/reset fencing, overlapping admission, cancellation and
-owned-worker cleanup, no duplicate recovery or model dispatch, and admission
-loss after decode. Until that transport and evidence exist, report host
-readiness as unknown/HOLD in Docker; do not assert broad Windows protection.
+## Limits and retained prerequisites
+
+This is host RAM admission, not a memory reservation or GPU/thermal attestation.
+The process-local media slot and existing execution ownership/Stop/deadline checks
+remain; there is no new execution grant, budget reset, automatic retry, durable
+payload journal or global concurrency manager. Native parser OS limits and existing
+memory floor bound admitted work; unrelated Windows allocations can still race it.
+
+The earlier design's execution-bound boot attestation, cross-process demand
+reservation and GPU/thermal telemetry are retained prerequisites for broader
+runtime activation, not claimed as implemented. Session rotation and observed
+uptime rollback reject ordinary publisher/boot changes; they do not independently
+attest host boot after backend restart with a hostile clock/source. Existing
+vision fixture thresholds (3,072 MiB free VRAM, 87 C thermal abort, 1,024 MiB HP
+spike abort), stricter llama gates and manual resource readiness remain intact.
+No semantic vision, OCR or model is activated here. Magnitude remains HOLD.
 
 ## SysInfoCap and supported recovery limits
 
@@ -95,3 +110,20 @@ dispatching again. Ordinary explicit new reads may run again; no claim of
 exactly-once durable PDF recovery is made. Client network disconnection alone
 does not currently cancel parsing; owner Stop and bounded timeout do. A
 future disconnected-client hook needs separate scoped acceptance.
+
+### Reversible HP mitigation recommendation
+
+Latest bounded read observed the same SysInfoCap PID at about 14 MiB, with
+HPSysInfoCap and HPOmenCap Automatic/Running. Existing service recovery already
+restarts after crashes; adding a competing restart watchdog is unjustified.
+A prior observed same-PID return from multi-GiB usage is not evidence of a crash.
+
+Use the prior one-graceful-restart approval only during a freshly confirmed
+spike, after the owner checks OMEN fan/thermal controls and saves active work.
+An elevated operator must revalidate the exact service executable/PID and take
+before/after RAM/service/OMEN observations. Restart only HPSysInfoCap once;
+never stop HPOmenCap, rpcss or ProfSvc, change startup, or alter recovery actions.
+If it fails to return Running, restore that service to Running and stop further
+work for owner diagnosis. Confirm fan/thermal controls manually afterwards.
+Do not claim sustained recovery without a subsequent passive observation window.
+No restart occurred in this implementation; permanent mitigation remains unproven.
