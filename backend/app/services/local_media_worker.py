@@ -11,6 +11,37 @@ import sys
 _JOB = None
 MAX_BYTES = 15 * 1024 * 1024
 MAX_SAMPLES = 30 * 16000
+PDF_MAX_PAGES = 20
+PDF_MAX_CHARS = 4000
+
+
+def extract_pdf(content, max_chars=PDF_MAX_CHARS):
+    """Native text only, inside the existing OS-limited process. Never OCR."""
+    from pypdf import PdfReader
+
+    if not content or len(content) > MAX_BYTES or type(max_chars) is not int or not 1 <= max_chars <= PDF_MAX_CHARS:
+        raise ValueError("PDF limits")
+    reader = PdfReader(io.BytesIO(content))
+    if reader.is_encrypted or len(reader.pages) > PDF_MAX_PAGES:
+        raise ValueError("PDF pages or encryption limit")
+    parts = []
+    remaining = max_chars
+    processed = 0
+    for page in reader.pages:
+        if remaining <= 0:
+            break
+        if processed:
+            parts.append("\n")
+            remaining -= 1
+        if remaining <= 0:
+            break
+        # A single page may expand while parsing: OS memory/CPU and parent wall
+        # limits contain it; an output slice alone is not a parser memory cap.
+        text = page.extract_text() or ""
+        parts.append(text[:remaining])
+        remaining -= min(len(text), remaining)
+        processed += 1
+    return {"text": "".join(parts), "pages_processed": processed, "ocr": False}
 
 
 def jpeg_frame(image):
@@ -181,10 +212,16 @@ if __name__ == "__main__":
     try:
         constrain()
         content = sys.stdin.buffer.read(MAX_BYTES + 1)
-        mode = sys.argv[1] if len(sys.argv) == 2 else "audio"
-        if mode not in {"audio", "image", "video"}:
+        mode = sys.argv[1] if len(sys.argv) >= 2 else "audio"
+        if mode not in {"audio", "image", "video", "pdf"}:
             raise ValueError("Unknown decoder mode")
-        print(json.dumps(decode(content) if mode == "audio" else decode_visual(content, mode)))
+        if mode == "pdf":
+            # UTF-8 keeps 4,000 non-BMP characters within the parent pipe cap;
+            # default ASCII JSON escaping can otherwise require 48,000 bytes.
+            result = json.dumps(extract_pdf(content, int(sys.argv[2])), ensure_ascii=False)
+            sys.stdout.buffer.write(result.encode("utf-8"))
+        else:
+            print(json.dumps(decode(content) if mode == "audio" else decode_visual(content, mode)))
     except Exception:
         print('{"error":"Media cannot be decoded within local limits"}')
         sys.exit(1)

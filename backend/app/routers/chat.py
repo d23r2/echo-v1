@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app import (
     atlas,
@@ -912,6 +913,24 @@ async def send_chat_message_with_files(
     if save_only_id is not None:
         return _save_attachments_only(db, tester_id, conversation_id, message, uploads, save_only_id)
 
+    # Parse before opening a write transaction: SQLite's writer lock must not
+    # prevent another request from committing the owner's Stop while we wait.
+    pdf_texts = {}
+    for index, (upload, content) in enumerate(uploads):
+        filename = upload.filename or "file"
+        mime = attachments_lib.guess_mime_type(filename, upload.content_type)
+        if mime == "application/pdf":
+            from app.services.local_media import MediaUnavailable
+
+            try:
+                pdf_texts[index] = await run_in_threadpool(attachments_lib.extract_text_for_prompt, filename, mime, content)
+            except DispatchBlocked:
+                raise HTTPException(status_code=409, detail="PDF extraction stopped") from None
+            except PermissionError:
+                raise HTTPException(status_code=403, detail="File reading is disabled") from None
+            except MediaUnavailable:
+                raise HTTPException(status_code=422, detail="PDF extraction unavailable within local limits") from None
+
     if conversation_id:
         conversation = db.get(Conversation, conversation_id)
         if conversation is None or conversation.tester_id != tester_id:
@@ -966,11 +985,12 @@ async def send_chat_message_with_files(
     attachment_records: list[Attachment] = []
     device_note = f" (from {device_label})" if device_label else ""
     vision_capable = _will_use_vision_capable_provider(effective_provider)
-    for upload, content in uploads:
+    for index, (upload, content) in enumerate(uploads):
         filename = upload.filename or "file"
         mime_type = attachments_lib.guess_mime_type(filename, upload.content_type)
         understood = attachments_lib.classify(filename, mime_type)
-        extracted = attachments_lib.extract_text_for_prompt(filename, mime_type, content)
+        extracted = (pdf_texts[index] if mime_type == "application/pdf" else
+                     attachments_lib.extract_text_for_prompt(filename, mime_type, content))
         transcript = None
         visual = None
         if analyze_media and mime_type.startswith(("image/", "audio/", "video/")):
