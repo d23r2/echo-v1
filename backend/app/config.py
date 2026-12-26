@@ -9,6 +9,11 @@ DATA_DIR = BASE_DIR / "data"
 
 
 class Settings(BaseSettings):
+    # Required automatically in Docker/WSL. Values come from operator config,
+    # never request/model input; absence cannot bypass a detected guest boundary.
+    host_resource_required: bool = False
+    host_resource_snapshot_path: str | None = None
+    host_resource_publisher_session: str | None = None
     # Absolute path, not a bare ".env" — pydantic-settings resolves a relative
     # env_file against the process's CWD at import time, not this file's
     # location. That's silently wrong whenever the backend is launched from
