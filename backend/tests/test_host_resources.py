@@ -188,3 +188,79 @@ def test_invalid_guest_values_rejected(sample, available):
     _, _, settings, _ = sample
     with pytest.raises(host.HostResourceUnavailable, match="GUEST_SAMPLE"):
         host.apply_host_boundary({"available_mib": available}, settings=settings)
+
+
+def managed_sample(sample, **changes):
+    path, clock, settings, write = sample
+    write(version=2, publisher_run="b" * 32, generation=1, **changes)
+    return path, clock, settings, write
+
+
+def test_managed_restart_preserves_pin_and_admits_fresh_new_generation(sample):
+    _, clock, settings, write = managed_sample(sample, sequence=12)
+    first = host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+    clock["wall"] += 100
+    write(generation=2, publisher_run="c" * 32, publisher_pid=456, sequence=1,
+          uptime_ms=1000, observed_unix_ms=clock["wall"])
+    # A durable new generation covers process restart / documented host reboot.
+    assert host.apply_host_boundary({"available_mib": 6000}, settings=settings) == first
+
+
+@pytest.mark.parametrize("change", [dict(publisher_pid=456), dict(publisher_run="c" * 32),
+                                     dict(sequence=1), dict(uptime_ms=1)],
+                         ids=["pid", "run", "sequence", "uptime"])
+def test_managed_same_generation_rollback_is_denied(sample, change):
+    _, _, settings, write = managed_sample(sample, sequence=12)
+    host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+    write(**change)
+    with pytest.raises(host.HostResourceUnavailable, match="ROLLBACK"):
+        host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+
+
+@pytest.mark.parametrize("change", [dict(generation=1), dict(generation=3, publisher_run="b" * 32),
+                                     dict(generation=3, publisher_run="c" * 32, observed_unix_ms=99_999)],
+                         ids=["old-generation", "same-run", "old-wall"])
+def test_managed_invalid_restart_is_denied(sample, change):
+    _, _, settings, write = sample
+    write(version=2, generation=2, publisher_run="b" * 32)
+    host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+    write(**change)
+    with pytest.raises(host.HostResourceUnavailable):
+        host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+
+
+def test_managed_restart_cannot_refresh_stale_sample(sample):
+    _, clock, settings, write = managed_sample(sample)
+    host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+    write(generation=2, publisher_run="c" * 32, publisher_pid=456)
+    clock["wall"] += 2001
+    with pytest.raises(host.HostResourceUnavailable, match="STALE_OR_FUTURE"):
+        host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+
+
+def test_managed_protocol_switch_does_not_silently_rebind_identity(sample):
+    _, _, settings, write = sample
+    host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+    write(version=2, generation=1, publisher_run="b" * 32)
+    with pytest.raises(host.HostResourceUnavailable, match="PROTOCOL_CHANGE"):
+        host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+
+
+@pytest.mark.parametrize("change", [dict(generation=0), dict(generation=True),
+                                     dict(publisher_run="bad"), dict(publisher_run=["b" * 32])])
+def test_managed_invalid_schema_fails_closed(sample, change):
+    _, _, settings, write = managed_sample(sample)
+    write(**change)
+    with pytest.raises(host.HostResourceUnavailable):
+        host.apply_host_boundary({"available_mib": 6000}, settings=settings)
+
+
+def test_managed_low_host_still_denies_without_budget_or_permission_mutation(sample, monkeypatch):
+    _, _, settings, _ = managed_sample(sample, available_bytes=4095 * 1048576)
+    with execution_scope(max_calls=1) as state:
+        before = state.max_calls, state.deadline, state.stop_revision
+        monkeypatch.setattr(local_media, "memory_sample", lambda: host.apply_host_boundary(
+            {"available_mib": 9000}, settings=settings))
+        with pytest.raises(local_media.MediaUnavailable, match="4096"):
+            local_media.require_media_memory("synthetic")
+        assert not state.attempts and (state.max_calls, state.deadline, state.stop_revision) == before

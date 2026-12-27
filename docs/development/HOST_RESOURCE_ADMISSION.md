@@ -29,63 +29,129 @@ parser receives selected bytes and no cloud credentials or external URL fetch
 instructions. Existing offline test-network policy applies to parent Python;
 it must not be relabelled as native-process egress isolation.
 
-## Implemented host/guest boundary
+## Host/guest boundary and restart protocol
 
-Native Windows retains GlobalMemoryStatusEx. Detected Docker, Podman and WSL
-require host telemetry even if HOST_RESOURCE_REQUIRED is false; other VMs must
-explicitly set it true. Linux admission uses the smaller of host and guest RAM.
-The existing 4,096 MiB floor and all stricter gates remain unchanged. Unavailable,
-malformed, stale, future, rollback or writable telemetry fails closed with no
-VM-only fallback. Existing media polling rechecks this boundary during work.
+Native Windows retains GlobalMemoryStatusEx. Docker, Podman and WSL require
+trusted host telemetry even when HOST_RESOURCE_REQUIRED=false; other VMs must
+explicitly require it. Effective RAM is min(host, guest), with the existing
+4,096 MiB floor and all stricter gates unchanged. No permissions, Stop revision,
+execution budget or recovery record is changed by reading an observation.
 
-The operator supplies HOST_RESOURCE_SNAPSHOT_PATH and
-HOST_RESOURCE_PUBLISHER_SESSION through existing Settings. The snapshot file
-must be a regular file on a read-only mount, checked on its opened descriptor;
-symlink paths are rejected. JSON is limited to 2,048 bytes, exact typed fields,
-a pinned publisher session/PID, advancing sequence for changed observations, and
-nondecreasing uptime/wall timestamps.
-Observations expire after 2,000 ms; at most 500 ms future skew is tolerated.
-Repeated fresh identical observations are valid measurements, not new dispatch
-permissions; local monotonic expiry prevents extending the same observation by
-clock rollback. Publisher restart requires an explicit new session binding.
+Operator settings remain HOST_RESOURCE_SNAPSHOT_PATH and
+HOST_RESOURCE_PUBLISHER_SESSION. The opened snapshot descriptor must be a regular
+file on a read-only mount; relative/symlink, writable, missing, malformed, duplicate
+snapshot fields and stale data deny. Maximum2,048bytes, age2,000ms/future500ms and
+same-observation monotonic expiry are unchanged. Never use browser/model-supplied
+telemetry, silently repin a publisher or fall back to VM-only headroom.
 
-scripts/publish_host_resources.ps1 is a manual bounded Windows producer using
-GlobalMemoryStatusEx and GetTickCount64, atomic JSON replacement, and a new
-owner/SYSTEM/Administrators-only output directory. It rejects untrusted write,
-delete-child and permission-change grants on the immediate parent. Operators
-must select a trusted local ancestry without replaceable ancestors or reparse
-points; the script does not establish that broader machine trust automatically.
-The session identifier is public provenance, not a credential. The transport
-trust is host ACL plus an operator-configured read-only mount, not cryptographic
-attestation or protection from malicious administrators/the same account.
+Bounded v1 remains available (Samples1..600, default60). Its session is per process,
+and PID/sequence/uptime/wall rollback continues to deny; restart needs an explicit
+new owner binding. Existing v1 fixtures/assertions are preserved.
 
-Example preparation, not an activated schedule or deployment:
+Managed v2 is an explicit new enrollment: a NEW private directory creates one
+stable pinned lifecycle identity, owner SID, approved publisher SHA256 and a
+per-start generation journal. Snapshots add publisher_run and generation. A
+same-identity v2 recovery requires strictly advanced generation and a different
+run GUID, with fresh data and nondecreasing wall time. Sequence/uptime may reset
+on that documented process/host-reboot transition; within a generation PID, run,
+sequence, uptime and wall rollback deny. A v1/v2 switch under the same cached
+identity denies. This is trusted-host restart provenance, not independent boot
+attestation or a defence against malicious same-user/admin state rollback.
+
+Generation is atomically persisted/flushed before any snapshot. Missing/corrupt
+journal, wrong owner/version/source hash, unavailable lock or unsafe ACL/path
+fails closed with no implicit reinitialization. Generation gaps from failed
+starts are permissible; reuse/rollback is not. Private control JSON is generated
+by the owner process, must not be edited by hand, and is not an external payload
+interface; duplicate snapshot JSON is rejected by the consumer independently.
+
+## Native lifecycle controls (not production deployment)
+
+The existing publisher has explicit Initialize/Continuous/Inspect/Stop/Resume
+modes. Root, observations and tools directories are protected for current owner,
+SYSTEM and Administrators; untrusted file writes, UNC/reparse control/executable
+paths are rejected. Operators must still verify trusted ancestor replacement
+rights before activation. The public lifecycle GUID is provenance, not a secret.
 
 ```powershell
-.\scripts\publish_host_resources.ps1 -OutputDirectory '<trusted-new-local-directory>' -Samples 60
+.\scripts\publish_host_resources.ps1 -OutputDirectory '<new-private-control-directory>' -Initialize
+.\scripts\register_host_resources.ps1 -ControlDirectory '<private-control-directory>' -PlanOnly
+# Only after independent PASS and separate production activation approval:
+.\scripts\register_host_resources.ps1 -ControlDirectory '<private-control-directory>' -Register
 ```
 
-Pin the emitted session and read-only directory mount before explicitly approving
-any deployment. Stopping the producer leaves an observation that expires closed;
-restarting it needs a new pin. No background service, startup entry, listener,
-network exposure or production configuration is installed by this change.
-Without the approved mount/configuration, container media paths intentionally
-deny work. Rollback source to the prior reviewed PDF layer; operational rollback
-must keep semantic vision disabled and retain existing independent host gates.
+Plan-only is the default. It stages a hash-checked frozen publisher and native
+Task Scheduler XML but does not register/start a production task. Future action
+uses existing Windows PowerShell5, the logged-on owner's InteractiveToken/Limited
+principal, logon trigger, IgnoreNew, no wake/password and no execution time limit.
+Failure retries are bounded to3 at one-minute intervals; availability gaps deny.
+Telemetry can run on battery; the existing AC-only backup policy is untouched.
+No Windows service, new framework, Python runtime dependency or network listener.
+Actual reboot/logon/service-manager acceptance is separate from isolated direct
+worker and plan validation; no unattended production recovery is claimed untested.
+
+Continuous sampling uses native physical-memory APIs once per interval, without
+CIM/model calls. An exclusive OS file handle prevents duplicate writers across
+manual/scheduled starts and is released on crash. Explicit owner Stop atomically
+persists a marker; worker checks it each interval, removes its initialized
+lifecycle's observation lease under exclusive ownership and closes handles.
+Cleanup may invalidate a prior crashed run's lease; duplicate lock denial cannot
+remove the active writer's snapshot. Stop remains latched after retries/logon;
+Resume takes the writer lock and does not itself start work.
+
+```powershell
+.\scripts\publish_host_resources.ps1 -OutputDirectory '<private-control-directory>' -Stop
+# Once stopped, explicit owner resume plus explicit start, no automatic unstop:
+.\scripts\publish_host_resources.ps1 -OutputDirectory '<private-control-directory>' -Resume
+# Owner task may be explicitly started after activation; this is not a model run.
+```
+
+Mount ONLY the observations child directory read-only (not the individual file,
+which is atomically replaced). Pin the initialized lifecycle GUID once. Do not
+mount controls/tools, Docker socket, data or entire drives into the reader.
+Existing backend data/auth/Whisper mounts, loopback ports, iPhone-only frontend
+HTTPS and Funnel-disabled configuration stay untouched. Source/version upgrades
+need a deliberately initialized new control directory and explicit binding;
+never rewrite the old identity/journal or silently trust new code/session.
+
+## Rollback and verification boundaries
+
+```powershell
+.\scripts\register_host_resources.ps1 -ControlDirectory '<private-control-directory>' -Remove
+```
+
+Only the exact SID/principal/description/execute/args/cwd-owned task may change.
+Scheduler lookup errors fail before staging or mutation; absence must come from
+a successful query. Remove durably requests Stop, waits for writer lock release,
+then unregisters only that owned task. It preserves identity/journal/tools and
+stop latch; it does not delete data or force-kill a hung process. If shutdown or
+ownership verification fails, report failure and retain the task/control evidence.
+Use the old frozen publisher explicitly when rolling back a different source
+version. Never remove the host boundary and resume guest-only native admission.
+
+Isolated verification requires real >10minute operation (660seconds), advancing
+observations, bounded resource overhead, duplicate denial, clean Stop, crash/
+restart same-pin/new-generation recovery, missing/stale/unsafe input denial and
+owned rollback. A native simulated host-low case must not consume actual RAM.
+Observer read retries, when used to tolerate native atomic-replacement open races,
+are bounded below freshness; the real consumer still denies every unavailable
+read immediately. Keep failed/superseded runs and bind final source/evidence.
+No production activation, model inference or broadened permissions during tests.
 
 ## Limits and retained prerequisites
 
 This is host RAM admission, not a memory reservation or GPU/thermal attestation.
 The process-local media slot and existing execution ownership/Stop/deadline checks
-remain; there is no new execution grant, budget reset, automatic retry, durable
+remain; there is no new execution grant, budget reset, model/tool retry, durable
 payload journal or global concurrency manager. Native parser OS limits and existing
 memory floor bound admitted work; unrelated Windows allocations can still race it.
 
 The earlier design's execution-bound boot attestation, cross-process demand
 reservation and GPU/thermal telemetry are retained prerequisites for broader
-runtime activation, not claimed as implemented. Session rotation and observed
-uptime rollback reject ordinary publisher/boot changes; they do not independently
-attest host boot after backend restart with a hostile clock/source. Existing
+runtime activation, not claimed as implemented. v1 rejects PID/uptime rollback;
+v2 permits its documented fresh, advanced-generation/new-run restart transition.
+Neither independently attests host boot after backend restart with a hostile
+clock/source. Existing
 vision fixture thresholds (3,072 MiB free VRAM, 87 C thermal abort, 1,024 MiB HP
 spike abort), stricter llama gates and manual resource readiness remain intact.
 No semantic vision, OCR or model is activated here. Magnitude remains HOLD.
@@ -127,3 +193,33 @@ If it fails to return Running, restore that service to Running and stop further
 work for owner diagnosis. Confirm fan/thermal controls manually afterwards.
 Do not claim sustained recovery without a subsequent passive observation window.
 No restart occurred in this implementation; permanent mitigation remains unproven.
+
+### Snapshot readers and Windows sharing
+
+The isolated sustained observer is a concurrent Windows reader of `snapshot.json`.
+A held read handle without delete-sharing can block the publisher's atomic replace;
+the same fixture with delete-sharing permits replacement and retains a complete old
+object for that reader. This reproduces a failure mechanism, not the identity of
+the process holding the historical failed snapshot. The passive RAM monitor reads
+native memory counters and its own status files, not the publisher snapshot.
+
+Publication still uses a private temporary file and atomic replace/move, never an
+in-place update. Only replacement/move sharing or lock violations (Win32 32/33)
+receive short sleeps within one monotonic 100 ms retry window, started before the
+temporary write. This bounds retries, not the duration of a synchronous OS call.
+If contention persists, continuous mode skips that heartbeat without changing the
+old bytes or timestamps. The next sampling tick takes a new native measurement.
+Unchanged observations expire through the existing 2000 ms freshness checks; there
+is no grace period or admission fallback. Bounded v1 reports contention as failure.
+
+Contention/recovery messages are emitted only on state transitions. Other I/O
+failures terminate closed with operation and Win32-code diagnostics; cleanup
+failures retain the primary error rather than silently replacing its description.
+Owner pins, generation/run checks, read-only mounts, clock skew and RAM floors are
+unchanged. No model/tool retries or service settings are involved.
+
+A noncooperating handle can also block physical removal at shutdown. That remains
+an explicit limitation: do not claim clean removal while a file is held; release
+isolated fixture handles before cleanup, and retain stale/missing denial evidence.
+Windows native protocol fixtures simulate only the read-only mount flag; actual
+Linux read-only lifecycle recovery remains a separate acceptance gate.
