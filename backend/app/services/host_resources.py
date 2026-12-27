@@ -81,14 +81,23 @@ def read_host_sample(path, expected_session):
             value = json.loads(raw, object_pairs_hook=_object)
             keys = {"version", "publisher_session", "publisher_pid", "sequence",
                     "observed_unix_ms", "uptime_ms", "available_bytes", "total_bytes"}
-            if type(value) is not dict or set(value) != keys:
+            if type(value) is not dict or type(value.get("version")) is not int or value["version"] not in (1, 2):
+                raise HostResourceUnavailable("SCHEMA")
+            managed = value["version"] == 2
+            if managed:
+                keys |= {"publisher_run", "generation"}
+            if set(value) != keys:
                 raise HostResourceUnavailable("SCHEMA")
             if value["publisher_session"] != expected_session:
                 raise HostResourceUnavailable("SESSION_MISMATCH")
-            for key in keys - {"publisher_session"}:
+            if managed and (type(value["publisher_run"]) is not str
+                            or _SESSION.fullmatch(value["publisher_run"]) is None):
+                raise HostResourceUnavailable("SCHEMA")
+            for key in keys - {"publisher_session", "publisher_run"}:
                 if type(value[key]) is not int or not 0 <= value[key] < 2**63:
                     raise HostResourceUnavailable("SCHEMA")
-            if (value["version"] != 1 or value["publisher_pid"] == 0 or value["sequence"] == 0
+            if (value["publisher_pid"] == 0 or value["sequence"] == 0
+                    or (managed and value["generation"] == 0)
                     or not 0 <= value["available_bytes"] <= value["total_bytes"] or value["total_bytes"] == 0):
                 raise HostResourceUnavailable("SCHEMA")
             age = time.time_ns() // 1_000_000 - value["observed_unix_ms"]
@@ -99,16 +108,27 @@ def read_host_sample(path, expected_session):
             digest = hashlib.sha256(raw).digest()
             if _last is not None and _last["identity"] == identity:
                 old = _last
-                if (value["publisher_pid"] != old["pid"] or value["sequence"] < old["sequence"]
+                if value["version"] != old["version"]:
+                    raise HostResourceUnavailable("PROTOCOL_CHANGE")
+                generation = value.get("generation", 0)
+                if generation < old["generation"] or value["observed_unix_ms"] < old["wall"]:
+                    raise HostResourceUnavailable("ROLLBACK")
+                restart = managed and generation > old["generation"]
+                if restart and value["publisher_run"] == old["run"]:
+                    raise HostResourceUnavailable("INVALID_RESTART")
+                if not restart and (value["publisher_pid"] != old["pid"] or value["sequence"] < old["sequence"]
+                        or value.get("publisher_run") != old["run"]
                         or value["uptime_ms"] < old["uptime"] or value["observed_unix_ms"] < old["wall"]):
                     raise HostResourceUnavailable("ROLLBACK")
-                if value["sequence"] == old["sequence"]:
+                if not restart and value["sequence"] == old["sequence"]:
                     if digest != old["digest"]:
                         raise HostResourceUnavailable("ALTERED_SEQUENCE")
                     if old["initial_age"] + now - old["received"] > MAX_AGE_MS:
                         raise HostResourceUnavailable("STALE_MONOTONIC")
                     return value
             _last = dict(identity=identity, sequence=value["sequence"], pid=value["publisher_pid"],
+                         version=value["version"], generation=value.get("generation", 0),
+                         run=value.get("publisher_run"),
                          uptime=value["uptime_ms"], wall=value["observed_unix_ms"], digest=digest,
                          initial_age=max(age, 0), received=now)
             return value
