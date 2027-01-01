@@ -381,8 +381,47 @@ $acl.SetSecurityDescriptorSddlForm(([IO.File]::ReadAllText($env:ECHO_ACL)).Trim(
         self.assertIn("<LogonType>InteractiveToken</LogonType>", xml)
         self.assertIn("<MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>", xml)
         self.assertIn("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", xml)
-        self.assertIn("<Count>3</Count>", xml)
+        self.assertNotIn("<RestartOnFailure>", xml)
+        self.assertIn("-Supervise", xml)
+        self.assertEqual(plan["restart_attempts"], 3)
+        self.assertEqual(plan["outer_scheduler_restart_count"], 0)
+        self.assertEqual(plan["restart_mechanism"], "owned_supervisor")
         self.assertIn("<WakeToRun>false</WakeToRun>", xml)
+
+    def test_supervisor_budget_stop_and_single_parent(self):
+        result = native_command(r'''
+$ErrorActionPreference='Stop'
+$tokens=$null;$errors=$null
+$ast=[Management.Automation.Language.Parser]::ParseFile($env:ECHO_REGISTER,[ref]$tokens,[ref]$errors)
+$names=@('Assert-ExecutablePath','Invoke-TelemetrySupervisor')
+foreach($f in $ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst]},$true)) {
+ if($names -contains $f.Name){. ([ScriptBlock]::Create($f.Extent.Text))}
+}
+$script:starts=0;$script:waits=0
+function Start-TelemetryWorker {
+ $script:starts++
+ $p=[pscustomobject]@{ExitCode=1}
+ $p|Add-Member ScriptMethod WaitForExit {}
+ $p|Add-Member ScriptMethod Dispose {}
+ return $p
+}
+function Wait-TelemetryRestart {$script:waits++;return $true}
+$exhausted=Invoke-TelemetrySupervisor $env:ECHO_ROOT 'unused' 'unused'
+if($exhausted -ne 1 -or $script:starts -ne 4 -or $script:waits -ne 3){throw 'RETRY_BUDGET_FAILED'}
+$script:starts=0
+function Wait-TelemetryRestart {return $false}
+$stopped=Invoke-TelemetrySupervisor $env:ECHO_ROOT 'unused' 'unused'
+if($stopped -ne 0 -or $script:starts -ne 1){throw 'BACKOFF_STOP_FAILED'}
+$held=[IO.FileStream]::new((Join-Path $env:ECHO_ROOT 'supervisor.lock'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+try {
+ $denied=$false
+ try{Invoke-TelemetrySupervisor $env:ECHO_ROOT 'unused' 'unused'|Out-Null}catch{$denied=$_.Exception.Message -match 'SUPERVISOR_ALREADY_RUNNING'}
+ if(-not $denied -or $script:starts -ne 1){throw 'DUPLICATE_PARENT_FAILED'}
+}finally{$held.Dispose()}
+@{budget=$true;stop=$true;duplicate_parent=$true}|ConvertTo-Json -Compress
+''', ECHO_REGISTER=str(REGISTER), ECHO_ROOT=str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"budget":true', result.stdout)
 
     def test_rollback_stops_owned_worker_without_deleting_control_data(self):
         p = self.launch()
