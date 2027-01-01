@@ -84,9 +84,28 @@ Plan-only is the default. It stages a hash-checked frozen publisher and native
 Task Scheduler XML but does not register/start a production task. Future action
 uses existing Windows PowerShell5, the logged-on owner's InteractiveToken/Limited
 principal, logon trigger, IgnoreNew, no wake/password and no execution time limit.
-Failure retries are bounded to3 at one-minute intervals; availability gaps deny.
+The recovery correction uses a frozen copy of the existing registration launcher
+in `-Supervise` mode. It waits for the unchanged worker to exit, then permits at
+most three worker restarts at60-second intervals per launcher invocation. The
+counter never resets during an invocation. Outer scheduler retries are disabled
+to prevent multiplied budgets. Availability gaps still deny; runtime acceptance
+of this correction must be recorded separately from the earlier source PASS.
 Telemetry can run on battery; the existing AC-only backup policy is untouched.
 No Windows service, new framework, Python runtime dependency or network listener.
+The launcher holds a separate exclusive lock throughout worker execution/backoff;
+the existing publisher lock still prevents multiple writers. Removal requests
+durable Stop and must acquire both locks before unregistering the owned task.
+Stop is checked before each launch, after worker exit and throughout backoff. A
+hung worker is not forcibly killed: removal times out and retains the task and
+evidence. Both launcher and worker copies are hash-bound in the task ownership
+description. Upgrades require removal with the matching old version, not an
+overwrite of a different frozen launcher.
+
+This introduces an additional persistent native process whose overhead must be
+measured separately. Termination of the launcher itself is not self-recovering;
+trusted telemetry may remain unavailable until a new owner logon/manual start.
+That limitation requires explicit owner acceptance before operational approval;
+neither child recovery nor source tests establish full boot/deployment readiness.
 Actual reboot/logon/service-manager acceptance is separate from isolated direct
 worker and plan validation; no unattended production recovery is claimed untested.
 
