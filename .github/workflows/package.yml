@@ -1,0 +1,95 @@
+name: ECHO source-review package
+
+# No push/PR/release/schedule trigger. Dispatch and retention need owner approval.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact approved 40-character source commit (must equal dispatch SHA)
+        required: true
+        type: string
+      ci_run_id:
+        description: Successful ECHO CI run for that exact commit and all eight jobs
+        required: true
+        type: string
+      retain_artifact:
+        description: Separately owner-approved source-review artifact retention (not a release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: source-review-package-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      CI_RUN_ID: ${{ inputs.ci_run_id }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout immutable dispatch source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate owner-selected source and CI identity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CI_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" > "$RUNNER_TEMP/ci-run.json"
+          ATTEMPT=$(python3 -c 'import json,sys; a=json.load(open(sys.argv[1]))["run_attempt"]; assert type(a) is int and a > 0; print(a)' "$RUNNER_TEMP/ci-run.json")
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/ci-jobs.json"
+          python3 scripts/package_release.py check-ci --run "$RUNNER_TEMP/ci-run.json" --jobs "$RUNNER_TEMP/ci-jobs.json" --commit "$EXPECTED_SHA" --repository "$GITHUB_REPOSITORY"
+
+      - name: Reuse required secret scanner on clean source
+        shell: pwsh
+        run: ./scripts/check_secrets.ps1
+
+      - name: Verify packaging regressions (no application suite or model calls)
+        run: python3 -B -m unittest discover -s scripts/tests -p test_package_release.py -v
+
+      - name: Assemble and independently verify source-review archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/echo-source-review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 scripts/package_release.py build --commit "$EXPECTED_SHA" --output "$OUT" > "$RUNNER_TEMP/package-result.json"
+          DIGEST=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$RUNNER_TEMP/package-result.json")
+          TREE=$(git rev-parse 'HEAD^{tree}')
+          python3 scripts/package_release.py verify --archive "$OUT/echo-source-review.tar" --sha256 "$DIGEST" --commit "$EXPECTED_SHA" --tree "$TREE"
+          (cd "$OUT" && sha256sum --check SHA256SUMS)
+          echo "PACKAGE_DIR=$OUT" >> "$GITHUB_ENV"
+          {
+            echo '### Source-review package only — distribution and production HOLD'
+            echo "Source commit: $EXPECTED_SHA"
+            echo "Source tree: $TREE"
+            echo "Archive SHA256: $DIGEST"
+            echo 'No dependencies, media binaries, models, private data or runtime configuration included.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Off by default. No release creation, registry push or deployment permission.
+      - name: Retain approved source-review artifact for one day
+        if: inputs.retain_artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echo-source-review-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.PACKAGE_DIR }}/echo-source-review.tar
+            ${{ env.PACKAGE_DIR }}/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
